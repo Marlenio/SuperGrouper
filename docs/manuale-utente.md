@@ -40,6 +40,9 @@ Il nuovo riquadro appare sul desktop.
 
 - Trascinare file, cartelle, collegamenti o URL dal desktop (o da Explorer) dentro
   il riquadro.
+- **Riordinare** le icone al loro interno: trascinare un'icona e rilasciarla su
+  un'altra la sposta in quella posizione; il riquadro virtuale passa così
+  all'ordinamento manuale (la scelta resta salvata).
 - Doppio clic su un elemento: lo apre con il comportamento standard di Windows.
 
 ## Riquadri associati a directory
@@ -82,6 +85,9 @@ Un riquadro può essere compresso (resta solo la barra titolo) e espanso di nuov
 
 - **a clic** sulla barra titolo, oppure
 - **al passaggio del mouse** (hover), con auto-chiusura all'uscita.
+
+Quando è chiuso, il riquadro mostra nella barra titolo l'icona di un **baule
+chiuso** (la stessa dell'applicazione).
 
 I ritardi di espansione/chiusura sono configurabili.
 

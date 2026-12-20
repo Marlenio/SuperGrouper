@@ -64,9 +64,24 @@ public sealed class TrayService : IDisposable
         menu.Items.Add(item);
     }
 
-    /// <summary>Icona dell'applicazione disegnata a runtime (nessun asset esterno).</summary>
+    /// <summary>Icona dell'applicazione: il baule chiuso incorporato come
+    /// risorsa WPF; in caso di errore ripiega su un'icona disegnata a runtime.</summary>
     private static Icon CreateAppIcon()
     {
+        try
+        {
+            var res = System.Windows.Application.GetResourceStream(
+                new Uri("/Assets/chest_64.png", UriKind.Relative));
+            if (res != null)
+            {
+                using var chest = new Bitmap(res.Stream);
+                return Icon.FromHandle(chest.GetHicon());
+            }
+        }
+        catch
+        {
+            // Ripiego sull'icona disegnata qui sotto
+        }
         try
         {
             using var bmp = new Bitmap(32, 32);

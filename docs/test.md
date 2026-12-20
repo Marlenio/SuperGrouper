@@ -72,6 +72,8 @@ verifica manuale su Windows 10/11 e sono accompagnati dalla procedura:
 | 14 | Istanza singola | Avviare una seconda istanza: deve attivarsi l'istanza esistente (segnale mostra/ripristino) |
 | 15 | Temi | Chiaro/scuro/auto con cambio tema di sistema |
 | 16 | Lingue | IT/EN/system; verifica che nessuna stringa sia nel codice (cataloghi JSON) |
+| 17 | Riordino interno | In un riquadro virtuale trascinare un'icona su un'altra: la posizione cambia e resta dopo il riavvio (passaggio automatico all'ordinamento manuale); nei riquadri da directory il riordino non è attivo |
+| 18 | Icona baule chiuso | L'EXE e l'icona del tray mostrano il baule chiuso; un riquadro chiuso mostra il baule chiuso nella barra titolo |
 
 > **Nota di onestà**: al momento della pubblicazione della 0.1.0 sono stati
 > eseguiti con esito positivo la build, i 63 test automatici e uno smoke test

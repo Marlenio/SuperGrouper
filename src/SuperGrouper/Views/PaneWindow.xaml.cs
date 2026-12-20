@@ -359,6 +359,47 @@ public partial class PaneWindow : Window
             _vm.OpenItem(item);
     }
 
+    // ---- Riordino manuale delle icone dentro il riquadro (drag & drop) ----
+
+    private Point _itemDragStart;
+
+    private void Item_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _itemDragStart = e.GetPosition(null);
+    }
+
+    private void Item_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed) return;
+        if (sender is not DependencyObject source) return;
+        var pos = e.GetPosition(null);
+        if (Math.Abs(pos.X - _itemDragStart.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(pos.Y - _itemDragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        if ((sender as FrameworkElement)?.DataContext is not PaneItemViewModel item) return;
+        DragDrop.DoDragDrop(source, new DataObject(typeof(PaneItemViewModel), item), DragDropEffects.Move);
+    }
+
+    private void Item_DragOver(object sender, DragEventArgs e)
+    {
+        // Trascinamento esterno (file/URL): lascia decidere all'area di contenuto
+        if (!e.Data.GetDataPresent(typeof(PaneItemViewModel))) return;
+        var src = e.Data.GetData(typeof(PaneItemViewModel)) as PaneItemViewModel;
+        var tgt = (sender as FrameworkElement)?.DataContext as PaneItemViewModel;
+        e.Effects = src != null && tgt != null && !ReferenceEquals(src, tgt)
+            ? DragDropEffects.Move
+            : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Item_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(typeof(PaneItemViewModel))) return;
+        var src = e.Data.GetData(typeof(PaneItemViewModel)) as PaneItemViewModel;
+        var tgt = (sender as FrameworkElement)?.DataContext as PaneItemViewModel;
+        if (src != null && tgt != null) _vm.MoveItemTo(src, tgt);
+        e.Handled = true;
+    }
+
     // ---- Trascinamento file/cartelle/URL ----
 
     private void Content_DragOver(object sender, DragEventArgs e)

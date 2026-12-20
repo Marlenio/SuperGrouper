@@ -26,6 +26,11 @@ Prima versione pubblica di SuperGrouper.
 - Supporto multi-monitor con DPI per monitor, ripristino posizione e protezione
   fuori schermo.
 - Icona di sistema (tray) con menu completo.
+- Icona dell'applicazione (EXE) e dei riquadri chiusi: baule chiuso
+  (campioncino Twemoji 🧰, CC-BY 4.0); il tray usa la stessa icona.
+- Riordino manuale delle icone dentro il riquadro con drag & drop
+  (trascinando un'icona su un'altra il riquadro virtuale passa
+  all'ordinamento manuale).
 - Due hotkey globali personalizzabili (mostra/nascondi; porta in primo piano).
 - Persistenza JSON versionata con migrazioni, salvataggio atomico, backup
   automatici ed export/import della configurazione.

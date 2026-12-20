@@ -177,6 +177,24 @@ public abstract class PaneViewModelBase : ViewModelBase
         RefreshView();
     }
 
+    /// <summary>Riordino manuale da drag &amp; drop: sposta un elemento alla
+    /// posizione dell'elemento bersaglio (solo riquadri virtuali; se l'ordinamento
+    /// non è manuale passa a manuale, così la nuova posizione resta visibile).</summary>
+    public void MoveItemTo(PaneItemViewModel? item, PaneItemViewModel? target)
+    {
+        if (item == null || target == null || ReferenceEquals(item, target)) return;
+        if (Config.Kind != PaneKind.Virtual) return;
+        if (Config.SortField != SortField.Manual) SortField = SortField.Manual;
+        int from = Items.IndexOf(item);
+        int to = Items.IndexOf(target);
+        if (from < 0 || to < 0) return;
+        Items.Move(from, to);
+        // Riassegna l'ordine manuale in base alla nuova posizione
+        for (int i = 0; i < Items.Count; i++) Items[i].ManualOrder = i;
+        RaiseItemsChanged();
+        RefreshView();
+    }
+
     /// <summary>Apre un elemento con il comportamento standard di Windows.</summary>
     public void OpenItem(PaneItemViewModel? item)
     {

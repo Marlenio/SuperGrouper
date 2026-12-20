@@ -80,8 +80,16 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
+                    <!-- Icona "baule chiuso" quando il riquadro è chiuso -->
+                    <Image x:Name="ClosedChestIcon" Grid.Column="0" Margin="0,0,6,0"
+                           Width="16" Height="16" VerticalAlignment="Center"
+                           Source="/Assets/chest_64.png"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Visibility="{Binding IsOpen, Converter={StaticResource InvBoolConv}}"/>
+
                     <TextBlock x:Name="KindGlyph" Grid.Column="0" Margin="0,0,6,0"
-                               VerticalAlignment="Center" FontSize="13" Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"/>
+                               VerticalAlignment="Center" FontSize="13" Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"
+                               Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}"/>
 
                     <TextBlock x:Name="TitleText" Grid.Column="1" VerticalAlignment="Center"
                                FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
@@ -156,6 +164,12 @@
                             <Setter Property="Background" Value="Transparent"/>
                             <Setter Property="Padding" Value="4"/>
                             <Setter Property="Margin" Value="2"/>
+                            <!-- Riordino manuale delle icone dentro il riquadro -->
+                            <Setter Property="AllowDrop" Value="True"/>
+                            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="Item_PreviewMouseLeftButtonDown"/>
+                            <EventSetter Event="PreviewMouseMove" Handler="Item_PreviewMouseMove"/>
+                            <EventSetter Event="DragOver" Handler="Item_DragOver"/>
+                            <EventSetter Event="Drop" Handler="Item_Drop"/>
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">

@@ -29,6 +29,8 @@ file, cartelle, collegamenti e URL, oppure il contenuto reale di una directory
   blocca; barra titolo, menu contestuale, scrollbar, snap opzionale.
 - **Drag & drop**: file, cartelle, collegamenti, URL. Doppio clic apre con il
   comportamento standard di Windows.
+- **Riordino interno**: trascinando un'icona su un'altra si sposta nella nuova
+  posizione (i riquadri virtuali passano all'ordinamento manuale).
 - **Navigazione** nei riquadri directory: Indietro/Avanti/Su, percorso,
   "Apri in Explorer".
 - **Vista**: icone piccole/medie/grandi/elenco; ordinamento per nome, tipo, data,
@@ -112,6 +114,13 @@ I dati sono salvati in `%APPDATA%\SuperGrouper\`:
 - [Test](docs/test.md)
 - [Limitazioni note](docs/limitazioni.md)
 - [Changelog](CHANGELOG.md)
+
+## Asset di terze parti
+
+- L'icona "baule chiuso" (EXE, icona di sistema e riquadri chiusi) deriva da
+  [Twemoji](https://github.com/twitter/twemoji) (🧰 toolbox, U+1F9F0), © Twitter,
+  Inc. e contributori, distribuita con licenza
+  [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Licenza
 

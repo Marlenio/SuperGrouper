@@ -22,6 +22,8 @@
     <Description>SuperGrouper - organizzatore del desktop a riquadri (0.1.0)</Description>
     <Copyright>Copyright 2026 SuperGrouper Project - Licenza Apache 2.0</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icona dell'eseguibile: baule chiuso (Twemoji 🧰, CC-BY 4.0). -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- La modalità DPI è dichiarata nel manifest (PerMonitorV2); questa
          proprietà evita l'avviso WFO0003 di WinForms. -->
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
@@ -33,6 +35,12 @@
 
   <ItemGroup>
     <None Include="Resources\Strings\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Risorsa WPF: icona "baule chiuso" mostrata nel titolo dei riquadri
+       quando il riquadro è chiuso (Twemoji 🧰, CC-BY 4.0). -->
+  <ItemGroup>
+    <Resource Include="Assets\chest_64.png" />
   </ItemGroup>
 
   <!-- Gli using impliciti di WinForms entrerebbero in conflitto con i tipi WPF
