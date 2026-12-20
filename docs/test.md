@@ -62,8 +62,8 @@ verifica manuale su Windows 10/11 e sono accompagnati dalla procedura:
 | 4 | Drag & drop | Trascinare file/cartelle/collegamenti/URL in un riquadro virtuale; doppio clic: apertura con comportamento standard |
 | 5 | Riquadro directory | Creare un riquadro su una cartella; modificare la cartella da Explorer: il riquadro si aggiorna; testare percorso UNC irraggiungibile → stato "non disponibile" senza blocco |
 | 6 | Navigazione | Indietro/Avanti/Su/percorso/"Apri in Explorer" |
-| 7 | Vista e ordinamento | Cambiare vista (icone piccole/medie/grandi/elenco) e ordinamento; verifica ricerca filtrante |
-| 8 | Personalizzazione | Colori, trasparenza, icone, caratteri, angoli, bordi, nomi; verifica persistenza dopo riavvio |
+| 7 | Vista e ordinamento | Cambiare vista (icone piccole/medie/grandi/elenco) e ordinamento; la selezione è esclusiva (una sola voce attiva per volta); verifica ricerca filtrante |
+| 8 | Personalizzazione | Colori (codice esadecimale e palette cliccabile), trasparenza con anteprima in tempo reale, icone, caratteri, angoli, bordi, nomi; OK salva, Annulla ripristina; verifica persistenza dopo riavvio |
 | 9 | Riquadri richiudibili | Modalità clic e hover, auto-chiusura, ritardi configurabili |
 | 10 | Multi-monitor | Spostare riquadri tra monitor, DPI misti, disconnettere un monitor → ricollocazione; cambio risoluzione |
 | 11 | Tray | Tutte le voci del menu; chiusura finestra impostazioni non termina l'app |

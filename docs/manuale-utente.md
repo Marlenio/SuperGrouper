@@ -55,7 +55,8 @@ Il nuovo riquadro appare sul desktop.
 
 Dal menu contestuale del riquadro è possibile:
 
-- cambiare la **vista**: icone piccole, medie, grandi o elenco;
+- cambiare la **vista**: icone piccole, medie, grandi o elenco. La selezione è
+  esclusiva: è attiva una sola dimensione per volta;
 - **ordinare** per nome, tipo, data, dimensione o manualmente, in ordine crescente
   o decrescente;
 - usare la **ricerca** per filtrare gli elementi visibili.
@@ -64,10 +65,16 @@ Dal menu contestuale del riquadro è possibile:
 
 Dal menu contestuale → **Personalizza**:
 
-- colori di sfondo, titolo e bordo;
-- trasparenza;
+- colori di sfondo, titolo e bordo: oltre al codice esadecimale, sotto ogni campo
+  è disponibile una **palette** di campioni cliccabili per scegliere la tonalità
+  con il mouse;
+- trasparenza dello sfondo, con **anteprima in tempo reale** sul riquadro mentre
+  si muove il cursore;
 - dimensione delle icone e dei caratteri;
 - angoli arrotondati, bordi, mostra/nascondi i nomi dei file.
+
+Le modifiche sono anticipate sul riquadro mentre si lavora nel dialogo; **OK** le
+conferma e le salva, **Annulla** (o Esc) le scarta ripristinando i valori precedenti.
 
 ## Riquadri richiudibili
 

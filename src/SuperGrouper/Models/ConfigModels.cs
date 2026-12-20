@@ -74,6 +74,27 @@ public class PaneConfig
         clone.Items = new List<string>(Items);
         return clone;
     }
+
+    /// <summary>
+    /// Copia i campi di personalizzazione grafica da un'altra configurazione.
+    /// Usato per ripristinare i valori originali se la finestra di personalizzazione
+    /// viene chiusa senza confermare (annullata).
+    /// </summary>
+    public void CopyAppearanceFrom(PaneConfig other)
+    {
+        BackgroundColor = other.BackgroundColor;
+        TitleColor = other.TitleColor;
+        BorderColor = other.BorderColor;
+        BackgroundOpacity = other.BackgroundOpacity;
+        RoundedCorners = other.RoundedCorners;
+        ShowBorder = other.ShowBorder;
+        ShowFileNames = other.ShowFileNames;
+        FontSize = other.FontSize;
+        CollapseMode = other.CollapseMode;
+        AutoCollapseOnMouseLeave = other.AutoCollapseOnMouseLeave;
+        ExpandDelayMs = other.ExpandDelayMs;
+        CollapseDelayMs = other.CollapseDelayMs;
+    }
 }
 
 /// <summary>

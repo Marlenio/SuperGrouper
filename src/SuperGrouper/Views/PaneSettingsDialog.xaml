@@ -23,14 +23,44 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding [PaneSettings_Background], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
-                <TextBox x:Name="BackgroundBox" Grid.Row="0" Grid.Column="1" Margin="0,4" Padding="3"/>
+                <!-- Colore sfondo + palette -->
+                <StackPanel Grid.Row="0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="120"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding [PaneSettings_Background], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox x:Name="BackgroundBox" Grid.Column="1" Margin="0,4" Padding="3"/>
+                    </Grid>
+                    <WrapPanel x:Name="BackgroundPalette" Margin="0,0,0,6"/>
+                </StackPanel>
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding [PaneSettings_TitleColor], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
-                <TextBox x:Name="TitleColorBox" Grid.Row="1" Grid.Column="1" Margin="0,4" Padding="3"/>
+                <!-- Colore titolo e testo + palette -->
+                <StackPanel Grid.Row="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="120"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding [PaneSettings_TitleColor], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox x:Name="TitleColorBox" Grid.Column="1" Margin="0,4" Padding="3"/>
+                    </Grid>
+                    <WrapPanel x:Name="TitleColorPalette" Margin="0,0,0,6"/>
+                </StackPanel>
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding [PaneSettings_BorderColor], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
-                <TextBox x:Name="BorderColorBox" Grid.Row="2" Grid.Column="1" Margin="0,4" Padding="3"/>
+                <!-- Colore bordo + palette -->
+                <StackPanel Grid.Row="2">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="120"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding [PaneSettings_BorderColor], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox x:Name="BorderColorBox" Grid.Column="1" Margin="0,4" Padding="3"/>
+                    </Grid>
+                    <WrapPanel x:Name="BorderColorPalette" Margin="0,0,0,6"/>
+                </StackPanel>
 
                 <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding [PaneSettings_Opacity], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
                 <Slider x:Name="OpacitySlider" Grid.Row="3" Grid.Column="1" Minimum="0.2" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Margin="0,4" VerticalAlignment="Center"/>

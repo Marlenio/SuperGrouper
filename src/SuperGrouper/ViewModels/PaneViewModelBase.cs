@@ -101,6 +101,9 @@ public abstract class PaneViewModelBase : ViewModelBase
 
     public bool ShowFileNames => Config.ShowFileNames;
 
+    /// <summary>Colore del testo/titolo (esposto per i binding della vista).</summary>
+    public string TitleColor => Config.TitleColor;
+
     /// <summary>Dimensione del testo (esposta per i binding della vista).</summary>
     public double FontSizeValue => Config.FontSize;
 
@@ -246,8 +249,23 @@ public abstract class PaneViewModelBase : ViewModelBase
     protected void RaiseItemsChanged() => ItemsChanged?.Invoke();
 
     /// <summary>Notifica alle viste/controller che la configurazione è cambiata
-    /// (usato dalle finestre di personalizzazione).</summary>
-    public void NotifyConfigChanged() => RaiseConfigChanged();
+    /// (usato dalle finestre di personalizzazione): aggiorna anche i binding
+    /// dell'aspetto e pianifica il salvataggio.</summary>
+    public void NotifyConfigChanged()
+    {
+        RaiseAppearanceChanged();
+        RaiseConfigChanged();
+    }
+
+    /// <summary>Aggiorna i binding degli elementi di aspetto (colore testo, nomi,
+    /// dimensione caratteri) senza pianificare il salvataggio: usato dall'anteprima
+    /// in tempo reale della finestra di personalizzazione.</summary>
+    public void RaiseAppearanceChanged()
+    {
+        OnPropertyChanged(nameof(TitleColor));
+        OnPropertyChanged(nameof(ShowFileNames));
+        OnPropertyChanged(nameof(FontSizeValue));
+    }
 
     protected string L(string key) => LocalizationService.Instance.Get(key);
 }

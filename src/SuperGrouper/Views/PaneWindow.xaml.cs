@@ -101,11 +101,15 @@ public partial class PaneWindow : Window
 
     // ---- Aspetto ----
 
-    private void UpdateAppearance()
+    /// <summary>Applica alla finestra i valori grafici correnti della configurazione:
+    /// sfondo (con la sua opacità), bordo, angoli e spessore del bordo.</summary>
+    public void UpdateAppearance()
     {
-        var conv = new StringToBrushConverter();
-        RootBorder.Background = (Brush)conv.Convert(_vm.Config.BackgroundColor, typeof(Brush), null, null!)!;
-        RootBorder.BorderBrush = (Brush)conv.Convert(_vm.Config.BorderColor, typeof(Brush), null, null!)!;
+        var bg = ColorUtils.WithAlpha(
+            ColorUtils.Parse(_vm.Config.BackgroundColor, Color.FromArgb(255, 0x20, 0x23, 0x26)),
+            _vm.Config.BackgroundOpacity);
+        RootBorder.Background = new SolidColorBrush(bg);
+        RootBorder.BorderBrush = new SolidColorBrush(ColorUtils.Parse(_vm.Config.BorderColor, Colors.Gray));
         RootBorder.BorderThickness = new Thickness(_vm.Config.ShowBorder ? 1 : 0);
         RootBorder.CornerRadius = new CornerRadius(_vm.Config.RoundedCorners ? 8 : 0);
     }
@@ -264,29 +268,41 @@ public partial class PaneWindow : Window
         Add(_vm.IsLocked ? "Pane_Unlock" : "Pane_Lock", () => _vm.IsLocked = !_vm.IsLocked);
         menu.Items.Add(new Separator());
 
-        // Modalità di vista
+        // Modalità di vista (selezione esclusiva: una sola dimensione attiva)
         var viewMenu = new MenuItem { Header = loc.Get("Pane_ViewMode") };
+        var viewItems = new List<MenuItem>();
         foreach (ViewMode mode in Enum.GetValues<ViewMode>())
         {
             var item = new MenuItem { Header = loc.Get("View_" + mode), IsCheckable = true, IsChecked = _vm.ViewMode == mode };
-            item.Click += (s, e) => _vm.ViewMode = mode;
+            item.Click += (s, e) =>
+            {
+                _vm.ViewMode = mode;
+                foreach (var other in viewItems) other.IsChecked = ReferenceEquals(other, item);
+            };
+            viewItems.Add(item);
             viewMenu.Items.Add(item);
         }
         menu.Items.Add(viewMenu);
 
-        // Ordinamento
+        // Ordinamento (campo esclusivo + direzione esclusiva)
         var sortMenu = new MenuItem { Header = loc.Get("Pane_Sort") };
+        var fieldItems = new List<MenuItem>();
         foreach (SortField field in Enum.GetValues<SortField>())
         {
             var item = new MenuItem { Header = loc.Get("Sort_" + field), IsCheckable = true, IsChecked = _vm.SortField == field };
-            item.Click += (s, e) => _vm.SortField = field;
+            item.Click += (s, e) =>
+            {
+                _vm.SortField = field;
+                foreach (var other in fieldItems) other.IsChecked = ReferenceEquals(other, item);
+            };
+            fieldItems.Add(item);
             sortMenu.Items.Add(item);
         }
         sortMenu.Items.Add(new Separator());
         var asc = new MenuItem { Header = loc.Get("Sort_Ascending"), IsCheckable = true, IsChecked = _vm.SortDirection == SortDirection.Ascending };
-        asc.Click += (s, e) => _vm.SortDirection = SortDirection.Ascending;
         var desc = new MenuItem { Header = loc.Get("Sort_Descending"), IsCheckable = true, IsChecked = _vm.SortDirection == SortDirection.Descending };
-        desc.Click += (s, e) => _vm.SortDirection = SortDirection.Descending;
+        asc.Click += (s, e) => { _vm.SortDirection = SortDirection.Ascending; asc.IsChecked = true; desc.IsChecked = false; };
+        desc.Click += (s, e) => { _vm.SortDirection = SortDirection.Descending; desc.IsChecked = true; asc.IsChecked = false; };
         sortMenu.Items.Add(asc);
         sortMenu.Items.Add(desc);
         menu.Items.Add(sortMenu);
@@ -324,10 +340,12 @@ public partial class PaneWindow : Window
 
     private void OpenPersonalize()
     {
-        var dialog = new PaneSettingsDialog(_vm) { Owner = this };
-        if (dialog.ShowDialog() == true)
+        var dialog = new PaneSettingsDialog(_vm, this) { Owner = this };
+        var ok = dialog.ShowDialog() == true;
+        // Aggiorna sempre: se annullato, il dialogo ha già ripristinato i valori originali
+        UpdateAppearance();
+        if (ok)
         {
-            UpdateAppearance();
             ApplyViewMode();
             _owner.SaveLayoutNow();
         }

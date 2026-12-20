@@ -34,6 +34,23 @@ Prima versione pubblica di SuperGrouper.
 - Test automatici (xunit) per i componenti verificabili senza GUI.
 - Log con rotazione automatica; gestione centralizzata delle eccezioni.
 
+### Corretto
+
+- Riquadri visibili sul desktop: aggancio via z-order sopra la finestra host
+  invece di `SetParent` (le finestre trasparenti non vengono composte come
+  figlie di Progman/WorkerW). Win+D li nasconde temporaneamente; il ripristino
+  avviene con "Mostra tutti i riquadri" o con l'apposita hotkey.
+- Messaggio "riquadro vuoto" sovrapposto nei riquadri virtuali (binding a una
+  proprietà assente nel view model).
+- Pulsante OK della finestra di personalizzazione che non rispondeva
+  (eccezione nel parsing del colore di sfondo con canale alfa).
+- Opacità dello sfondo ora applicata in anteprima in tempo reale sul riquadro;
+  annullando il dialogo i valori originali vengono ripristinati.
+- Palette di campioni colore cliccabile sotto ogni campo colore della
+  personalizzazione.
+- Selezione esclusiva nella modalità di vista e nel campo di ordinamento
+  (una sola voce attiva per volta nel menu contestuale).
+
 ### Sicurezza
 
 - L'eliminazione di un riquadro o di un riferimento non tocca mai i file originali.
