@@ -73,14 +73,3 @@ public sealed class InverseBoolConverter : IValueConverter
         => value is not true;
 }
 
-/// <summary>Inverte un booleano per Visibility: true → Collapsed, false → Visible.
-/// Necessario perché un converter che restituisce bool non può essere
-/// applicato a una proprietà di tipo Visibility (il binding fallirebbe).</summary>
-public sealed class InverseBoolToVisibilityConverter : IValueConverter
-{
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => value is true ? Visibility.Collapsed : Visibility.Visible;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => value is not Visibility.Visible;
-}

@@ -384,7 +384,7 @@ public sealed class MainViewModel : ViewModelBase
                 if (_windows.TryGetValue(vm.Id, out var window) && window.IsLoaded)
                 {
                     var monitor = Monitors.FindMonitorContaining(new Point(window.Left + window.Width / 2, window.Top + window.Height / 2));
-                    // Da chiuso la finestra è l'icona (56 px): aggiorna la posizione
+                    // Da chiuso la finestra è la barra (34 px): aggiorna la posizione
                     // ma non sovrascrivere le dimensioni salvate del riquadro.
                     // notify:false per non ri-innescare un altro salvataggio.
                     if (vm.IsOpen)

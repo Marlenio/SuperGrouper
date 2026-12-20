@@ -29,11 +29,10 @@ Prima versione pubblica di SuperGrouper.
 - Supporto multi-monitor con DPI per monitor, ripristino posizione e protezione
   fuori schermo.
 - Icona di sistema (tray) con menu completo.
-- Icona dell'applicazione (EXE) e dei riquadri chiusi: baule chiuso
-  (campioncino Twemoji 🧰, CC-BY 4.0); il tray usa la stessa icona.
-  Un riquadro chiuso si trasforma nell'icona del baule: un clic la riapre,
-  trascinando lo si sposta. Sotto l'icona compare il nome del riquadro,
-  per riconoscere il contenuto a colpo d'occhio.
+- Icona dell'applicazione (EXE) e del tray: baule chiuso
+  (campioncino Twemoji 🧰, CC-BY 4.0). Un riquadro chiuso ritorna alla
+  semplice barra del titolo: un clic sulla barra lo riapre, trascinando
+  lo si sposta.
 - Riordino manuale delle icone dentro il riquadro con drag & drop
   (trascinando un'icona su un'altra il riquadro virtuale passa
   all'ordinamento manuale).

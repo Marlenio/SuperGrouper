@@ -21,7 +21,6 @@
         <conv:ViewModeToBoolConverter x:Key="ViewModeConv"/>
         <conv:CountToVisibilityConverter x:Key="CountConv"/>
         <conv:InverseBoolConverter x:Key="InvBoolConv"/>
-        <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis"/>
 
         <!-- Template a icone (modalità Small/Medium/Large) -->
         <DataTemplate x:Key="IconItemTemplate">
@@ -100,28 +99,6 @@
                             Command="{Binding ToggleOpenCommand}"
                             ToolTip="{Binding [Pane_Collapse], Source={x:Static loc:Loc.Instance}}"/>
                 </Grid>
-            </Border>
-
-            <!-- ===== Stato chiuso: il riquadro diventa l'icona del baule chiuso ===== -->
-            <Border x:Name="ClosedIcon" Grid.Row="0" Grid.RowSpan="4"
-                    Background="Transparent"
-                    Visibility="{Binding IsOpen, Converter={StaticResource InvBoolToVis}}"
-                    ToolTip="{Binding Title}"
-                    MouseLeftButtonDown="ClosedIcon_MouseLeftButtonDown"
-                    MouseMove="TitleBar_MouseMove"
-                    MouseEnter="TitleBar_MouseEnter"
-                    MouseLeave="TitleBar_MouseLeave"
-                    MouseRightButtonUp="TitleBar_RightClick">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Image Source="/Assets/chest_64.png" Width="48" Height="48"
-                           HorizontalAlignment="Center"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <TextBlock Text="{Binding Title}" Margin="0,2,0,0"
-                               FontSize="12" FontWeight="SemiBold"
-                               TextAlignment="Center" TextTrimming="CharacterEllipsis"
-                               MaxWidth="76"
-                               Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"/>
-                </StackPanel>
             </Border>
 
             <!-- ===== Barra di navigazione (solo riquadri associati a directory) ===== -->
