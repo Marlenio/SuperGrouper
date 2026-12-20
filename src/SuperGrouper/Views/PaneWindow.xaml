@@ -66,8 +66,8 @@
             </Grid.RowDefinitions>
 
             <!-- ===== Barra del titolo ===== -->
+            <!-- La barra resta visibile anche da chiusa: è il punto di riapertura -->
             <Border x:Name="TitleBar" Grid.Row="0" Height="34" CornerRadius="8,8,0,0"
-                    Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
                     MouseMove="TitleBar_MouseMove"
                     MouseEnter="TitleBar_MouseEnter"
@@ -82,8 +82,7 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBlock x:Name="KindGlyph" Grid.Column="0" Margin="0,0,6,0"
-                               VerticalAlignment="Center" FontSize="13" Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"
-                               Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}"/>
+                               VerticalAlignment="Center" FontSize="13" Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"/>
 
                     <TextBlock x:Name="TitleText" Grid.Column="1" VerticalAlignment="Center"
                                FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
