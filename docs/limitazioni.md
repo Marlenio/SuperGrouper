@@ -1,59 +1,58 @@
-# Limitazioni note — SuperGrouper 0.1.0
+# Known limitations — SuperGrouper 0.1.0
 
-## Integrazione con il desktop
+## Desktop integration
 
-- L'integrazione diretta (riquadri posizionati sul layer del desktop, sopra
-  Progman/WorkerW) dipende dal comportamento di `explorer.exe`: dopo un riavvio
-  della shell il ripristino è automatico ma può richiedere alcuni secondi
-  (controllo periodico ogni 5 s).
-- I riquadri sono finestre top-level (necessario per la trasparenza): Win+D li
-  nasconde temporaneamente. Per riapparire usare "Mostra tutti i riquadri" dal
-  tray, la hotkey "Mostra/nascondi tutti i riquadri" o "Porta i riquadri in
-  primo piano".
-- In presenza di shell di terze parti o configurazioni non standard, l'integrazione
-  potrebbe non essere disponibile: l'app passa alla **modalità alternativa**
-  (finestre normali, con comando "porta in primo piano"). Non è usato alcun DLL
-  injection né alcuna modifica invasiva della shell.
-- Alcuni applicativi a schermo intero (giochi, video) possono nascondere temporaneamente
-  i riquadri: è il comportamento atteso dei desktop "virtuali".
+- Direct integration (panes placed on the desktop layer, above
+  Progman/WorkerW) depends on the behavior of `explorer.exe`: after a shell
+  restart, restoration is automatic but may take a few seconds
+  (periodic check every 5 s).
+- Panes are top-level windows (required for transparency): Win+D temporarily
+  hides them. To make them reappear, use "Show all panes" from the
+  tray, the "Show/hide all panes" hotkey, or "Bring panes to front".
+- With third-party shells or non-standard configurations, the integration
+  may not be available: the app falls back to **fallback mode**
+  (normal windows, with a "bring to front" command). No DLL
+  injection or invasive shell modification is used.
+- Some fullscreen applications (games, videos) may temporarily hide
+  the panes: this is the expected behavior of "virtual" desktops.
 
-## Riquadri associati a directory
+## Directory panes
 
-- Il monitoraggio usa `FileSystemWatcher` senza sottocartelle: le modifiche alle
-  sottocartelle non innescano aggiornamenti (è disponibile l'aggiornamento
-  periodico e manuale).
-- Directory di rete irraggiungibili: il riquadro segnala "non disponibile" e
-  riproga; non c'è coda offline dei contenuti.
-- Directory cloud sincronizzate (es. OneDrive): i file "solo online" possono
-  richiedere il download prima di essere elencati con dimensione reale.
+- Monitoring uses `FileSystemWatcher` without subfolders: changes to
+  subfolders do not trigger updates (periodic and manual
+  refresh is available).
+- Unreachable network directories: the pane reports "unavailable" and
+  retries; there is no offline queue of contents.
+- Synchronized cloud directories (e.g. OneDrive): "online-only" files may
+  need to be downloaded before being listed with their real size.
 
-## Interfaccia
+## Interface
 
-- Nella 0.1.0 non sono presenti: regole automatiche di organizzazione, schede
-  multiple, riquadri dinamici, profili multipli, avvio di gruppi di app,
-  protezione con autenticazione, sincronizzazione tra PC, auto-aggiornamento,
-  gestione enterprise e plugin (l'architettura è però predisposta a supportarli).
-- La ricerca filtra gli elementi visibili del riquadro; non è una ricerca
-  full-text nei contenuti dei file.
-- Le icone usano le associazioni native di Windows con cache: icone personalizzate
-  non registrate potrebbero non apparire.
+- Version 0.1.0 does not include: automatic organization rules, multiple
+  tabs, dynamic panes, multiple profiles, launching app groups,
+  authentication-based protection, synchronization across PCs, auto-update,
+  enterprise management, or plugins (however, the architecture is designed to support them).
+- Search filters the visible items in the pane; it is not a
+  full-text search within file contents.
+- Icons use Windows' native associations with caching: custom
+  icons that are not registered may not appear.
 
-## Hotkey
+## Hotkeys
 
-- Le hotkey globali sono registrate a livello di sistema: eventuali conflitti con
-  altre applicazioni vengono segnalati e la combinazione può essere modificata
-  dalle impostazioni, ma non c'è risoluzione automatica dei conflitti.
+- Global hotkeys are registered at the system level: any conflicts with
+  other applications are reported and the combination can be changed
+  from the settings, but there is no automatic conflict resolution.
 
-## Piattaforma
+## Platform
 
-- Solo Windows 10/11 x64. Nessun supporto per ARM in questa versione.
-- Richiede .NET 10 per lo sviluppo; l'eseguibile pubblicato è autonomo.
+- Windows 10/11 x64 only. No ARM support in this version.
+- Requires .NET 10 for development; the published executable is self-contained.
 
-## Dati e sicurezza
+## Data and security
 
-- L'eliminazione di un riquadro o di un riferimento non tocca mai i file originali;
-  nella 0.1.0 **non esiste** alcun cestino interno né cancellazione definitiva:
-  è una scelta di sicurezza, non un'omissione.
-- I backup della configurazione sono limitati agli ultimi 5 salvataggi.
-- Il log (`debug.log`) non contiene contenuti riservati dei file dell'utente;
-  registra solo eventi tecnici dell'applicazione.
+- Deleting a pane or a reference never touches the original files;
+  version 0.1.0 has **no** internal Recycle Bin and no permanent deletion:
+  this is a safety choice, not an omission.
+- Configuration backups are limited to the last 5 saves.
+- The log (`debug.log`) does not contain any private content of the user's files;
+  it only records technical events of the application.

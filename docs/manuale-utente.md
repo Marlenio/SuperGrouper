@@ -1,149 +1,150 @@
-# Manuale utente — SuperGrouper 0.1.0
+# User Manual — SuperGrouper 0.1.0
 
-## Introduzione
+## Introduction
 
-SuperGrouper organizza il desktop in **riquadri** persistenti. I riquadri vivono sul
-desktop (dietro le finestre, sopra lo sfondo) e non appaiono nella barra delle
-applicazioni. Win+D li nasconde temporaneamente: per farli riapparire usare
-"Mostra tutti i riquadri" dal tray o la hotkey dedicata.
+SuperGrouper organizes the desktop into persistent **panes**. Panes live on the
+desktop (behind windows, above the wallpaper) and do not appear in the taskbar.
+Win+D temporarily hides them: to bring them back, use "Show all panes" from the
+tray or the dedicated global hotkey.
 
-Esistono due tipologie di riquadro:
+There are two types of pane:
 
-- **Riquadro virtuale**: contiene *riferimenti* a file, cartelle, collegamenti e
-  URL. I file originali non vengono mai duplicati, spostati o cancellati; la stessa
-  risorsa può comparire in più riquadri.
-- **Riquadro associato a directory**: mostra il *contenuto reale* di una directory
-  (locale, di rete, UNC o cloud). Si aggiorna automaticamente quando cambiano i
-  file.
+- **Virtual pane**: contains *references* to files, folders, shortcuts and
+  URLs. The original files are never duplicated, moved or deleted; the same
+  resource can appear in multiple panes.
+- **Directory pane**: shows the *actual content* of a directory
+  (local, network, UNC or cloud). It updates automatically when the files
+  change.
 
-> **Importante**: eliminare un riquadro o un riferimento non elimina mai i file
-> originali. In questa versione non è prevista alcuna cancellazione definitiva.
+> **Important**: deleting a pane or a reference never deletes the original
+> files. This version does not include any permanent deletion.
 
-## Creare un riquadro
+## Create a pane
 
-1. Fare clic con il tasto destro sull'icona di SuperGrouper nella barra di sistema
-   (vicino all'orologio).
-2. Scegliere **Nuovo riquadro virtuale** oppure **Nuovo riquadro da directory**.
-3. Per un riquadro da directory, selezionare la cartella desiderata.
+1. Right-click the SuperGrouper icon in the system tray
+   (near the clock).
+2. Choose **New virtual pane** or **New pane from directory**.
+3. For a directory pane, select the desired folder.
 
-Il nuovo riquadro appare sul desktop.
+The new pane appears on the desktop.
 
-## Gestire i riquadri
+## Manage panes
 
-- **Spostare**: trascinare la barra titolo.
-- **Ridimensionare**: trascinare l'angolo in basso a destra.
-- **Rinomina / Duplica / Elimina / Blocca**: menu contestuale (tasto destro sulla
-  barra titolo).
-- **Blocca**: impedisce spostamento e ridimensionamento accidentali.
+- **Move**: drag the title bar.
+- **Resize**: drag the bottom-right corner.
+- **Rename / Duplicate / Delete / Lock**: context menu (right-click on the
+  title bar).
+- **Lock**: prevents accidental moving and resizing.
 
-## Aggiungere contenuti a un riquadro virtuale
+## Add content to a virtual pane
 
-- Trascinare file, cartelle, collegamenti o URL dal desktop (o da Explorer) dentro
-  il riquadro.
-- **Riordinare** le icone al loro interno: trascinare un'icona e rilasciarla su
-  un'altra la sposta in quella posizione; il riquadro virtuale passa così
-  all'ordinamento manuale (la scelta resta salvata).
-- Doppio clic su un elemento: lo apre con il comportamento standard di Windows.
+- Drag files, folders, shortcuts or URLs from the desktop (or from Explorer)
+  into the pane.
+- **Reorder** the icons inside it: drag an icon and drop it on
+  another to move it to that position; the virtual pane then switches
+  to manual ordering (the choice is saved).
+- Double-click an item: it opens with the standard Windows behavior.
 
-## Cancellare le icone dentro un riquadro
+## Delete icons inside a pane
 
-Tasto destro su un'icona e scegliere **Elimina** (oppure selezionare l'icona e
-premere il tasto **Canc**). In entrambi i casi viene richiesta una conferma:
+Right-click an icon and choose **Delete** (or select the icon and
+press the **Del** key). In both cases a confirmation is requested:
 
-- nei **riquadri virtuali** viene rimosso solo il riferimento dal riquadro: il
-  file originale non viene mai toccato;
-- nei **riquadri associati a directory** l'elemento viene spostato nel
-  **Cestino** (quindi recuperabile): nella 0.1.0 SuperGrouper non esegue
-  cancellazioni definitive di file.
+- in **virtual panes** only the reference is removed from the pane: the
+  original file is never touched;
+- in **directory panes** the item is moved to the
+  **Recycle Bin** (so it can be recovered): in 0.1.0 SuperGrouper does not perform
+  permanent file deletions.
 
-## Riquadri associati a directory
+## Directory panes
 
-- La barra di navigazione consente di tornare indietro, avanti, nella cartella
-  superiore e di aprire la cartella in Explorer.
-- Il contenuto si aggiorna da solo; è disponibile anche un aggiornamento manuale
-  dal menu contestuale.
-- Se la directory è su una rete non raggiungibile, il riquadro segnala che non è
-  disponibile e riprova senza bloccarsi.
+- The navigation bar lets you go back, forward, to the parent folder
+  and open the folder in Explorer.
+- The content updates by itself; a manual refresh is also available
+  from the context menu.
+- If the directory is on an unreachable network, the pane reports that it is
+  unavailable and retries without freezing.
 
-## Vista e ordinamento
+## View and sorting
 
-Dal menu contestuale del riquadro è possibile:
+From the pane's context menu you can:
 
-- cambiare la **vista**: icone piccole, medie, grandi o elenco. La selezione è
-  esclusiva: è attiva una sola dimensione per volta;
-- **ordinare** per nome, tipo, data, dimensione o manualmente, in ordine crescente
-  o decrescente;
-- usare la **ricerca** per filtrare gli elementi visibili.
+- change the **view**: small, medium or large icons, or list. The selection is
+  exclusive: only one size is active at a time;
+- **sort** by name, type, date, size or manually, in ascending
+  or descending order;
+- use **search** to filter the visible items.
 
-## Personalizzare un riquadro
+## Customize a pane
 
-Dal menu contestuale → **Personalizza**:
+From the context menu → **Customize**:
 
-- colori di sfondo, titolo e bordo: oltre al codice esadecimale, sotto ogni campo
-  è disponibile una **palette** di campioni cliccabili per scegliere la tonalità
-  con il mouse;
-- trasparenza dello sfondo, con **anteprima in tempo reale** sul riquadro mentre
-  si muove il cursore;
-- dimensione delle icone e dei caratteri;
-- angoli arrotondati, bordi, mostra/nascondi i nomi dei file.
+- background, title and border colors: in addition to the hex code, under each
+  field a **palette** of clickable swatches is available to pick the shade
+  with the mouse;
+- background transparency, with **real-time preview** on the pane while
+  you move the slider;
+- icon and font sizes;
+- rounded corners, borders, show/hide file names.
 
-Le modifiche sono anticipate sul riquadro mentre si lavora nel dialogo; **OK** le
-conferma e le salva, **Annulla** (o Esc) le scarta ripristinando i valori precedenti.
+Changes are previewed on the pane while you work in the dialog; **OK**
+confirms and saves them, **Cancel** (or Esc) discards them and restores the
+previous values.
 
-## Riquadri richiudibili
+## Collapsible panes
 
-Un riquadro può essere compresso e espanso di nuovo:
+A pane can be collapsed and expanded again:
 
-- **a clic** sulla barra titolo, oppure
-- **al passaggio del mouse** (hover), con auto-chiusura all'uscita.
+- **on click** on the title bar, or
+- **on hover**, with auto-collapse when the cursor leaves.
 
-Quando è chiuso, il riquadro ritorna alla **semplice barra** del titolo
-(nome del riquadro e pulsante ▸): un clic sulla barra la riapre, trascinando
-la si sposta.
+When collapsed, the pane returns to the **simple bar** showing the title
+(pane name and ▸ button): a click on the bar reopens it, and dragging
+the bar moves it.
 
-I ritardi di espansione/chiusura sono configurabili.
+The expand/collapse delays are configurable.
 
-## Impostazioni generali
+## General settings
 
-Dal menu dell'icona di sistema → **Impostazioni**:
+From the system tray icon menu → **Settings**:
 
-- **Lingua**: italiano, inglese o lingua di sistema.
-- **Tema**: chiaro, scuro o automatico.
-- **Snap**: aggancio tra riquadri durante lo spostamento.
-- **Hotkey**: scorciatoie globali per mostra/nascondi e porta in primo piano.
-- **Avvio automatico**: avvia SuperGrouper all'accesso di Windows.
-- **Aggiornamento directory**: intervallo dell'aggiornamento periodico.
-- **Esporta / Importa configurazione**: salva o ripristina la configurazione.
+- **Language**: Italian, English or system language.
+- **Theme**: light, dark or auto.
+- **Snap**: snapping between panes while moving.
+- **Hotkey**: global shortcuts for show/hide and bring to front.
+- **Auto-start**: launches SuperGrouper at Windows sign-in.
+- **Directory refresh**: interval of the periodic refresh.
+- **Export / Import configuration**: save or restore the configuration.
 
-## Hotkey globali
+## Global hotkeys
 
-- **Mostra/nascondi tutti i riquadri** (predefinito `Ctrl+Alt+G`).
-- **Porta in primo piano** (predefinito `Ctrl+Alt+F`).
+- **Show/hide all panes** (default `Ctrl+Alt+G`).
+- **Bring to front** (default `Ctrl+Alt+F`).
 
-Le combinazioni sono personalizzabili dalle impostazioni; se una combinazione è
-non valida o in conflitto, l'app avvisa e permette di modificarla.
+The key combinations are customizable from the settings; if a combination is
+invalid or conflicting, the app warns you and lets you change it.
 
-## Icona di sistema (tray)
+## System tray icon
 
-Il menu dell'icona di sistema contiene: crea riquadro (virtuale/directory),
-mostra/nascondi tutti, blocca/sblocca tutti, impostazioni, esporta/importa
-configurazione, informazioni ed esci. Chiudere la finestra delle impostazioni non
-termina l'applicazione.
+The system tray icon menu contains: create pane (virtual/directory),
+show/hide all, lock/unlock all, settings, export/import
+configuration, about and exit. Closing the settings window does not
+quit the application.
 
-## Dove sono salvati i dati
+## Where data is stored
 
 `%APPDATA%\SuperGrouper\`:
 
-- `settings.json` — impostazioni generali;
-- `layout.json` — elenco e stato dei riquadri;
-- `debug.log` — log (con rotazione);
-- `backup\` — backup automatici degli ultimi 5 salvataggi.
+- `settings.json` — general settings;
+- `layout.json` — list and state of the panes;
+- `debug.log` — log (with rotation);
+- `backup\` — automatic backups of the last 5 saves.
 
-## Risoluzione dei problemi
+## Troubleshooting
 
-- **I riquadri non sono più sul desktop**: riavviare SuperGrouper dall'icona di
-  sistema; l'integrazione con il desktop viene ripristinata al riavvio di Explorer.
-- **Un riquadro da directory risulta "non disponibile"**: la directory (forse di
-  rete) non è raggiungibile; il riquadro riprova automaticamente.
-- **Configurazione da ripristinare**: usare **Importa configurazione** dal menu
-  dell'icona di sistema, selezionando una cartella di export precedente.
+- **The panes are no longer on the desktop**: restart SuperGrouper from the
+  system tray icon; the desktop integration is restored when Explorer restarts.
+- **A directory pane shows as "unavailable"**: the directory (possibly on a
+  network) is unreachable; the pane retries automatically.
+- **Configuration to restore**: use **Import configuration** from the
+  system tray icon menu, selecting a previous export folder.

@@ -3,130 +3,130 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![AI Assisted](https://img.shields.io/badge/Development-AI_Assisted-purple)
 
-**Versione 0.1.0** — Organizzatore del desktop a riquadri per Windows.
+**Version 0.1.0** — A pane-based desktop organizer for Windows.
 
-SuperGrouper permette di organizzare il desktop in riquadri persistenti che vivono
-sul desktop stesso (dietro le finestre, sopra lo sfondo), contenenti riferimenti a
-file, cartelle, collegamenti e URL, oppure il contenuto reale di una directory
-(locale, di rete, UNC o cloud sincronizzato).
+SuperGrouper lets you organize the desktop into persistent panes that live
+on the desktop itself (behind windows, above the wallpaper), containing
+references to files, folders, shortcuts and URLs, or the real content of a
+directory (local, network, UNC or synced cloud).
 
 ---
 
-## Caratteristiche (0.1.0)
+## Features (0.1.0)
 
-- **Due tipologie di riquadro**
-  - *Virtuale*: contiene solo riferimenti ai contenuti; i file originali non
-    vengono mai duplicati, spostati o cancellati. La stessa risorsa può comparire
-    in più riquadri.
-  - *Associato a directory*: mostra il contenuto reale di una directory locale, di
-    rete, UNC o cloud, con aggiornamento automatico (FileSystemWatcher +
-    aggiornamento periodico + manuale). Non si blocca se la rete non è raggiungibile.
-- **Integrazione con il desktop**: i riquadri sono finestre figlie del desktop
-  (Progman/WorkerW), assenti da taskbar e Alt+Tab, utilizzabili con Win+D.
-  Modalità alternativa di fallback se l'integrazione diretta non è disponibile.
-- **Gestione riquadri**: crea, rinomina, elimina, duplica, sposta, ridimensiona,
-  blocca; barra titolo, menu contestuale, scrollbar, snap opzionale.
-- **Drag & drop**: file, cartelle, collegamenti, URL. Doppio clic apre con il
-  comportamento standard di Windows.
-- **Riordino interno**: trascinando un'icona su un'altra si sposta nella nuova
-  posizione (i riquadri virtuali passano all'ordinamento manuale).
-- **Navigazione** nei riquadri directory: Indietro/Avanti/Su, percorso,
-  "Apri in Explorer".
-- **Vista**: icone piccole/medie/grandi/elenco; ordinamento per nome, tipo, data,
-  dimensione o manuale (crescente/decrescente); ricerca filtrante.
-- **Personalizzazione per riquadro**: colori, trasparenza, dimensione icone e
-  caratteri, angoli arrotondati, mostra/nascondi nomi e bordi. Temi chiaro/scuro/auto.
-- **Riquadri richiudibili**: modalità compatta (solo barra titolo), espansione con
-  clic o hover, auto-chiusura all'uscita del mouse, ritardi configurabili.
-- **Multi-monitor**: rilevamento, DPI per monitor, monitor associato salvato,
-  ricollocazione se il monitor viene disconnesso, protezione fuori schermo.
-- **Icona di sistema (tray)** con menu completo.
-- **Hotkey globali** personalizzabili (mostra/nascondi tutti; porta in primo piano).
-- **Persistenza** in `%APPDATA%\SuperGrouper\` con JSON versionato, migrazioni,
-  salvataggio atomico, backup automatici ed export/import.
-- **Avvio automatico** (HKCU Run, senza privilegi di amministrazione) e
-  **istanza singola** per utente.
-- **Interfaccia in italiano e inglese**, selezionabile dalle impostazioni.
-- **Nessuna telemetria**, nessuna connessione automatica, nessun download non
-  autorizzato. L'eliminazione di un riquadro o di un riferimento non tocca mai i
-  file originali; nella 0.1.0 non è prevista alcuna cancellazione definitiva.
+- **Two types of pane**
+  - *Virtual*: contains only references to content; the original files are
+    never duplicated, moved or deleted. The same resource can appear
+    in multiple panes.
+  - *Directory pane*: shows the real content of a local, network, UNC or cloud
+    directory, with automatic updates (FileSystemWatcher +
+    periodic updates + manual). It does not hang if the network is unreachable.
+- **Desktop integration**: panes are child windows of the desktop
+  (Progman/WorkerW), absent from the taskbar and Alt+Tab, and usable with Win+D.
+  Alternative fallback mode if direct integration is not available.
+- **Pane management**: create, rename, delete, duplicate, move, resize,
+  lock; title bar, context menu, scrollbar, optional snap.
+- **Drag & drop**: files, folders, shortcuts, URLs. Double-click opens with the
+  standard Windows behavior.
+- **Internal reordering**: dragging an icon onto another moves it to the new
+  position (virtual panes switch to manual ordering).
+- **Navigation** in directory panes: Back/Forward/Up, path,
+  "Open in Explorer".
+- **View**: small/medium/large icons/list; sort by name, type, date,
+  size or manual (ascending/descending); filtering search.
+- **Per-pane customization**: colors, transparency, icon and
+  font size, rounded corners, show/hide names and borders. Light/dark/auto theme.
+- **Collapsible panes**: compact mode (title bar only), expansion on
+  click or hover, auto-collapse when the mouse leaves, configurable delays.
+- **Multi-monitor**: detection, per-monitor DPI, associated monitor saved,
+  relocation if the monitor is disconnected, off-screen protection.
+- **System tray icon** with a full menu.
+- **Customizable global hotkeys** (show/hide all; bring to front).
+- **Persistence** in `%APPDATA%\SuperGrouper\` with versioned JSON, migrations,
+  atomic saving, automatic backups and export/import.
+- **Auto-start** (HKCU Run, without administrator privileges) and
+  **single instance** per user.
+- **Interface in Italian and English**, selectable from the settings.
+- **No telemetry**, no automatic connections, no unauthorized
+  downloads. Deleting a pane or a reference never touches the
+  original files; version 0.1.0 does not include any permanent deletion.
 
-## Requisiti
+## Requirements
 
-- Windows 10 o Windows 11 (x64).
-- Nessun privilegio di amministrazione necessario.
+- Windows 10 or Windows 11 (x64).
+- No administrator privileges required.
 
-Sono disponibili due varianti di distribuzione:
+Two distribution variants are available:
 
-| Variante | Archivio | Runtime |
-|----------|----------|---------|
-| Self-contained | `SuperGrouper_0.1.0_Windows_x64.zip` (~67 MB) | Nessuno: il runtime .NET 10 è incluso |
-| Senza runtime | `SuperGrouper_0.1.0_Windows_x64_no_runtime.zip` (~0,2 MB) | Richiede il [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) |
+| Variant | Archive | Runtime |
+|---------|---------|---------|
+| Self-contained | `SuperGrouper_0.1.0_Windows_x64.zip` (~67 MB) | None: the .NET 10 runtime is included |
+| Without runtime | `SuperGrouper_0.1.0_Windows_x64_no_runtime.zip` (~0.2 MB) | Requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) |
 
-## Installazione
+## Installation
 
-1. Estrarre lo zip della variante desiderata in una cartella a scelta.
-2. Avviare `SuperGrouper.exe`.
+1. Extract the zip of the desired variant into a folder of your choice.
+2. Run `SuperGrouper.exe`.
 
-Con la variante *senza runtime*, se il .NET 10 Desktop Runtime non è installato,
-Windows mostra un messaggio con il link per scaricarlo.
+With the *without runtime* variant, if the .NET 10 Desktop Runtime is not installed,
+Windows shows a message with the link to download it.
 
-## Avvio da sorgenti
+## Running from source
 
-Requisiti: [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
-# Compilazione
+# Build
 dotnet build SuperGrouper.slnx -c Release
 
-# Test automatici
+# Automated tests
 dotnet test SuperGrouper.slnx
 
-# Pubblicazione: zip self-contained, zip senza runtime e zip dei sorgenti
+# Publishing: self-contained zip, no-runtime zip and source zip
 .\publish.ps1
 ```
 
-## Struttura del progetto
+## Project structure
 
 ```
 SuperGrouper/
-├── SuperGrouper.slnx            # Solution (formato .slnx, .NET 10)
-├── publish.ps1                  # Script di pubblicazione win-x64 (self-contained, senza runtime, sorgenti)
-├── src/SuperGrouper/            # Applicazione WPF (MVVM)
-│   ├── Models/                  # Modelli di configurazione ed enum
-│   ├── Services/                # Integrazione desktop, config, icone, hotkey, ecc.
-│   ├── ViewModels/              # ViewModel (MVVM)
-│   ├── Views/                   # Finestre WPF
-│   └── Resources/Strings/       # Cataloghi localizzazione IT/EN (JSON)
-├── tests/SuperGrouper.Tests/    # Test automatici (xunit)
-└── docs/                        # Architettura, manuale, test, limitazioni
+├── SuperGrouper.slnx            # Solution (.slnx format, .NET 10)
+├── publish.ps1                  # win-x64 publishing script (self-contained, no runtime, sources)
+├── src/SuperGrouper/            # WPF application (MVVM)
+│   ├── Models/                  # Configuration models and enums
+│   ├── Services/                # Desktop integration, config, icons, hotkeys, etc.
+│   ├── ViewModels/              # ViewModels (MVVM)
+│   ├── Views/                   # WPF windows
+│   └── Resources/Strings/       # IT/EN localization catalogs (JSON)
+├── tests/SuperGrouper.Tests/    # Automated tests (xunit)
+└── docs/                        # Architecture, manual, tests, limitations
 ```
 
-## Dati dell'applicazione
+## Application data
 
-I dati sono salvati in `%APPDATA%\SuperGrouper\`:
+Data is stored in `%APPDATA%\SuperGrouper\`:
 
-| File | Contenuto |
-|------|-----------|
-| `settings.json` | Impostazioni generali (versionato) |
-| `layout.json` | Elenco e stato dei riquadri (versionato) |
-| `debug.log` | Log con rotazione automatica |
-| `backup/` | Backup automatici degli ultimi 5 salvataggi |
+| File | Content |
+|------|---------|
+| `settings.json` | General settings (versioned) |
+| `layout.json` | Pane list and state (versioned) |
+| `debug.log` | Log with automatic rotation |
+| `backup/` | Automatic backups of the last 5 saves |
 
-## Documentazione
+## Documentation
 
-- [Architettura](docs/architettura.md)
-- [Manuale utente](docs/manuale-utente.md)
-- [Test](docs/test.md)
-- [Limitazioni note](docs/limitazioni.md)
+- [Architecture](docs/architettura.md)
+- [User manual](docs/manuale-utente.md)
+- [Tests](docs/test.md)
+- [Known limitations](docs/limitazioni.md)
 - [Changelog](CHANGELOG.md)
 
-## Asset di terze parti
+## Third-party assets
 
-- L'icona "baule chiuso" (EXE e icona di sistema) deriva da
+- The "closed toolbox" icon (EXE and system tray icon) is derived from
   [Twemoji](https://github.com/twitter/twemoji) (🧰 toolbox, U+1F9F0), © Twitter,
-  Inc. e contributori, distribuita con licenza
-  [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Inc. and contributors, distributed under the
+  [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) license.
 
 ## AI-Assisted Development
 
@@ -134,6 +134,6 @@ SuperGrouper was developed with the assistance of Artificial Intelligence (AI).
 
 AI tools were used to support software design, source code generation, debugging, and documentation.
 
-## Licenza
+## License
 
-Apache License 2.0 — vedere [LICENSE](LICENSE).
+Apache License 2.0 — see [LICENSE](LICENSE).
