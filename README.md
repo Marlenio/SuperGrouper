@@ -115,10 +115,10 @@ Data is stored in `%APPDATA%\SuperGrouper\`:
 
 ## Documentation
 
-- [Architecture](docs/architettura.md)
-- [User manual](docs/manuale-utente.md)
+- [Architecture](docs/architecture.md)
+- [User manual](docs/user-manual.md)
 - [Tests](docs/test.md)
-- [Known limitations](docs/limitazioni.md)
+- [Known limitations](docs/limitations.md)
 - [Changelog](CHANGELOG.md)
 
 ## Third-party assets
