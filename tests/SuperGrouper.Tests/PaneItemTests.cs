@@ -167,4 +167,34 @@ public sealed class PaneItemTests : IDisposable
         // L'Id viene rigenerato dal chiamante (duplica riquadro)
         Assert.Equal(original.Id, clone.Id);
     }
+
+    // ---- Rimozione riferimenti (cancellazione icone nei riquadri virtuali) ----
+
+    [Fact]
+    public void RemoveItem_RemovesReference_KeepsOriginalFile()
+    {
+        string file = Path.Combine(_tempDir, "da-rimuovere.txt");
+        File.WriteAllText(file, "contenuto");
+
+        var owner = new MainViewModel(new Logger(Path.Combine(_tempDir, "test.log")));
+        var config = new PaneConfig
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = "Test",
+            Kind = PaneKind.Virtual
+        };
+        var vm = new VirtualPaneViewModel(owner, config);
+
+        vm.AddItems(new[] { file });
+        Assert.Single(vm.Items);
+
+        vm.RemoveItem(vm.Items[0]);
+
+        Assert.Empty(vm.Items);
+        // Il file originale non viene mai toccato
+        Assert.True(File.Exists(file));
+        Assert.Equal("contenuto", File.ReadAllText(file));
+        // Il riferimento viene rimosso anche dalla configurazione persistita
+        Assert.DoesNotContain(file, config.Items);
+    }
 }

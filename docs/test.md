@@ -74,6 +74,7 @@ verifica manuale su Windows 10/11 e sono accompagnati dalla procedura:
 | 16 | Lingue | IT/EN/system; verifica che nessuna stringa sia nel codice (cataloghi JSON) |
 | 17 | Riordino interno | In un riquadro virtuale trascinare un'icona su un'altra: la posizione cambia e resta dopo il riavvio (passaggio automatico all'ordinamento manuale); nei riquadri da directory il riordino non è attivo |
 | 18 | Icona baule chiuso | L'EXE e l'icona del tray mostrano il baule chiuso; un riquadro chiuso si trasforma nell'icona del baule con il nome sotto (un clic la riapre, trascinando lo si sposta; dopo il riavvio le dimensioni del riquadro sono quelle salvate) |
+| 19 | Cancellazione icone | Tasto destro su un'icona → "Elimina" (o tasto Canc con icona selezionata): conferma richiesta; nel riquadro virtuale viene rimosso solo il riferimento (il file resta sul disco); nel riquadro da directory l'elemento finisce nel Cestino (recuperabile) |
 
 > **Nota di onestà**: al momento della pubblicazione della 0.1.0 sono stati
 > eseguiti con esito positivo la build, i 63 test automatici e uno smoke test

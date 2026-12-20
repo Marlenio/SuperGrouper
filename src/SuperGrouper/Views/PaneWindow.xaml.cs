@@ -365,6 +365,63 @@ public partial class PaneWindow : Window
         menu.IsOpen = true;
     }
 
+    // ---- Cancellazione icone dentro il riquadro ----
+
+    private void Item_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not ListBoxItem lbi || lbi.DataContext is not PaneItemViewModel item) return;
+        lbi.IsSelected = true;
+        ShowItemContextMenu(item, lbi);
+        e.Handled = true;
+    }
+
+    /// <summary>Menu contestuale della singola icona: apri ed elimina.</summary>
+    private void ShowItemContextMenu(PaneItemViewModel item, ListBoxItem target)
+    {
+        var loc = LocalizationService.Instance;
+        var menu = new ContextMenu();
+
+        var open = new MenuItem { Header = loc.Get("Pane_Open") };
+        open.Click += (_, _) => _vm.OpenItem(item);
+
+        var del = new MenuItem { Header = loc.Get("Item_Delete") };
+        del.Click += (_, _) => DeleteItem(item);
+
+        menu.Items.Add(open);
+        menu.Items.Add(del);
+        menu.PlacementTarget = target;
+        menu.IsOpen = true;
+    }
+
+    private void Items_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && ItemsList.SelectedItem is PaneItemViewModel item)
+        {
+            DeleteItem(item);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Cancella l'icona dal riquadro: nei riquadri virtuali rimuove
+    /// solo il riferimento; nei riquadri da directory sposta il file nel
+    /// Cestino (nessuna cancellazione definitiva in 0.1.0). Sempre con conferma.</summary>
+    private void DeleteItem(PaneItemViewModel item)
+    {
+        var loc = LocalizationService.Instance;
+        if (_vm.Kind == PaneKind.Virtual)
+        {
+            string msg = string.Format(loc.Get("Item_DeleteConfirmVirtual"), item.Name);
+            if (_owner.Confirm(loc.Get("Item_Delete"), msg))
+                _vm.RemoveItem(item);
+        }
+        else if (_vm is DirectoryPaneViewModel dvm)
+        {
+            string msg = string.Format(loc.Get("Item_DeleteConfirmDirectory"), item.Name);
+            if (_owner.Confirm(loc.Get("Item_Delete"), msg))
+                dvm.DeleteItemToRecycleBin(item);
+        }
+    }
+
     private void OpenPersonalize()
     {
         var dialog = new PaneSettingsDialog(_vm, this) { Owner = this };

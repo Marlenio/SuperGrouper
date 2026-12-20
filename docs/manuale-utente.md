@@ -45,6 +45,17 @@ Il nuovo riquadro appare sul desktop.
   all'ordinamento manuale (la scelta resta salvata).
 - Doppio clic su un elemento: lo apre con il comportamento standard di Windows.
 
+## Cancellare le icone dentro un riquadro
+
+Tasto destro su un'icona e scegliere **Elimina** (oppure selezionare l'icona e
+premere il tasto **Canc**). In entrambi i casi viene richiesta una conferma:
+
+- nei **riquadri virtuali** viene rimosso solo il riferimento dal riquadro: il
+  file originale non viene mai toccato;
+- nei **riquadri associati a directory** l'elemento viene spostato nel
+  **Cestino** (quindi recuperabile): nella 0.1.0 SuperGrouper non esegue
+  cancellazioni definitive di file.
+
 ## Riquadri associati a directory
 
 - La barra di navigazione consente di tornare indietro, avanti, nella cartella

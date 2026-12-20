@@ -170,7 +170,8 @@
                          SelectionMode="Single"
                          ItemsSource="{Binding ItemsView}"
                          ItemTemplate="{StaticResource IconItemTemplate}"
-                         MouseDoubleClick="Items_MouseDoubleClick">
+                         MouseDoubleClick="Items_MouseDoubleClick"
+                         KeyDown="Items_KeyDown">
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel Orientation="Horizontal"/>
@@ -187,6 +188,8 @@
                             <EventSetter Event="PreviewMouseMove" Handler="Item_PreviewMouseMove"/>
                             <EventSetter Event="DragOver" Handler="Item_DragOver"/>
                             <EventSetter Event="Drop" Handler="Item_Drop"/>
+                            <!-- Menu contestuale dell'icona (costruito in code-behind): apri / elimina -->
+                            <EventSetter Event="PreviewMouseRightButtonUp" Handler="Item_PreviewMouseRightButtonUp"/>
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">

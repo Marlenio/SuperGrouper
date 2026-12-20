@@ -155,7 +155,7 @@ public abstract class PaneViewModelBase : ViewModelBase
     }
 
     /// <summary>Rimuove un elemento: elimina SOLO il riferimento, mai il file originale.</summary>
-    public void RemoveItem(PaneItemViewModel? item)
+    public virtual void RemoveItem(PaneItemViewModel? item)
     {
         if (item == null) return;
         Items.Remove(item);

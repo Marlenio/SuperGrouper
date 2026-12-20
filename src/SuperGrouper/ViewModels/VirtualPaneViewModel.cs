@@ -23,6 +23,13 @@ public sealed class VirtualPaneViewModel : PaneViewModelBase
         RaiseItemsChanged();
     }
 
+    public override void RemoveItem(PaneItemViewModel? item)
+    {
+        base.RemoveItem(item);
+        // Persiste la rimozione del riferimento (altrimenti riapparirebbe al riavvio)
+        Config.Items = Items.Select(i => i.Path).ToList();
+    }
+
     public override void RefreshContent()
     {
         base.RefreshContent();

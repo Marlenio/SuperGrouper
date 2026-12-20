@@ -17,6 +17,9 @@ Prima versione pubblica di SuperGrouper.
   e blocco dei riquadri; barra titolo, menu contestuale, scrollbar, snap opzionale.
 - Drag & drop di file, cartelle, collegamenti e URL; apertura con il comportamento
   standard di Windows; navigazione in avanti/indietro/su e "Apri in Explorer".
+- Cancellazione delle icone dentro i riquadri (tasto destro o tasto Canc): nei
+  riquadri virtuali rimuove solo il riferimento, nei riquadri da directory sposta
+  l'elemento nel Cestino. Sempre con conferma; nessuna cancellazione definitiva.
 - Viste a icone (piccole/medie/grandi) e elenco; ordinamento per nome, tipo, data,
   dimensione e manuale; ricerca filtrante.
 - Personalizzazione per riquadro (colori, trasparenza, icone, caratteri, angoli,

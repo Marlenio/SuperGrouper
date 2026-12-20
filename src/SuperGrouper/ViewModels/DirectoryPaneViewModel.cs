@@ -317,6 +317,33 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
     }
 
+    /// <summary>Sposta un elemento della directory nel Cestino (recuperabile):
+    /// in 0.1.0 non esiste alcuna cancellazione definitiva dei file.</summary>
+    public void DeleteItemToRecycleBin(PaneItemViewModel item)
+    {
+        string path = item.Path;
+        try
+        {
+            if (Directory.Exists(path))
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(path,
+                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            else if (File.Exists(path))
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(path,
+                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            else
+                return; // già non presente: niente da fare
+            App.Log?.Info($"Elemento {path} spostato nel Cestino su conferma utente.");
+            LoadDirectory(_currentPath, recordHistory: false);
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Error("Spostamento nel Cestino fallito", ex);
+            Owner.ShowError(string.Format(LocalizationService.Instance.Get("Item_DeleteError"), item.Name));
+        }
+    }
+
     private static void CopyDirectoryRecursive(string source, string dest)
     {
         Directory.CreateDirectory(dest);
