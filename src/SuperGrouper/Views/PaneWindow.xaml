@@ -117,9 +117,9 @@
                            HorizontalAlignment="Center"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Text="{Binding Title}" Margin="0,2,0,0"
-                               FontSize="10" FontWeight="SemiBold"
+                               FontSize="12" FontWeight="SemiBold"
                                TextAlignment="Center" TextTrimming="CharacterEllipsis"
-                               MaxWidth="66"
+                               MaxWidth="68"
                                Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"/>
                 </StackPanel>
             </Border>
