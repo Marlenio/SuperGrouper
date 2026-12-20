@@ -112,9 +112,16 @@
                     MouseEnter="TitleBar_MouseEnter"
                     MouseLeave="TitleBar_MouseLeave"
                     MouseRightButtonUp="TitleBar_RightClick">
-                <Image Source="/Assets/chest_64.png" Width="44" Height="44"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Image Source="/Assets/chest_64.png" Width="40" Height="40"
+                           HorizontalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="{Binding Title}" Margin="0,2,0,0"
+                               FontSize="10" FontWeight="SemiBold"
+                               TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                               MaxWidth="66"
+                               Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"/>
+                </StackPanel>
             </Border>
 
             <!-- ===== Barra di navigazione (solo riquadri associati a directory) ===== -->

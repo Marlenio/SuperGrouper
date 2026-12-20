@@ -88,6 +88,7 @@ Un riquadro può essere compresso e espanso di nuovo:
 
 Quando è chiuso, il riquadro si trasforma in un'icona con il **baule chiuso**
 (la stessa dell'applicazione): un clic la riapre, trascinando lo si sposta.
+Sotto l'icona compare il **nome del riquadro**, per riconoscere il contenuto.
 
 I ritardi di espansione/chiusura sono configurabili.
 

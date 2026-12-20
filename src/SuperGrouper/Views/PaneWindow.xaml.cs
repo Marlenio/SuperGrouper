@@ -31,7 +31,7 @@ public partial class PaneWindow : Window
     private bool _attached;
 
     /// <summary>Lato (pixel) del riquadro quando è chiuso: diventa l'icona del baule.</summary>
-    private const double ClosedSize = 56;
+    private const double ClosedSize = 72;
 
     public PaneWindow(PaneViewModelBase vm, MainViewModel owner)
     {
