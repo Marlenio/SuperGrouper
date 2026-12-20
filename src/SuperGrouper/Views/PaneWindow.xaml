@@ -69,7 +69,6 @@
             <!-- La barra resta visibile anche da chiusa: è il punto di riapertura -->
             <Border x:Name="TitleBar" Grid.Row="0" Height="34" CornerRadius="8,8,0,0"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
-                    MouseMove="TitleBar_MouseMove"
                     MouseEnter="TitleBar_MouseEnter"
                     MouseLeave="TitleBar_MouseLeave"
                     MouseRightButtonUp="TitleBar_RightClick">

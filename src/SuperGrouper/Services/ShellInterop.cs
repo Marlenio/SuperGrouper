@@ -64,6 +64,16 @@ internal static class ShellInterop
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 
+    [DllImport("user32.dll")]
+    public static extern bool GetCursorPos(out POINT lpPoint);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct POINT
+    {
+        public int X;
+        public int Y;
+    }
+
     [DllImport("kernel32.dll")]
     public static extern uint GetCurrentThreadId();
 

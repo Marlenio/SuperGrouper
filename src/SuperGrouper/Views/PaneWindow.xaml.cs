@@ -23,7 +23,6 @@ public partial class PaneWindow : Window
     private readonly PaneViewModelBase _vm;
     private readonly MainViewModel _owner;
     private bool _dragMoved;
-    private Point _dragStart;
     private DispatcherTimer? _expandTimer;
     private DispatcherTimer? _collapseTimer;
     private double _savedHeight = -1;
@@ -194,13 +193,18 @@ public partial class PaneWindow : Window
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        _dragMoved = false;
-        _dragStart = e.GetPosition(this);
-
         if (!_vm.IsLocked && e.ButtonState == MouseButtonState.Pressed)
         {
+            // Durante DragMove la finestra segue il cursore, quindi le posizioni
+            // relative alla finestra restano costanti e non rilevano il
+            // trascinamento: si confrontano invece le coordinate dello schermo
+            // del cursore prima e dopo il trascinamento.
+            ShellInterop.GetCursorPos(out var before);
             try { DragMove(); }
             catch { /* finestra già chiusa */ }
+            ShellInterop.GetCursorPos(out var after);
+
+            _dragMoved = Math.Abs(after.X - before.X) > 4 || Math.Abs(after.Y - before.Y) > 4;
 
             if (!_dragMoved)
             {
@@ -213,16 +217,6 @@ public partial class PaneWindow : Window
                 ApplySnap();
                 SyncPositionToConfig();
             }
-        }
-    }
-
-    private void TitleBar_MouseMove(object sender, MouseEventArgs e)
-    {
-        if (e.LeftButton == MouseButtonState.Pressed)
-        {
-            var pos = e.GetPosition(this);
-            if (Math.Abs(pos.X - _dragStart.X) > 4 || Math.Abs(pos.Y - _dragStart.Y) > 4)
-                _dragMoved = true;
         }
     }
 
