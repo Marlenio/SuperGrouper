@@ -28,6 +28,8 @@ Prima versione pubblica di SuperGrouper.
 - Icona di sistema (tray) con menu completo.
 - Icona dell'applicazione (EXE) e dei riquadri chiusi: baule chiuso
   (campioncino Twemoji 🧰, CC-BY 4.0); il tray usa la stessa icona.
+  Un riquadro chiuso si trasforma nell'icona del baule: un clic la riapre,
+  trascinando lo si sposta.
 - Riordino manuale delle icone dentro il riquadro con drag & drop
   (trascinando un'icona su un'altra il riquadro virtuale passa
   all'ordinamento manuale).

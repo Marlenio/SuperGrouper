@@ -27,7 +27,11 @@ public partial class PaneWindow : Window
     private DispatcherTimer? _expandTimer;
     private DispatcherTimer? _collapseTimer;
     private double _savedHeight = -1;
+    private double _savedWidth = -1;
     private bool _attached;
+
+    /// <summary>Lato (pixel) del riquadro quando è chiuso: diventa l'icona del baule.</summary>
+    private const double ClosedSize = 56;
 
     public PaneWindow(PaneViewModelBase vm, MainViewModel owner)
     {
@@ -64,7 +68,7 @@ public partial class PaneWindow : Window
         }
         else
         {
-            Height = PaneViewModelBase.TitleBarHeight;
+            Width = Height = ClosedSize;
         }
 
         // Integrazione con il desktop (dietro le finestre, niente taskbar/Alt+Tab)
@@ -121,13 +125,15 @@ public partial class PaneWindow : Window
             ContentArea.Visibility = Visibility.Visible;
             SearchBar.Visibility = Visibility.Visible;
             if (_vm is DirectoryPaneViewModel) NavBar.Visibility = Visibility.Visible;
+            Width = _savedWidth > 0 ? _savedWidth : Math.Max(Width, _vm.Config.Width);
             if (_savedHeight > 0) Height = _savedHeight;
             else Height = Math.Max(Height, _vm.Config.Height);
         }
         else
         {
+            _savedWidth = Width;
             _savedHeight = Height;
-            Height = PaneViewModelBase.TitleBarHeight;
+            Width = Height = ClosedSize;
             ContentArea.Visibility = Visibility.Collapsed;
             SearchBar.Visibility = Visibility.Collapsed;
             NavBar.Visibility = Visibility.Collapsed;
@@ -240,6 +246,28 @@ public partial class PaneWindow : Window
         _collapseTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(_vm.Config.CollapseDelayMs) };
         _collapseTimer.Tick += (s, ev) => { _collapseTimer!.Stop(); _vm.IsOpen = false; };
         _collapseTimer.Start();
+    }
+
+    /// <summary>Clic/trascinamento sul baule chiuso: un clic riapre il riquadro,
+    /// trascinando lo si sposta (come la barra titolo).</summary>
+    private void ClosedIcon_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragMoved = false;
+        _dragStart = e.GetPosition(this);
+
+        if (!_vm.IsLocked && e.ButtonState == MouseButtonState.Pressed)
+        {
+            try { DragMove(); }
+            catch { /* finestra già chiusa */ }
+
+            if (!_dragMoved)
+                _vm.IsOpen = true;
+            else
+            {
+                ApplySnap();
+                SyncPositionToConfig();
+            }
+        }
     }
 
     // ---- Menu contestuale ----
@@ -442,7 +470,7 @@ public partial class PaneWindow : Window
     private void ResizeThumb_DragDelta(object sender, DragDeltaEventArgs e)
     {
         if (_vm.IsLocked) return;
-        Width = Math.Max(MinWidth, Width + e.HorizontalChange);
+        Width = Math.Max(140, Width + e.HorizontalChange);
         Height = Math.Max(PaneViewModelBase.TitleBarHeight + 60, Height + e.VerticalChange);
     }
 
@@ -477,7 +505,12 @@ public partial class PaneWindow : Window
         {
             var center = new Point(Left + Width / 2, Top + Height / 2);
             var monitor = _owner.Monitors.FindMonitorContaining(center);
-            _vm.SyncPosition((int)Left, (int)Top, (int)Width, (int)Height, monitor.Id);
+            // Da chiuso la finestra è l'icona (56 px): salva la posizione ma
+            // conserva le dimensioni reali del riquadro aperto.
+            var w = _savedWidth > 0 ? _savedWidth : _vm.Config.Width;
+            var h = _savedHeight > 0 ? _savedHeight : _vm.Config.Height;
+            if (_vm.IsOpen) { w = Width; h = Height; }
+            _vm.SyncPosition((int)Left, (int)Top, (int)w, (int)h, monitor.Id);
         }
         catch { }
     }

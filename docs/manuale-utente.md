@@ -81,13 +81,13 @@ conferma e le salva, **Annulla** (o Esc) le scarta ripristinando i valori preced
 
 ## Riquadri richiudibili
 
-Un riquadro può essere compresso (resta solo la barra titolo) e espanso di nuovo:
+Un riquadro può essere compresso e espanso di nuovo:
 
 - **a clic** sulla barra titolo, oppure
 - **al passaggio del mouse** (hover), con auto-chiusura all'uscita.
 
-Quando è chiuso, il riquadro mostra nella barra titolo l'icona di un **baule
-chiuso** (la stessa dell'applicazione).
+Quando è chiuso, il riquadro si trasforma in un'icona con il **baule chiuso**
+(la stessa dell'applicazione): un clic la riapre, trascinando lo si sposta.
 
 I ritardi di espansione/chiusura sono configurabili.
 

@@ -13,7 +13,7 @@
         AllowDrop="True"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display"
-        MinWidth="140" MinHeight="34">
+        MinWidth="0" MinHeight="0">
 
     <Window.Resources>
         <conv:StringToBrushConverter x:Key="BrushConv"/>
@@ -67,6 +67,7 @@
 
             <!-- ===== Barra del titolo ===== -->
             <Border x:Name="TitleBar" Grid.Row="0" Height="34" CornerRadius="8,8,0,0"
+                    Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
                     MouseMove="TitleBar_MouseMove"
                     MouseEnter="TitleBar_MouseEnter"
@@ -79,13 +80,6 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-
-                    <!-- Icona "baule chiuso" quando il riquadro è chiuso -->
-                    <Image x:Name="ClosedChestIcon" Grid.Column="0" Margin="0,0,6,0"
-                           Width="16" Height="16" VerticalAlignment="Center"
-                           Source="/Assets/chest_64.png"
-                           RenderOptions.BitmapScalingMode="HighQuality"
-                           Visibility="{Binding IsOpen, Converter={StaticResource InvBoolConv}}"/>
 
                     <TextBlock x:Name="KindGlyph" Grid.Column="0" Margin="0,0,6,0"
                                VerticalAlignment="Center" FontSize="13" Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"
@@ -105,6 +99,21 @@
                             Command="{Binding ToggleOpenCommand}"
                             ToolTip="{Binding [Pane_Collapse], Source={x:Static loc:Loc.Instance}}"/>
                 </Grid>
+            </Border>
+
+            <!-- ===== Stato chiuso: il riquadro diventa l'icona del baule chiuso ===== -->
+            <Border x:Name="ClosedIcon" Grid.Row="0" Grid.RowSpan="4"
+                    Background="Transparent"
+                    Visibility="{Binding IsOpen, Converter={StaticResource InvBoolConv}}"
+                    ToolTip="{Binding Title}"
+                    MouseLeftButtonDown="ClosedIcon_MouseLeftButtonDown"
+                    MouseMove="TitleBar_MouseMove"
+                    MouseEnter="TitleBar_MouseEnter"
+                    MouseLeave="TitleBar_MouseLeave"
+                    MouseRightButtonUp="TitleBar_RightClick">
+                <Image Source="/Assets/chest_64.png" Width="44" Height="44"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
             </Border>
 
             <!-- ===== Barra di navigazione (solo riquadri associati a directory) ===== -->
