@@ -63,9 +63,12 @@ public partial class PaneSettingsDialog : Window
         BuildPalette(TitleColorPalette, TitleColorBox);
         BuildPalette(BorderColorPalette, BorderColorBox);
 
+        UpdateSliderLabels();
+        UpdateAutoCollapseEnabled();
+
         // Anteprima in tempo reale: ogni modifica ai controlli è subito visibile sul riquadro
-        OpacitySlider.ValueChanged += (s, e) => ApplyLive();
-        FontSizeSlider.ValueChanged += (s, e) => ApplyLive();
+        OpacitySlider.ValueChanged += (s, e) => { UpdateSliderLabels(); ApplyLive(); };
+        FontSizeSlider.ValueChanged += (s, e) => { UpdateSliderLabels(); ApplyLive(); };
         BackgroundBox.TextChanged += (s, e) => ApplyLive();
         TitleColorBox.TextChanged += (s, e) => ApplyLive();
         BorderColorBox.TextChanged += (s, e) => ApplyLive();
@@ -77,7 +80,23 @@ public partial class PaneSettingsDialog : Window
         NamesCheck.Unchecked += (s, e) => ApplyLive();
         AutoCollapseCheck.Checked += (s, e) => ApplyLive();
         AutoCollapseCheck.Unchecked += (s, e) => ApplyLive();
-        CollapseModeCombo.SelectionChanged += (s, e) => ApplyLive();
+        CollapseModeCombo.SelectionChanged += (s, e) => { UpdateAutoCollapseEnabled(); ApplyLive(); };
+    }
+
+    /// <summary>Mostra accanto agli slider il valore numerico selezionato
+    /// (percentuale per l'opacità, punti per la dimensione caratteri).</summary>
+    private void UpdateSliderLabels()
+    {
+        OpacityValue.Text = $"{OpacitySlider.Value:P0}";
+        FontSizeValue.Text = $"{FontSizeSlider.Value:0}";
+    }
+
+    /// <summary>«Comprimi all'uscita del mouse» ha effetto solo con la modalità
+    /// compatta «Passaggio del mouse»: con le altre modalità il checkbox viene
+    /// disabilitato per rendere chiaro che non c'è nulla da regolare.</summary>
+    private void UpdateAutoCollapseEnabled()
+    {
+        AutoCollapseCheck.IsEnabled = CollapseModeCombo.SelectedItem is ComboBoxItem { Tag: CollapseMode.Hover };
     }
 
     /// <summary>Crea la palette di campioni colore sotto un campo colore:

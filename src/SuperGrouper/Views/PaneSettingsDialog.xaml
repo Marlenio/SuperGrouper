@@ -12,7 +12,7 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="150"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -63,10 +63,16 @@
                 </StackPanel>
 
                 <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding [PaneSettings_Opacity], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
-                <Slider x:Name="OpacitySlider" Grid.Row="3" Grid.Column="1" Minimum="0.2" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Margin="0,4" VerticalAlignment="Center"/>
+                <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
+                    <Slider x:Name="OpacitySlider" Width="100" Minimum="0.2" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="OpacityValue" Width="38" Margin="6,0,0,0" Text="100%" TextAlignment="Right" VerticalAlignment="Center"/>
+                </StackPanel>
 
                 <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding [PaneSettings_FontSize], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
-                <Slider x:Name="FontSizeSlider" Grid.Row="4" Grid.Column="1" Minimum="9" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,4" VerticalAlignment="Center"/>
+                <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
+                    <Slider x:Name="FontSizeSlider" Width="100" Minimum="9" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="FontSizeValue" Width="38" Margin="6,0,0,0" Text="12" TextAlignment="Right" VerticalAlignment="Center"/>
+                </StackPanel>
 
                 <TextBlock Grid.Row="5" Grid.Column="0" Text="{Binding [PaneSettings_CollapseMode], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
                 <ComboBox x:Name="CollapseModeCombo" Grid.Row="5" Grid.Column="1" Margin="0,4"/>
@@ -79,6 +85,7 @@
             <CheckBox x:Name="NamesCheck" Margin="0,6,0,0"
                       Content="{Binding [PaneSettings_ShowNames], Source={x:Static loc:Loc.Instance}}"/>
             <CheckBox x:Name="AutoCollapseCheck" Margin="0,6,0,0"
+                      ToolTip="{Binding [PaneSettings_AutoCollapseTip], Source={x:Static loc:Loc.Instance}}"
                       Content="{Binding [PaneSettings_AutoCollapse], Source={x:Static loc:Loc.Instance}}"/>
 
             <Grid Margin="0,8,0,0">

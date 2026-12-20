@@ -109,6 +109,7 @@
   "Collapse_Click": "Title bar click",
   "Collapse_Hover": "Mouse hover",
   "PaneSettings_AutoCollapse": "Collapse when mouse leaves",
+  "PaneSettings_AutoCollapseTip": "When enabled, the pane collapses automatically when you move the mouse away from the title bar. Only works with the «Mouse hover» compact mode.",
   "PaneSettings_ExpandDelay": "Expand delay (ms)",
   "PaneSettings_CollapseDelay": "Collapse delay (ms)"
 }
