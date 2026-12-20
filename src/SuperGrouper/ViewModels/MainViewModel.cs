@@ -139,6 +139,11 @@ public sealed class MainViewModel : ViewModelBase
         _windows[config.Id] = window;
         window.Closed += (s, e) =>
         {
+            // Durante la chiusura dell'applicazione WPF chiude tutte le finestre:
+            // in quel caso NON rimuovere il riquadro da Panes e NON salvare,
+            // altrimenti il salvataggio finale sovrascriverebbe il layout con
+            // una versione vuota (i riquadri non sono stati eliminati dall'utente).
+            if (_shuttingDown) return;
             _windows.Remove(config.Id);
             if (vm is DirectoryPaneViewModel dvm) dvm.Dispose();
             Panes.Remove(vm);
@@ -362,6 +367,11 @@ public sealed class MainViewModel : ViewModelBase
 
     public void ExitApplication()
     {
+        // Segna la chiusura PRIMA di invocare Application.Shutdown: WPF chiuderà
+        // le finestre dei riquadri e i relativi gestori Closed devono sapere che
+        // l'app sta per terminare, così non svuotano la collezione Panes e il
+        // salvataggio finale non sovrascrive il layout con una versione vuota.
+        _shuttingDown = true;
         Application.Current.Shutdown();
     }
 
@@ -376,6 +386,13 @@ public sealed class MainViewModel : ViewModelBase
 
     public void SaveLayoutNow()
     {
+        // Rete di sicurezza: durante la chiusura, se la collezione Panes risultasse
+        // vuota (ad es. perche i gestori Closed delle finestre sono stati eseguiti
+        // prima che _shuttingDown venisse impostato), NON sovrascrivere il layout
+        // salvato su disco con una versione vuota. I riquadri non sono stati
+        // eliminati dall'utente, quindi il file esistente va preservato.
+        if (_shuttingDown && Panes.Count == 0) return;
+
         try
         {
             // Sincronizza le posizioni correnti dalle finestre
