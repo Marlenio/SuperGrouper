@@ -25,13 +25,17 @@ public sealed class IconCacheService : IDisposable
         public DateTime LastUsed { get; set; } = DateTime.UtcNow;
     }
 
-    /// <summary>Dimensioni icona in pixel per modalità di visualizzazione.</summary>
+    /// <summary>Dimensioni icona in pixel per modalità di visualizzazione.
+    /// Allineate alla convenzione desktop di Windows (piccole 32, medie 48,
+    /// grandi 64): la vista predefinita mostra le icone alla dimensione del
+    /// desktop (48 px), non rimpicciolite.</summary>
     public static int IconSizeFor(ViewMode mode) => mode switch
     {
-        ViewMode.SmallIcons => 16,
-        ViewMode.MediumIcons => 32,
-        ViewMode.LargeIcons => 48,
-        _ => 16
+        ViewMode.SmallIcons => 32,
+        ViewMode.MediumIcons => 48,
+        ViewMode.LargeIcons => 64,
+        ViewMode.List => 16,
+        _ => 48
     };
 
     /// <summary>

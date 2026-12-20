@@ -132,12 +132,12 @@ public sealed class PaneItemTests : IDisposable
         Assert.Equal(".jpg", item.Extension);
     }
 
-    // ---- Dimensione icone per modalità di vista ----
+    // ---- Dimensione icone per modalità di vista (convenzione desktop 32/48/64) ----
 
     [Theory]
-    [InlineData(ViewMode.SmallIcons, 16)]
-    [InlineData(ViewMode.MediumIcons, 32)]
-    [InlineData(ViewMode.LargeIcons, 48)]
+    [InlineData(ViewMode.SmallIcons, 32)]
+    [InlineData(ViewMode.MediumIcons, 48)]
+    [InlineData(ViewMode.LargeIcons, 64)]
     [InlineData(ViewMode.List, 16)]
     public void IconSizeFor_MapsViewModes(ViewMode mode, int expected)
     {
