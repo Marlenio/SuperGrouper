@@ -1,15 +1,14 @@
 # SuperGrouper
 
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+![AI Assisted](https://img.shields.io/badge/Development-AI_Assisted-purple)
+
 **Versione 0.1.0** — Organizzatore del desktop a riquadri per Windows.
 
 SuperGrouper permette di organizzare il desktop in riquadri persistenti che vivono
 sul desktop stesso (dietro le finestre, sopra lo sfondo), contenenti riferimenti a
 file, cartelle, collegamenti e URL, oppure il contenuto reale di una directory
 (locale, di rete, UNC o cloud sincronizzato).
-
-> **Sviluppo con supporto AI**: questo progetto è stato sviluppato con l'assistenza
-> di un assistente AI (architettura, implementazione, test e documentazione),
-> secondo le specifiche della versione 0.1.0.
 
 ---
 
@@ -128,6 +127,12 @@ I dati sono salvati in `%APPDATA%\SuperGrouper\`:
   [Twemoji](https://github.com/twitter/twemoji) (🧰 toolbox, U+1F9F0), © Twitter,
   Inc. e contributori, distribuita con licenza
   [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## AI-Assisted Development
+
+SuperGrouper was developed with the assistance of Artificial Intelligence (AI).
+
+AI tools were used to support software design, source code generation, debugging, and documentation.
 
 ## Licenza
 
