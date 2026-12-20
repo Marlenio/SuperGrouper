@@ -63,7 +63,7 @@
             <Button Content="{Binding [Settings_Save], Source={x:Static loc:Loc.Instance}}"
                     Style="{StaticResource DialogButton}" IsDefault="True" Click="SaveClick"/>
             <Button Content="{Binding [Settings_Close], Source={x:Static loc:Loc.Instance}}"
-                    Style="{StaticResource DialogButton}" IsCancel="True"/>
+                    Style="{StaticResource DialogButton}" IsCancel="True" Click="CloseClick"/>
         </StackPanel>
     </StackPanel>
 </Window>

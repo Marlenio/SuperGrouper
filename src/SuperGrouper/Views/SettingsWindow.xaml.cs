@@ -94,6 +94,11 @@ public partial class SettingsWindow : Window
         Close();
     }
 
+    /// <summary>Il pulsante «Chiudi» chiude la finestra. La finestra è mostrata
+    /// con Show() (non modale): IsCancel da solo funziona solo con ShowDialog,
+    /// quindi serve un gestore esplicito.</summary>
+    private void CloseClick(object sender, RoutedEventArgs e) => Close();
+
     private static int ParseInt(string text, int fallback, int min, int max)
     {
         if (int.TryParse(text, out int value))
