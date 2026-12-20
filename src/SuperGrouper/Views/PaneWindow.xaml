@@ -21,6 +21,7 @@
         <conv:ViewModeToBoolConverter x:Key="ViewModeConv"/>
         <conv:CountToVisibilityConverter x:Key="CountConv"/>
         <conv:InverseBoolConverter x:Key="InvBoolConv"/>
+        <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis"/>
 
         <!-- Template a icone (modalità Small/Medium/Large) -->
         <DataTemplate x:Key="IconItemTemplate">
@@ -104,7 +105,7 @@
             <!-- ===== Stato chiuso: il riquadro diventa l'icona del baule chiuso ===== -->
             <Border x:Name="ClosedIcon" Grid.Row="0" Grid.RowSpan="4"
                     Background="Transparent"
-                    Visibility="{Binding IsOpen, Converter={StaticResource InvBoolConv}}"
+                    Visibility="{Binding IsOpen, Converter={StaticResource InvBoolToVis}}"
                     ToolTip="{Binding Title}"
                     MouseLeftButtonDown="ClosedIcon_MouseLeftButtonDown"
                     MouseMove="TitleBar_MouseMove"

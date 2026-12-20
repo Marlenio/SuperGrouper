@@ -64,6 +64,10 @@ Prima versione pubblica di SuperGrouper.
 - Le dimensioni salvate di un riquadro non vengono più sovrascritte con
   quelle dell'icona chiusa (56 px) durante il salvataggio del layout; il
   salvataggio non si ri-innesca più da solo.
+- L'icona del baule chiuso ora scompare davvero quando il riquadro è
+  aperto: il converter di visibilità restituisva un bool per una
+  proprietà di tipo Visibility, il binding falliva e l'icona restava
+  sopra il contenuto, bloccando anche i clic sul pulsante di chiusura.
 
 ### Sicurezza
 
