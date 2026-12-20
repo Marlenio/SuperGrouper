@@ -60,7 +60,21 @@ public sealed class TrayService : IDisposable
             Text = LocalizationService.Instance.Get(key),
             Name = key
         };
-        item.Click += handler;
+        // Le voci del menu tray sono gestori WinForms: un'eccezione qui non
+        // passa da DispatcherUnhandledException di WPF, quindi la catturiamo
+        // e la registriamo noi per non perdere la causa dell'errore.
+        item.Click += (s, e) =>
+        {
+            try
+            {
+                handler(s, e);
+            }
+            catch (Exception ex)
+            {
+                try { App.Log.Error("Errore voce menu tray '" + key + "'", ex); }
+                catch { /* il logger non deve far fallire il menu */ }
+            }
+        };
         menu.Items.Add(item);
     }
 

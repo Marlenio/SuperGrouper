@@ -40,7 +40,23 @@ public sealed class Logger : IDisposable
     public void Info(string message) => Write("INFO", message);
     public void Warn(string message) => Write("WARN", message);
     public void Error(string message, Exception? ex = null)
-        => Write("ERROR", ex != null ? message + " :: " + ex.GetType().Name + ": " + ex.Message + Environment.NewLine + ex.StackTrace : message);
+        => Write("ERROR", ex != null ? message + " :: " + FormatException(ex) : message);
+
+    /// <summary>Formatta un'eccezione includendo a cascata le eventuali
+    /// eccezioni interne (spesso è proprio l'interna a indicare la causa reale,
+    /// es. l'XamlParseException che nasconde un errore di binding).</summary>
+    private static string FormatException(Exception ex)
+    {
+        var sb = new StringBuilder();
+        int depth = 0;
+        for (Exception? cur = ex; cur != null && depth < 6; cur = cur.InnerException, depth++)
+        {
+            if (depth > 0) sb.AppendLine(" ---> (" + new string('-', 3) + ")");
+            sb.Append(cur.GetType().FullName).Append(": ").AppendLine(cur.Message);
+            if (!string.IsNullOrEmpty(cur.StackTrace)) sb.AppendLine(cur.StackTrace);
+        }
+        return sb.ToString();
+    }
 
     private void Write(string level, string message)
     {

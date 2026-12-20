@@ -13,7 +13,7 @@
                    Text="{Binding [AppDescription], Source={x:Static loc:Loc.Instance}}"/>
 
         <TextBlock Margin="0,14,0,0">
-            <Run Text="{Binding [About_Version], Source={x:Static loc:Loc.Instance}}"/>
+            <Run Text="{Binding [About_Version], Mode=OneWay, Source={x:Static loc:Loc.Instance}}"/>
             <Run Text=" "/>
             <Run x:Name="VersionRun" FontWeight="SemiBold"/>
         </TextBlock>
