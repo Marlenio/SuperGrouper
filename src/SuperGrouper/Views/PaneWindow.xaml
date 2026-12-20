@@ -113,13 +113,13 @@
                     MouseLeave="TitleBar_MouseLeave"
                     MouseRightButtonUp="TitleBar_RightClick">
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Image Source="/Assets/chest_64.png" Width="40" Height="40"
+                    <Image Source="/Assets/chest_64.png" Width="48" Height="48"
                            HorizontalAlignment="Center"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Text="{Binding Title}" Margin="0,2,0,0"
                                FontSize="12" FontWeight="SemiBold"
                                TextAlignment="Center" TextTrimming="CharacterEllipsis"
-                               MaxWidth="68"
+                               MaxWidth="76"
                                Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"/>
                 </StackPanel>
             </Border>
