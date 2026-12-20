@@ -366,7 +366,36 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     /// </summary>
     public void AddDroppedFiles(IReadOnlyList<string> paths)
     {
-        if (paths.Count == 0 || string.IsNullOrEmpty(_currentPath) || !Directory.Exists(_currentPath)) return;
+        if (paths.Count == 0) return;
+
+        // Il riquadro non ha ancora una directory associata: chiedi di impostarne
+        // una e, se l'utente conferma, riprova il rilascio con gli stessi file.
+        if (string.IsNullOrEmpty(_currentPath))
+        {
+            var ask = System.Windows.MessageBox.Show(
+                LocalizationService.Instance.Get("Pane_NoDirectoryAsk"),
+                LocalizationService.Instance.Get("Pane_DropTitle"),
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Question);
+            if (ask != System.Windows.MessageBoxResult.Yes) return;
+            Owner.RequestSetDirectory(this);
+            if (string.IsNullOrEmpty(_currentPath) || !Directory.Exists(_currentPath)) return;
+            AddDroppedFiles(paths); // riprova ora che la directory è stata impostata
+            return;
+        }
+
+        // La directory memorizzata non esiste più (spostata/rimossa): avvisa.
+        if (!Directory.Exists(_currentPath))
+        {
+            System.Windows.MessageBox.Show(
+                string.Format(
+                    LocalizationService.Instance.Get("Pane_DirectoryMissing"),
+                    _currentPath),
+                LocalizationService.Instance.Get("Pane_DropTitle"),
+                System.Windows.MessageBoxButton.OK,
+                System.Windows.MessageBoxImage.Warning);
+            return;
+        }
 
         string message = string.Format(
             LocalizationService.Instance.Get("Pane_DropMessage"),
