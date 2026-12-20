@@ -1,0 +1,79 @@
+<Window x:Class="SuperGrouper.Views.PaneSettingsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:SuperGrouper.Services"
+        Title="{Binding [PaneSettings_Title], Source={x:Static loc:Loc.Instance}}"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+    <ScrollViewer MaxHeight="560">
+        <StackPanel Margin="16" MinWidth="340">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="120"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding [PaneSettings_Background], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                <TextBox x:Name="BackgroundBox" Grid.Row="0" Grid.Column="1" Margin="0,4" Padding="3"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding [PaneSettings_TitleColor], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                <TextBox x:Name="TitleColorBox" Grid.Row="1" Grid.Column="1" Margin="0,4" Padding="3"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding [PaneSettings_BorderColor], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                <TextBox x:Name="BorderColorBox" Grid.Row="2" Grid.Column="1" Margin="0,4" Padding="3"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding [PaneSettings_Opacity], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                <Slider x:Name="OpacitySlider" Grid.Row="3" Grid.Column="1" Minimum="0.2" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Margin="0,4" VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding [PaneSettings_FontSize], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                <Slider x:Name="FontSizeSlider" Grid.Row="4" Grid.Column="1" Minimum="9" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,4" VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="{Binding [PaneSettings_CollapseMode], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                <ComboBox x:Name="CollapseModeCombo" Grid.Row="5" Grid.Column="1" Margin="0,4"/>
+            </Grid>
+
+            <CheckBox x:Name="RoundedCheck" Margin="0,8,0,0"
+                      Content="{Binding [PaneSettings_Rounded], Source={x:Static loc:Loc.Instance}}"/>
+            <CheckBox x:Name="BorderCheck" Margin="0,6,0,0"
+                      Content="{Binding [PaneSettings_ShowBorder], Source={x:Static loc:Loc.Instance}}"/>
+            <CheckBox x:Name="NamesCheck" Margin="0,6,0,0"
+                      Content="{Binding [PaneSettings_ShowNames], Source={x:Static loc:Loc.Instance}}"/>
+            <CheckBox x:Name="AutoCollapseCheck" Margin="0,6,0,0"
+                      Content="{Binding [PaneSettings_AutoCollapse], Source={x:Static loc:Loc.Instance}}"/>
+
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding [PaneSettings_ExpandDelay], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                <TextBox x:Name="ExpandDelayBox" Grid.Column="1" Margin="8,4,0,4" Padding="3"/>
+            </Grid>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding [PaneSettings_CollapseDelay], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                <TextBox x:Name="CollapseDelayBox" Grid.Column="1" Margin="8,4,0,4" Padding="3"/>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="{Binding [Dialog_OK], Source={x:Static loc:Loc.Instance}}"
+                        Style="{StaticResource DialogButton}" IsDefault="True" Click="OkClick"/>
+                <Button Content="{Binding [Dialog_Cancel], Source={x:Static loc:Loc.Instance}}"
+                        Style="{StaticResource DialogButton}" IsCancel="True"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

@@ -1,0 +1,69 @@
+<Window x:Class="SuperGrouper.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:SuperGrouper.Services"
+        Title="{Binding [Settings_Title], Source={x:Static loc:Loc.Instance}}"
+        Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="False">
+    <StackPanel Margin="16">
+        <TextBlock Text="{Binding [Settings_General], Source={x:Static loc:Loc.Instance}}"
+                   FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="180"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding [Settings_Language], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,5"/>
+            <ComboBox x:Name="LanguageCombo" Grid.Row="0" Grid.Column="1" Margin="0,5"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding [Settings_Theme], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,5"/>
+            <ComboBox x:Name="ThemeCombo" Grid.Row="1" Grid.Column="1" Margin="0,5"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding [Settings_RefreshInterval], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,5" TextWrapping="Wrap"/>
+            <TextBox x:Name="RefreshBox" Grid.Row="2" Grid.Column="1" Margin="0,5" Padding="3"/>
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding [Settings_SnapGrid], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,5"/>
+            <TextBox x:Name="SnapGridBox" Grid.Row="3" Grid.Column="1" Margin="0,5" Padding="3"/>
+        </Grid>
+
+        <CheckBox x:Name="SnapCheck" Margin="0,8,0,0"
+                  Content="{Binding [Settings_Snap], Source={x:Static loc:Loc.Instance}}"/>
+        <CheckBox x:Name="AutoStartCheck" Margin="0,6,0,0"
+                  Content="{Binding [Settings_AutoStart], Source={x:Static loc:Loc.Instance}}"/>
+
+        <TextBlock Text="{Binding [Settings_Hotkeys], Source={x:Static loc:Loc.Instance}}"
+                   FontSize="14" FontWeight="SemiBold" Margin="0,14,0,8"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="180"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding [Settings_HotkeyToggle], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,5"/>
+            <TextBox x:Name="HotkeyToggleBox" Grid.Row="0" Grid.Column="1" Margin="0,5" Padding="3"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding [Settings_HotkeyFront], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,5"/>
+            <TextBox x:Name="HotkeyFrontBox" Grid.Row="1" Grid.Column="1" Margin="0,5" Padding="3"/>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="{Binding [Settings_Save], Source={x:Static loc:Loc.Instance}}"
+                    Style="{StaticResource DialogButton}" IsDefault="True" Click="SaveClick"/>
+            <Button Content="{Binding [Settings_Close], Source={x:Static loc:Loc.Instance}}"
+                    Style="{StaticResource DialogButton}" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

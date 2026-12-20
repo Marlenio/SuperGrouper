@@ -1,0 +1,215 @@
+<Window x:Class="SuperGrouper.Views.PaneWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:SuperGrouper.Services"
+        xmlns:vm="clr-namespace:SuperGrouper.ViewModels"
+        xmlns:conv="clr-namespace:SuperGrouper.Views"
+        Title="{Binding Title}"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        AllowDrop="True"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        MinWidth="140" MinHeight="34">
+
+    <Window.Resources>
+        <conv:StringToBrushConverter x:Key="BrushConv"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:ViewModeToBoolConverter x:Key="ViewModeConv"/>
+        <conv:CountToVisibilityConverter x:Key="CountConv"/>
+        <conv:InverseBoolConverter x:Key="InvBoolConv"/>
+
+        <!-- Template a icone (modalità Small/Medium/Large) -->
+        <DataTemplate x:Key="IconItemTemplate">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Width="76">
+                <Image Source="{Binding Icon}"
+                       Width="{Binding DataContext.IconSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                       Height="{Binding DataContext.IconSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                       HorizontalAlignment="Center" SnapsToDevicePixels="True"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="{Binding Name}" Margin="0,3,0,0"
+                           FontSize="{Binding DataContext.FontSizeValue, RelativeSource={RelativeSource AncestorType=Window}}"
+                           TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                           MaxHeight="30" TextWrapping="Wrap"
+                           Foreground="{Binding DataContext.TitleColor, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BrushConv}}"
+                           Visibility="{Binding DataContext.ShowFileNames, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Template elenco (riga orizzontale con dettagli) -->
+        <DataTemplate x:Key="ListItemTemplate">
+            <StackPanel Orientation="Horizontal" Margin="2">
+                <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="{Binding Name}" Margin="6,0,0,0" VerticalAlignment="Center"
+                           FontSize="{Binding DataContext.FontSizeValue, RelativeSource={RelativeSource AncestorType=Window}}"
+                           TextTrimming="CharacterEllipsis" MaxWidth="220"
+                           Foreground="{Binding DataContext.TitleColor, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BrushConv}}"
+                           Visibility="{Binding DataContext.ShowFileNames, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock Text="{Binding SizeText}" Margin="8,0,0,0" VerticalAlignment="Center"
+                           FontSize="10.5" Opacity="0.6"
+                           Foreground="{Binding DataContext.TitleColor, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BrushConv}}"/>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder" CornerRadius="8" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ===== Barra del titolo ===== -->
+            <Border x:Name="TitleBar" Grid.Row="0" Height="34" CornerRadius="8,8,0,0"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
+                    MouseMove="TitleBar_MouseMove"
+                    MouseEnter="TitleBar_MouseEnter"
+                    MouseLeave="TitleBar_MouseLeave"
+                    MouseRightButtonUp="TitleBar_RightClick">
+                <Grid Margin="8,0,4,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="KindGlyph" Grid.Column="0" Margin="0,0,6,0"
+                               VerticalAlignment="Center" FontSize="13" Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"/>
+
+                    <TextBlock x:Name="TitleText" Grid.Column="1" VerticalAlignment="Center"
+                               FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               Text="{Binding Title}"
+                               Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"/>
+
+                    <TextBlock x:Name="LockGlyph" Grid.Column="2" Margin="0,0,4,0" VerticalAlignment="Center"
+                               FontSize="11" Text="🔒"
+                               Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}"/>
+
+                    <Button x:Name="ToggleButton" Grid.Column="3" Style="{StaticResource PaneButton}"
+                            FontSize="12" Padding="6,2"
+                            Command="{Binding ToggleOpenCommand}"
+                            ToolTip="{Binding [Pane_Collapse], Source={x:Static loc:Loc.Instance}}"/>
+                </Grid>
+            </Border>
+
+            <!-- ===== Barra di navigazione (solo riquadri associati a directory) ===== -->
+            <Border x:Name="NavBar" Grid.Row="1" Height="30" Margin="4,2,4,0" CornerRadius="4"
+                    Background="#22000000" Visibility="Collapsed">
+                <Grid Margin="4,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button x:Name="BackButton" Grid.Column="0" Style="{StaticResource NavButton}" Content="◀"
+                            ToolTip="{Binding [Pane_Back], Source={x:Static loc:Loc.Instance}}"
+                            Command="{Binding NavigateBackCommand}"/>
+                    <Button x:Name="ForwardButton" Grid.Column="1" Style="{StaticResource NavButton}" Content="▶"
+                            ToolTip="{Binding [Pane_Forward], Source={x:Static loc:Loc.Instance}}"
+                            Command="{Binding NavigateForwardCommand}"/>
+                    <Button x:Name="UpButton" Grid.Column="2" Style="{StaticResource NavButton}" Content="▲"
+                            ToolTip="{Binding [Pane_Up], Source={x:Static loc:Loc.Instance}}"
+                            Command="{Binding NavigateUpCommand}"/>
+
+                    <TextBlock x:Name="PathText" Grid.Column="3" VerticalAlignment="Center" Margin="8,0"
+                               FontSize="11" TextTrimming="CharacterEllipsis"
+                               Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}" Opacity="0.8"/>
+
+                    <Button x:Name="ExplorerButton" Grid.Column="4" Style="{StaticResource NavButton}" Content="🗀"
+                            ToolTip="{Binding [Pane_OpenInExplorer], Source={x:Static loc:Loc.Instance}}"
+                            Command="{Binding OpenInExplorerCommand}"/>
+                    <Button x:Name="RefreshButton" Grid.Column="5" Style="{StaticResource NavButton}" Content="⟳"
+                            ToolTip="{Binding [Pane_Refresh], Source={x:Static loc:Loc.Instance}}"
+                            Command="{Binding RefreshCommand}"/>
+                </Grid>
+            </Border>
+
+            <!-- ===== Contenuto ===== -->
+            <Grid x:Name="ContentArea" Grid.Row="2" Margin="4" AllowDrop="True"
+                  Drop="Content_Drop" DragOver="Content_DragOver">
+
+                <ListBox x:Name="ItemsList" Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         SelectionMode="Single"
+                         ItemsSource="{Binding ItemsView}"
+                         ItemTemplate="{StaticResource IconItemTemplate}"
+                         MouseDoubleClick="Items_MouseDoubleClick">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Padding" Value="4"/>
+                            <Setter Property="Margin" Value="2"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                                CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#44FFFFFF"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+
+                <!-- Messaggio riquadro vuoto -->
+                <TextBlock Text="{Binding [Pane_Empty], Source={x:Static loc:Loc.Instance}}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           TextAlignment="Center" FontSize="12" Opacity="0.55"
+                           Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"
+                           Visibility="{Binding ItemsView.Count, Converter={StaticResource CountConv}}"/>
+
+                <!-- Messaggio directory non raggiungibile -->
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Visibility="{Binding ShowUnavailableMessage, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding [Pane_DirectoryUnavailable], Source={x:Static loc:Loc.Instance}}"
+                               TextAlignment="Center" FontSize="12" Opacity="0.7"
+                               Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"/>
+                    <Button Content="{Binding [Pane_Retry], Source={x:Static loc:Loc.Instance}}"
+                            Style="{StaticResource PaneButton}" Margin="0,8,0,0" HorizontalAlignment="Center"
+                            Command="{Binding RefreshCommand}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ===== Ricerca ===== -->
+            <Border x:Name="SearchBar" Grid.Row="3" Margin="4,0,4,4" CornerRadius="4" Background="#22000000">
+                <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0"
+                         FontSize="11.5" Padding="6,3" Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="{Binding [Pane_Search], Source={x:Static loc:Loc.Instance}}"/>
+            </Border>
+
+            <!-- ===== Maniglia di ridimensionamento ===== -->
+            <Thumb x:Name="ResizeThumb" Grid.Row="3" Width="14" Height="14"
+                   HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                   Cursor="SizeNWSE" Opacity="0.4"
+                   DragDelta="ResizeThumb_DragDelta"/>
+        </Grid>
+    </Border>
+</Window>

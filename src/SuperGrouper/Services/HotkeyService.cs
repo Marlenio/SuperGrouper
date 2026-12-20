@@ -1,0 +1,162 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+
+namespace SuperGrouper.Services;
+
+/// <summary>
+/// Scorciatoie da tastiera globali (RegisterHotKey).
+/// Le combinazioni predefinite (Ctrl+Alt+G e Ctrl+Alt+F) non si
+/// sovrappongono a quelle native di Windows. Se una combinazione è già
+/// in uso da un'altra applicazione, la registrazione fallisce e l'utente
+/// viene avvisato: può modificarla dalle impostazioni.
+/// </summary>
+public sealed class HotkeyService : IDisposable
+{
+    private const int WM_HOTKEY = 0x0312;
+    private const int IdToggle = 1;
+    private const int IdFront = 2;
+
+    private HwndSource? _source;
+    private bool _toggleRegistered;
+    private bool _frontRegistered;
+
+    /// <summary>Avviata quando la scorciatoia "mostra/nascondi" viene premuta.</summary>
+    public event Action? TogglePressed;
+
+    /// <summary>Avviata quando la scorciatoia "porta in primo piano" viene premuta.</summary>
+    public event Action? FrontPressed;
+
+    /// <summary>Avviata se una combinazione non può essere registrata (conflitto).</summary>
+    public event Action<string>? RegistrationFailed;
+
+    /// <summary>
+    /// Registra le scorciatoie su una finestra messaggi dedicata (nascosta).
+    /// Ritorna false se almeno una registrazione fallisce (conflitto).
+    /// </summary>
+    public bool Register(string toggleCombo, string frontCombo)
+    {
+        try
+        {
+            var parameters = new HwndSourceParameters("SuperGrouper.HotkeyHost")
+            {
+                Width = 0,
+                Height = 0,
+                WindowStyle = 0,
+                ExtendedWindowStyle = ShellInterop.WS_EX_TOOLWINDOW
+            };
+            _source = new HwndSource(parameters);
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Creazione finestra hotkey fallita: " + ex.Message);
+            return false;
+        }
+        if (_source == null) return false;
+
+        _source.AddHook(WndProc);
+
+        bool okToggle = TryRegister(IdToggle, toggleCombo);
+        bool okFront = TryRegister(IdFront, frontCombo);
+        return okToggle && okFront;
+    }
+
+    private bool TryRegister(int id, string combo)
+    {
+        if (!TryParseCombo(combo, out uint modifiers, out uint vk))
+        {
+            RegistrationFailed?.Invoke(combo + " (formato non valido)");
+            return false;
+        }
+
+        if (ShellInterop.RegisterHotKey(_source!.Handle, id, modifiers | ShellInterop.MOD_NOREPEAT, vk))
+        {
+            if (id == IdToggle) _toggleRegistered = true; else _frontRegistered = true;
+            return true;
+        }
+
+        int error = Marshal.GetLastWin32Error();
+        App.Log?.Warn($"Registrazione hotkey '{combo}' fallita (errore Win32 {error}): probabilmente già in uso.");
+        RegistrationFailed?.Invoke(combo);
+        return false;
+    }
+
+    /// <summary>Converte "Ctrl+Alt+G" in modificatori + virtual key.</summary>
+    public static bool TryParseCombo(string combo, out uint modifiers, out uint vk)
+    {
+        modifiers = 0;
+        vk = 0;
+        try
+        {
+            var parts = combo.Split('+');
+            if (parts.Length < 2) return false;
+
+            foreach (var raw in parts.Take(parts.Length - 1))
+            {
+                var p = raw.Trim();
+                if (p.Equals("Ctrl", StringComparison.OrdinalIgnoreCase) || p.Equals("Control", StringComparison.OrdinalIgnoreCase))
+                    modifiers |= ShellInterop.MOD_CONTROL;
+                else if (p.Equals("Alt", StringComparison.OrdinalIgnoreCase))
+                    modifiers |= ShellInterop.MOD_ALT;
+                else if (p.Equals("Shift", StringComparison.OrdinalIgnoreCase))
+                    modifiers |= ShellInterop.MOD_SHIFT;
+                else if (p.Equals("Win", StringComparison.OrdinalIgnoreCase) || p.Equals("Meta", StringComparison.OrdinalIgnoreCase))
+                    modifiers |= ShellInterop.MOD_WIN;
+                else return false;
+            }
+
+            string key = parts[^1].Trim();
+            if (key.Length == 1)
+            {
+                char c = char.ToUpperInvariant(key[0]);
+                if (c >= 'A' && c <= 'Z') { vk = c; return true; }
+                if (c >= '0' && c <= '9') { vk = c; return true; }
+                return false;
+            }
+
+            // F-unzioni e altri tasti comuni
+            vk = key.ToUpperInvariant() switch
+            {
+                "F1" => 0x70, "F2" => 0x71, "F3" => 0x72, "F4" => 0x73,
+                "F5" => 0x74, "F6" => 0x75, "F7" => 0x76, "F8" => 0x77,
+                "F9" => 0x78, "F10" => 0x79, "F11" => 0x7A, "F12" => 0x7B,
+                "SPACE" => 0x20, "TAB" => 0x09,
+                _ => 0
+            };
+            return vk != 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_HOTKEY)
+        {
+            int id = wParam.ToInt32();
+            if (id == IdToggle) { TogglePressed?.Invoke(); handled = true; }
+            else if (id == IdFront) { FrontPressed?.Invoke(); handled = true; }
+        }
+        return IntPtr.Zero;
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            if (_source != null)
+            {
+                if (_toggleRegistered) ShellInterop.UnregisterHotKey(_source.Handle, IdToggle);
+                if (_frontRegistered) ShellInterop.UnregisterHotKey(_source.Handle, IdFront);
+                _source.RemoveHook(WndProc);
+            }
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Dispose HotkeyService: " + ex.Message);
+        }
+    }
+}

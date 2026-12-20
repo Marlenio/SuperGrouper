@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- WFO0003: avviso specifico di WinForms; il progetto è WPF e la
+         modalità DPI è dichiarata nel manifest (PerMonitorV2). -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SuperGrouper</AssemblyName>
+    <RootNamespace>SuperGrouper</RootNamespace>
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <InformationalVersion>0.1.0</InformationalVersion>
+    <Product>SuperGrouper</Product>
+    <Company>SuperGrouper Project</Company>
+    <Description>SuperGrouper - organizzatore del desktop a riquadri (0.1.0)</Description>
+    <Copyright>Copyright 2026 SuperGrouper Project - Licenza Apache 2.0</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- La modalità DPI è dichiarata nel manifest (PerMonitorV2); questa
+         proprietà evita l'avviso WFO0003 di WinForms. -->
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Resources\Strings\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Gli using impliciti di WinForms entrerebbero in conflitto con i tipi WPF
+       (MouseEventArgs, Point, ecc.): i file che usano WinForms li importano
+       in modo esplicito. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <!-- I test unitari accessano tipi interni (es. ShellInterop per le costanti
+       dei modificatori delle hotkey). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="SuperGrouper.Tests" />
+  </ItemGroup>
+
+</Project>

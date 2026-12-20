@@ -1,0 +1,47 @@
+# Changelog
+
+Tutte le modifiche notevoli a questo progetto sono documentate in questo file.
+
+## [0.1.0] - 2026-06-21
+
+Prima versione pubblica di SuperGrouper.
+
+### Aggiunto
+
+- Riquadri desktop persistenti con integrazione nativa (Progman/WorkerW) e
+  modalità di fallback; assenti da taskbar e Alt+Tab; funzionanti con Win+D.
+- Riquadri **virtuali** (solo riferimenti, mai duplicazione/spostamento file) e
+  **associati a directory** (contenuto reale locale/rete/UNC/cloud con
+  aggiornamento automatico via FileSystemWatcher, periodico e manuale).
+- Creazione, rinomina, eliminazione, duplicazione, spostamento, ridimensionamento
+  e blocco dei riquadri; barra titolo, menu contestuale, scrollbar, snap opzionale.
+- Drag & drop di file, cartelle, collegamenti e URL; apertura con il comportamento
+  standard di Windows; navigazione in avanti/indietro/su e "Apri in Explorer".
+- Viste a icone (piccole/medie/grandi) e elenco; ordinamento per nome, tipo, data,
+  dimensione e manuale; ricerca filtrante.
+- Personalizzazione per riquadro (colori, trasparenza, icone, caratteri, angoli,
+  bordi, nomi) e temi chiaro/scuro/auto.
+- Riquadri richiudibili (compatti) con espansione a clic o hover e ritardi
+  configurabili.
+- Supporto multi-monitor con DPI per monitor, ripristino posizione e protezione
+  fuori schermo.
+- Icona di sistema (tray) con menu completo.
+- Due hotkey globali personalizzabili (mostra/nascondi; porta in primo piano).
+- Persistenza JSON versionata con migrazioni, salvataggio atomico, backup
+  automatici ed export/import della configurazione.
+- Avvio automatico (HKCU Run) e istanza singola per utente.
+- Interfaccia in italiano e inglese con sistema di localizzazione centralizzato.
+- Test automatici (xunit) per i componenti verificabili senza GUI.
+- Log con rotazione automatica; gestione centralizzata delle eccezioni.
+
+### Sicurezza
+
+- L'eliminazione di un riquadro o di un riferimento non tocca mai i file originali.
+- Nessuna cancellazione definitiva dei file in questa versione.
+- Nessuna telemetria, nessuna connessione automatica, nessun download non autorizzato.
+
+### Esclusi da questa versione (pianificati per versioni future)
+
+- Regole automatiche di organizzazione, schede multiple, riquadri dinamici,
+  profili multipli, avvio di gruppi di app, protezione con autenticazione,
+  sincronizzazione tra PC, auto-aggiornamento, gestione enterprise, plugin.

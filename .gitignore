@@ -1,0 +1,32 @@
+# Output della build
+bin/
+obj/
+dist/
+publish/
+
+# File di utente
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+# Test
+TestResults/
+*.trx
+*.coverage
+coverage*.json
+coverage*.xml
+
+# Log e dati di runtime
+*.log
+debug.log
+
+# Zip di distribuzione
+*.zip
+
+# System
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
