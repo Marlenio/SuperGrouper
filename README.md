@@ -55,13 +55,22 @@ file, cartelle, collegamenti e URL, oppure il contenuto reale di una directory
 ## Requisiti
 
 - Windows 10 o Windows 11 (x64).
-- Nessun runtime richiesto per l'eseguibile pubblicato (self-contained win-x64).
 - Nessun privilegio di amministrazione necessario.
+
+Sono disponibili due varianti di distribuzione:
+
+| Variante | Archivio | Runtime |
+|----------|----------|---------|
+| Self-contained | `SuperGrouper_0.1.0_Windows_x64.zip` (~67 MB) | Nessuno: il runtime .NET 10 è incluso |
+| Senza runtime | `SuperGrouper_0.1.0_Windows_x64_no_runtime.zip` (~0,2 MB) | Richiede il [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) |
 
 ## Installazione
 
-1. Estrarre `SuperGrouper_0.1.0_Windows_x64.zip` in una cartella a scelta.
+1. Estrarre lo zip della variante desiderata in una cartella a scelta.
 2. Avviare `SuperGrouper.exe`.
+
+Con la variante *senza runtime*, se il .NET 10 Desktop Runtime non è installato,
+Windows mostra un messaggio con il link per scaricarlo.
 
 ## Avvio da sorgenti
 
@@ -69,13 +78,12 @@ Requisiti: [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 # Compilazione
-.\build.ps1                      # Release (predefinito)
-.\build.ps1 -Configuration Debug
+dotnet build SuperGrouper.slnx -c Release
 
 # Test automatici
 dotnet test SuperGrouper.slnx
 
-# Pubblicazione self-contained win-x64 + zip
+# Pubblicazione: zip self-contained, zip senza runtime e zip dei sorgenti
 .\publish.ps1
 ```
 
@@ -84,8 +92,7 @@ dotnet test SuperGrouper.slnx
 ```
 SuperGrouper/
 ├── SuperGrouper.slnx            # Solution (formato .slnx, .NET 10)
-├── build.ps1                    # Script di compilazione
-├── publish.ps1                  # Script di pubblicazione win-x64
+├── publish.ps1                  # Script di pubblicazione win-x64 (self-contained, senza runtime, sorgenti)
 ├── src/SuperGrouper/            # Applicazione WPF (MVVM)
 │   ├── Models/                  # Modelli di configurazione ed enum
 │   ├── Services/                # Integrazione desktop, config, icone, hotkey, ecc.
