@@ -384,7 +384,13 @@ public sealed class MainViewModel : ViewModelBase
                 if (_windows.TryGetValue(vm.Id, out var window) && window.IsLoaded)
                 {
                     var monitor = Monitors.FindMonitorContaining(new Point(window.Left + window.Width / 2, window.Top + window.Height / 2));
-                    vm.SyncPosition((int)window.Left, (int)window.Top, (int)window.Width, (int)window.Height, monitor.Id);
+                    // Da chiuso la finestra è l'icona (56 px): aggiorna la posizione
+                    // ma non sovrascrivere le dimensioni salvate del riquadro.
+                    // notify:false per non ri-innescare un altro salvataggio.
+                    if (vm.IsOpen)
+                        vm.SyncPosition((int)window.Left, (int)window.Top, (int)window.Width, (int)window.Height, monitor.Id, notify: false);
+                    else
+                        vm.SyncPosition((int)window.Left, (int)window.Top, vm.Config.Width, vm.Config.Height, monitor.Id, notify: false);
                 }
             }
             Layout.Panes.Clear();

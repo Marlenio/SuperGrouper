@@ -61,15 +61,10 @@ public partial class PaneWindow : Window
 
     private void PaneWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        // Altezza iniziale coerente con lo stato di apertura
-        if (_vm.IsOpen)
-        {
-            Height = Math.Max(Height, _vm.Config.Height);
-        }
-        else
-        {
-            Width = Height = ClosedSize;
-        }
+        // Applica lo stato aperto/chiuso (dimensioni e visibilità delle parti):
+        // un riquadro salvato chiuso deve partire come icona, senza contenuto
+        // (altrimenti il contenuto resta visibile e blocca i clic sul baule).
+        UpdateState();
 
         // Integrazione con il desktop (dietro le finestre, niente taskbar/Alt+Tab)
         AttachToDesktop();
@@ -124,10 +119,13 @@ public partial class PaneWindow : Window
         {
             ContentArea.Visibility = Visibility.Visible;
             SearchBar.Visibility = Visibility.Visible;
+            ResizeThumb.Visibility = Visibility.Visible;
             if (_vm is DirectoryPaneViewModel) NavBar.Visibility = Visibility.Visible;
-            Width = _savedWidth > 0 ? _savedWidth : Math.Max(Width, _vm.Config.Width);
-            if (_savedHeight > 0) Height = _savedHeight;
-            else Height = Math.Max(Height, _vm.Config.Height);
+            // Dimensioni valide: mai quelle dell'icona chiusa (56 px)
+            var w = _savedWidth > ClosedSize ? _savedWidth : _vm.Config.Width;
+            var h = _savedHeight > ClosedSize ? _savedHeight : _vm.Config.Height;
+            Width = Math.Max(w, 140);
+            Height = Math.Max(h, PaneViewModelBase.TitleBarHeight + 60);
         }
         else
         {
@@ -137,6 +135,7 @@ public partial class PaneWindow : Window
             ContentArea.Visibility = Visibility.Collapsed;
             SearchBar.Visibility = Visibility.Collapsed;
             NavBar.Visibility = Visibility.Collapsed;
+            ResizeThumb.Visibility = Visibility.Collapsed;
         }
         UpdateToggleButton();
     }
@@ -507,8 +506,8 @@ public partial class PaneWindow : Window
             var monitor = _owner.Monitors.FindMonitorContaining(center);
             // Da chiuso la finestra è l'icona (56 px): salva la posizione ma
             // conserva le dimensioni reali del riquadro aperto.
-            var w = _savedWidth > 0 ? _savedWidth : _vm.Config.Width;
-            var h = _savedHeight > 0 ? _savedHeight : _vm.Config.Height;
+            var w = _savedWidth > ClosedSize ? _savedWidth : _vm.Config.Width;
+            var h = _savedHeight > ClosedSize ? _savedHeight : _vm.Config.Height;
             if (_vm.IsOpen) { w = Width; h = Height; }
             _vm.SyncPosition((int)Left, (int)Top, (int)w, (int)h, monitor.Id);
         }

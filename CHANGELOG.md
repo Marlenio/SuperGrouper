@@ -57,6 +57,13 @@ Prima versione pubblica di SuperGrouper.
   personalizzazione.
 - Selezione esclusiva nella modalità di vista e nel campo di ordinamento
   (una sola voce attiva per volta nel menu contestuale).
+- Un riquadro salvato chiuso ora parte correttamente come icona del baule:
+  in precedenza il contenuto restava visibile dentro l'icona (la freccia
+  della scrollbar appariva come riquadro bianco) e bloccava i clic per la
+  riapertura.
+- Le dimensioni salvate di un riquadro non vengono più sovrascritte con
+  quelle dell'icona chiusa (56 px) durante il salvataggio del layout; il
+  salvataggio non si ri-innesca più da solo.
 
 ### Sicurezza
 

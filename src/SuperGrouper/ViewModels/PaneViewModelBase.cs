@@ -252,15 +252,17 @@ public abstract class PaneViewModelBase : ViewModelBase
         RefreshView();
     }
 
-    /// <summary>Salva lo stato corrente nella configurazione (chiamato dalla vista).</summary>
-    public void SyncPosition(int x, int y, int width, int height, string monitorId)
+    /// <summary>Salva lo stato corrente nella configurazione (chiamato dalla vista).
+    /// <paramref name="notify"/>=false evita di ri-innescare un salvataggio
+    /// (usato dal salvataggio stesso).</summary>
+    public void SyncPosition(int x, int y, int width, int height, string monitorId, bool notify = true)
     {
         Config.X = x;
         Config.Y = y;
         Config.Width = width;
         Config.Height = height;
         Config.MonitorId = monitorId;
-        RaiseConfigChanged();
+        if (notify) RaiseConfigChanged();
     }
 
     protected void RaiseConfigChanged() => ConfigChanged?.Invoke();
