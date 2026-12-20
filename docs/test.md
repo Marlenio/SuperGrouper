@@ -56,7 +56,7 @@ verifica manuale su Windows 10/11 e sono accompagnati dalla procedura:
 
 | # | Funzionalità | Procedura manuale |
 |---|--------------|-------------------|
-| 1 | Integrazione desktop | Avviare l'app: i riquadri devono stare sul desktop, dietro le finestre, assenti da taskbar/Alt+Tab; Win+D non deve nasconderli |
+| 1 | Integrazione desktop | Avviare l'app: i riquadri devono stare sul desktop, dietro le finestre, assenti da taskbar/Alt+Tab; Win+D li nasconde temporaneamente e "Mostra tutti i riquadri" (tray o hotkey) li ripristina |
 | 2 | Fallback integrazione | Verificare il log (`%APPDATA%\SuperGrouper\debug.log`): in assenza di host desktop l'app deve dichiarare la modalità alternativa e i riquadri restano finestre normali |
 | 3 | Riavvio Explorer | Riavviare `explorer.exe`: l'integrazione deve ripristinarsi da sola (controllo periodico) |
 | 4 | Drag & drop | Trascinare file/cartelle/collegamenti/URL in un riquadro virtuale; doppio clic: apertura con comportamento standard |

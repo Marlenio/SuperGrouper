@@ -85,6 +85,20 @@ public partial class PaneWindow : Window
         }
     }
 
+    /// <summary>
+    /// Riporta il riquadro sul layer del desktop (dietro le finestre).
+    /// Necessario dopo un Show da nascosta, perché Show porta la finestra in primo piano.
+    /// </summary>
+    public void PlaceAtDesktopLayer()
+    {
+        try
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            if (handle != IntPtr.Zero) _owner.DesktopHost.PlaceAtDesktopLayer(handle);
+        }
+        catch { }
+    }
+
     // ---- Aspetto ----
 
     private void UpdateAppearance()

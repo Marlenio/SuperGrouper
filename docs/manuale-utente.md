@@ -3,8 +3,9 @@
 ## Introduzione
 
 SuperGrouper organizza il desktop in **riquadri** persistenti. I riquadri vivono sul
-desktop (dietro le finestre, sopra lo sfondo), non appaiono nella barra delle
-applicazioni e restano visibili anche premendo Win+D.
+desktop (dietro le finestre, sopra lo sfondo) e non appaiono nella barra delle
+applicazioni. Win+D li nasconde temporaneamente: per farli riapparire usare
+"Mostra tutti i riquadri" dal tray o la hotkey dedicata.
 
 Esistono due tipologie di riquadro:
 

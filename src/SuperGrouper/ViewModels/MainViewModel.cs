@@ -231,6 +231,9 @@ public sealed class MainViewModel : ViewModelBase
         foreach (var window in _windows.Values.ToList())
         {
             window.Show();
+            // Show porta la finestra in primo piano: la riportiamo sul layer
+            // del desktop (dietro le finestre delle applicazioni).
+            window.PlaceAtDesktopLayer();
         }
     }
 

@@ -5,26 +5,32 @@ namespace SuperGrouper.Services;
 /// <summary>
 /// Integrazione con il desktop di Windows.
 ///
-/// Strategia principale ("integrata"): le finestre dei riquadri vengono
-/// agganciate (SetParent) alla finestra WorkerW che Explorer crea dietro
-/// le icone del desktop. I riquadri restano così sopra lo sfondo, dietro
-/// le finestre delle applicazioni, non compaiono nella barra delle
-/// applicazioni né in Alt+Tab (stile WS_EX_TOOLWINDOW) e sono utilizzabili
-/// quando viene mostrato il desktop (Win+D).
+/// Strategia principale ("integrata"): le finestre dei riquadri restano
+/// finestre top-level ma vengono posizionate nella z-order immediatamente
+/// sopra la finestra host del desktop (Progman/WorkerW): sopra lo sfondo,
+/// dietro le finestre delle applicazioni, assenti da barra delle
+/// applicazioni e Alt+Tab (stile WS_EX_TOOLWINDOW).
 ///
-/// La tecnica usa solo API documentate (FindWindow/EnumWindows/SetParent)
+/// Nota tecnica: le finestre NON vengono agganciate con SetParent alla host.
+/// Le finestre WPF con AllowsTransparency sono "layered" e DWM non le
+/// compone come finestre figlie di Progman/WorkerW (resterebbero invisibili
+/// pur essendo "visibili" per Win32). Tenendole top-level con la z-order
+/// gestita si ottiene lo stesso risultato visivo — riquadri sul desktop,
+/// dietro le finestre — preservando angoli arrotondati e trasparenza.
+///
+/// La tecnica usa solo API documentate (FindWindow/EnumWindows/SetWindowPos)
 /// più il messaggio 0x052C inviato a Progman per chiedere a Explorer di
 /// creare la WorkerW: è lo stesso meccanismo usato da altri tool di
 /// wallpaper. Nessun DLL injection, nessuna modifica alla shell.
 ///
-/// Modalità alternativa ("fallback"): se la WorkerW non può essere trovata
-/// (configurazioni particolari di Windows), i riquadri funzionano come
-/// finestre normali tenute in fondo alla z-order. Tutte le altre
+/// Modalità alternativa ("fallback"): se la finestra host non può essere
+/// trovata (configurazioni particolari di Windows), i riquadri funzionano
+/// come finestre normali tenute in fondo alla z-order. Tutte le altre
 /// funzionalità restano disponibili.
 ///
 /// Riavvio di Explorer: un timer verifica periodicamente che la finestra
-/// host sia ancora valida; in caso contrario la finestra viene riagganciata
-/// automaticamente.
+/// host sia ancora valida; in caso contrario le finestre vengono
+/// riposizionate automaticamente sul nuovo layer del desktop.
 /// </summary>
 public sealed class DesktopHostService : IDisposable
 {
@@ -147,19 +153,36 @@ public sealed class DesktopHostService : IDisposable
         }
     }
 
-    /// <summary>Aggancia una finestra alla host desktop (o la tiene in fondo alla z-order in modalità fallback).</summary>
+    /// <summary>
+    /// Prepara una finestra per il layer del desktop: stile "niente taskbar/Alt+Tab"
+    /// e posizionamento nella z-order immediatamente sopra la finestra host.
+    /// </summary>
     public void AttachWindow(IntPtr hwnd)
     {
         ApplyDesktopWindowStyle(hwnd);
-        if (IsIntegrated && HostWindow != IntPtr.Zero)
+        PlaceAtDesktopLayer(hwnd);
+    }
+
+    /// <summary>
+    /// Riporta una finestra sul layer del desktop (dopo un Show da nascosta,
+    /// dopo il riavvio di Explorer o alla creazione del riquadro).
+    /// </summary>
+    public void PlaceAtDesktopLayer(IntPtr hwnd)
+    {
+        try
         {
-            ShellInterop.SetParent(hwnd, HostWindow);
-        }
-        else
-        {
-            // Modalità alternativa: finestra normale in fondo alla z-order
-            ShellInterop.SetWindowPos(hwnd, ShellInterop.HWND_BOTTOM, 0, 0, 0, 0,
+            // Ancoraggio alla host desktop; in fallback a Progman, infine in fondo.
+            IntPtr after = HostWindow != IntPtr.Zero
+                ? HostWindow
+                : ShellInterop.FindWindow("Progman", null);
+            if (after == IntPtr.Zero) after = ShellInterop.HWND_BOTTOM;
+
+            ShellInterop.SetWindowPos(hwnd, after, 0, 0, 0, 0,
                 ShellInterop.SWP_NOMOVE | ShellInterop.SWP_NOSIZE | ShellInterop.SWP_NOACTIVATE);
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Posizionamento sul layer desktop fallito: " + ex.Message);
         }
     }
 

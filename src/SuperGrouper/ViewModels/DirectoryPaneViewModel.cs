@@ -265,7 +265,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         set { if (SetProperty(ref _isDirectoryAvailable, value)) OnPropertyChanged(nameof(ShowUnavailableMessage)); }
     }
 
-    public bool ShowUnavailableMessage => !IsDirectoryAvailable && !string.IsNullOrEmpty(_currentPath);
+    public override bool ShowUnavailableMessage => !IsDirectoryAvailable && !string.IsNullOrEmpty(_currentPath);
 
     // ---- Operazioni sui file reali (copia/spostamento) ----
 

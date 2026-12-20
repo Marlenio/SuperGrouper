@@ -2,9 +2,14 @@
 
 ## Integrazione con il desktop
 
-- L'integrazione diretta (riquadri figli del desktop Progman/WorkerW) dipende dal
-  comportamento di `explorer.exe`: dopo un riavvio della shell il ripristino è
-  automatico ma può richiedere alcuni secondi (controllo periodico ogni 5 s).
+- L'integrazione diretta (riquadri posizionati sul layer del desktop, sopra
+  Progman/WorkerW) dipende dal comportamento di `explorer.exe`: dopo un riavvio
+  della shell il ripristino è automatico ma può richiedere alcuni secondi
+  (controllo periodico ogni 5 s).
+- I riquadri sono finestre top-level (necessario per la trasparenza): Win+D li
+  nasconde temporaneamente. Per riapparire usare "Mostra tutti i riquadri" dal
+  tray, la hotkey "Mostra/nascondi tutti i riquadri" o "Porta i riquadri in
+  primo piano".
 - In presenza di shell di terze parti o configurazioni non standard, l'integrazione
   potrebbe non essere disponibile: l'app passa alla **modalità alternativa**
   (finestre normali, con comando "porta in primo piano"). Non è usato alcun DLL

@@ -216,6 +216,14 @@ public abstract class PaneViewModelBase : ViewModelBase
     /// <summary>Collezione visualizzata (filtrata e ordinata).</summary>
     public ObservableCollection<PaneItemViewModel> ItemsView { get; } = new();
 
+    /// <summary>
+    /// true se la vista deve mostrare il messaggio "directory non raggiungibile".
+    /// Falso nei riquadri virtuali; sovrascritto nei riquadri associati a directory.
+    /// (Definita anche nella base: un binding assente lascerebbe l'elemento
+    /// visibile per default nella XAML.)
+    /// </summary>
+    public virtual bool ShowUnavailableMessage => false;
+
     /// <summary>Aggiorna il contenuto (override nelle sottoclassi).</summary>
     public virtual void RefreshContent()
     {

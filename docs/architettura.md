@@ -45,8 +45,16 @@ e le icone di sistema.
 2. Invia il messaggio speciale `0x052C` con magic `0x052C0525` per far creare a
    Explorer la finestra `WorkerW` (il livello "sfondo" del desktop).
 3. Individua la finestra `SHELLDLL_DefView` / `WorkerW` da usare come host.
-4. Ogni finestra riquadro viene agganciata con `SetParent` all'host e resa
-   `WS_EX_TOOLWINDOW` (assente da taskbar e Alt+Tab).
+4. Ogni finestra riquadro viene resa `WS_EX_TOOLWINDOW` (assente da taskbar e
+   Alt+Tab) e posizionata nella z-order immediatamente sopra l'host
+   (`SetWindowPos` con Progman/WorkerW come riferimento): sopra lo sfondo,
+   dietro le finestre delle applicazioni.
+
+> **Perché non `SetParent`**: le finestre WPF con `AllowsTransparency` sono
+> "layered" e DWM non le compone come finestre figlie di Progman/WorkerW
+> (resterebbero invisibili pur essendo "visibili" per Win32). La z-order
+> top-level gestita ottiene lo stesso risultato visivo preservando angoli
+> arrotondati e trasparenza.
 
 Un timer di controllo (5 s) verifica che l'host sia ancora valido (ad esempio dopo
 un riavvio di Explorer) e, se serve, riattiva l'integrazione. Se l'integrazione
