@@ -120,6 +120,7 @@ public sealed class MainViewModel : ViewModelBase
             BackgroundColor = "#FFC8C8C8",
             TitleColor = "#FFFFFFFF",
             BorderColor = "#FFC8C8C8",
+            BackgroundOpacity = 0.80, // 80%: the desktop shows through slightly
             X = 120 + Panes.Count * 30,
             Y = 120 + Panes.Count * 30,
             Open = true
