@@ -7,6 +7,7 @@
   "Tray_HideAll": "Hide all panes",
   "Tray_LockAll": "Lock all panes",
   "Tray_UnlockAll": "Unlock all panes",
+  "Tray_BringToFront": "Bring panes to front",
   "Tray_Settings": "Settings",
   "Tray_Export": "Export configuration",
   "Tray_Import": "Import configuration",

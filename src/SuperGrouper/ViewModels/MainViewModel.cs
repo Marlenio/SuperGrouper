@@ -277,16 +277,29 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Temporarily brings the panes to the front.
-    /// In fallback mode (normal windows) it sets them to topmost for a few seconds;
-    /// in integrated mode the panes live behind the application windows
-    /// (this is the expected behavior: they are visible by showing the desktop).
+    /// Brings the panes to the front.
+    /// In integrated mode the panes live on the desktop layer (behind the
+    /// application windows); this raises them above the app windows so the user
+    /// can interact with them. In fallback mode (normal windows) it sets them to
+    /// topmost for a few seconds.
     /// </summary>
     public void BringPanesToFront()
     {
         if (DesktopHost.IsIntegrated)
         {
-            _log.Info("BringToFront: modalità integrata, i riquadri sono parte del desktop (usare Win+D per vederli).");
+            // Integrated mode: the panes live on the desktop layer, behind the
+            // application windows. Raise them above the app windows so the user
+            // can interact with them. They stay on top until the user clicks an
+            // app window (which raises it above the panes) or uses "Mostra tutti
+            // i riquadri" (which re-places them on the desktop layer).
+            foreach (var window in _windows.Values.ToList())
+            {
+                var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+                if (handle == IntPtr.Zero) continue;
+                ShellInterop.SetWindowPos(handle, ShellInterop.HWND_TOP, 0, 0, 0, 0,
+                    ShellInterop.SWP_NOMOVE | ShellInterop.SWP_NOSIZE | ShellInterop.SWP_NOACTIVATE);
+            }
+            _log.Info("BringToFront: riquadri sollevati sopra le finestre delle app.");
             return;
         }
         foreach (var window in _windows.Values.ToList())

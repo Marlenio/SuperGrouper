@@ -32,6 +32,7 @@ public sealed class TrayService : IDisposable
         AddItem(menu, "Tray_HideAll", (s, e) => _main.Dispatcher.Invoke(_main.HideAllPanes));
         AddItem(menu, "Tray_LockAll", (s, e) => _main.Dispatcher.Invoke(_main.LockAllPanes));
         AddItem(menu, "Tray_UnlockAll", (s, e) => _main.Dispatcher.Invoke(_main.UnlockAllPanes));
+        AddItem(menu, "Tray_BringToFront", (s, e) => _main.Dispatcher.Invoke(_main.BringPanesToFront));
         menu.Items.Add(new ToolStripSeparator());
         AddItem(menu, "Tray_Settings", (s, e) => _main.Dispatcher.Invoke(_main.OpenSettings));
         AddItem(menu, "Tray_Export", (s, e) => _main.Dispatcher.Invoke(_main.ExportConfiguration));

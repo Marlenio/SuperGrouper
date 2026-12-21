@@ -87,6 +87,7 @@ internal static class ShellInterop
     public const int WS_EX_NOACTIVATE = 0x08000000;
     public const int WS_POPUP = unchecked((int)0x80000000);
 
+    public static readonly IntPtr HWND_TOP = new(0);
     public static readonly IntPtr HWND_BOTTOM = new(1);
     public static readonly IntPtr HWND_TOPMOST = new(-1);
     public static readonly IntPtr HWND_NOTOPMOST = new(-2);
