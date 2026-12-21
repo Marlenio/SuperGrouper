@@ -34,4 +34,24 @@ public static class ColorUtils
         byte a = (byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255);
         return Color.FromArgb(a, c.R, c.G, c.B);
     }
+
+    /// <summary>
+    /// Shade of the background color for the bars (title, navigation, search):
+    /// lighter on dark backgrounds, darker on light ones, so the bars stay
+    /// visible on any background.
+    /// </summary>
+    public static Color BarShade(Color background, double amount = 0.12)
+    {
+        double lum = (0.299 * background.R + 0.587 * background.G + 0.114 * background.B) / 255.0;
+        int delta = (int)Math.Round(255 * Math.Clamp(amount, 0, 1));
+        return lum < 0.5
+            ? Color.FromRgb(
+                (byte)Math.Min(255, background.R + delta),
+                (byte)Math.Min(255, background.G + delta),
+                (byte)Math.Min(255, background.B + delta))
+            : Color.FromRgb(
+                (byte)Math.Max(0, background.R - delta),
+                (byte)Math.Max(0, background.G - delta),
+                (byte)Math.Max(0, background.B - delta));
+    }
 }

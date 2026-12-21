@@ -99,14 +99,25 @@ public partial class PaneWindow : Window
     /// background (with its opacity), border, corners and border thickness.</summary>
     public void UpdateAppearance()
     {
-        var bg = ColorUtils.WithAlpha(
-            ColorUtils.Parse(_vm.Config.BackgroundColor, Color.FromArgb(255, 0x20, 0x23, 0x26)),
-            _vm.Config.BackgroundOpacity);
-        RootBorder.Background = new SolidColorBrush(bg);
+        var baseColor = ColorUtils.Parse(_vm.Config.BackgroundColor, Color.FromArgb(255, 0x20, 0x23, 0x26));
+        RootBorder.Background = new SolidColorBrush(ColorUtils.WithAlpha(baseColor, _vm.Config.BackgroundOpacity));
         RootBorder.BorderBrush = new SolidColorBrush(ColorUtils.Parse(_vm.Config.BorderColor, Colors.Gray));
         RootBorder.BorderThickness = new Thickness(_vm.Config.ShowBorder ? 1 : 0);
         RootBorder.CornerRadius = new CornerRadius(_vm.Config.RoundedCorners ? 8 : 0);
+
+        // Bars (title, navigation, search) in a different shade of the background:
+        // lighter on dark backgrounds, darker on light ones. Without this, on a
+        // uniform background the title bar and the search bar are not visible.
+        double r = _vm.Config.RoundedCorners ? 8 : 0;
+        TitleBar.CornerRadius = new CornerRadius(r, r, 0, 0);
+        TitleBar.Background = BarBrush(baseColor, 0.10);
+        var thinBar = BarBrush(baseColor, 0.16);
+        NavBar.Background = thinBar;
+        SearchBar.Background = thinBar;
     }
+
+    private SolidColorBrush BarBrush(Color baseColor, double amount)
+        => new SolidColorBrush(ColorUtils.WithAlpha(ColorUtils.BarShade(baseColor, amount), _vm.Config.BackgroundOpacity));
 
     private void UpdateState()
     {

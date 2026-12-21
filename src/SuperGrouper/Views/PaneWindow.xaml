@@ -104,8 +104,9 @@
             </Border>
 
             <!-- ===== Navigation bar (only panes associated with directories) ===== -->
+            <!-- Background set in code-behind (UpdateAppearance): shade of the pane background -->
             <Border x:Name="NavBar" Grid.Row="1" Height="30" Margin="4,2,4,0" CornerRadius="4"
-                    Background="#22000000" Visibility="Collapsed">
+                    Visibility="Collapsed">
                 <Grid Margin="4,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -211,7 +212,8 @@
             </Grid>
 
             <!-- ===== Search ===== -->
-            <Border x:Name="SearchBar" Grid.Row="3" Margin="4,0,4,4" CornerRadius="4" Background="#22000000">
+            <!-- Background set in code-behind (UpdateAppearance): shade of the pane background -->
+            <Border x:Name="SearchBar" Grid.Row="3" Margin="4,0,4,4" CornerRadius="4">
                 <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0"
                          FontSize="11.5" Padding="6,3" Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
