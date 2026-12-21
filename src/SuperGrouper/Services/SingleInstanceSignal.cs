@@ -29,8 +29,8 @@ public static class SingleInstanceSignal
                     }
                     catch (Exception ex)
                     {
-                        // Un errore del callback non deve uccidere il listener:
-                        // il prossimo segnale deve comunque essere ricevuto.
+                        // A callback error must not kill the listener:
+                        // the next signal must still be received.
                         App.Log?.Warn("Gestore segnale: " + ex.Message);
                     }
                 }

@@ -186,9 +186,9 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     /// </summary>
     private void LoadDirectory(string path, bool recordHistory)
     {
-        // Ogni richiesta incrementa la generazione: se un caricamento è in
-        // corso, la nuova richiesta (es. navigazione) non viene persa ma viene
-        // rilanciata al completamento di quella in corso.
+        // Every request bumps the generation counter: if a load is running,
+        // the new request (e.g. navigation) is not lost but is re-launched
+        // when the running one completes.
         int generation = ++_loadGeneration;
         if (_isLoading) return;
         _isLoading = true;
@@ -250,9 +250,9 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
                 _isLoading = false;
                 if (generation != _loadGeneration)
                 {
-                    // Nel frattempo è arrivata una richiesta più recente
-                    // (es. l'utente ha navigato altrove): si riparte con il
-                    // percorso corrente, così la navigazione non va persa.
+                    // A newer request arrived in the meantime (e.g. the user
+                    // navigated elsewhere): restart with the current path,
+                    // so the navigation is not lost.
                     LoadDirectory(_currentPath, recordHistory: false);
                     return;
                 }

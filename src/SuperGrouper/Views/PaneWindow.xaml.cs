@@ -234,9 +234,9 @@ public partial class PaneWindow : Window
     {
         _collapseTimer?.Stop();
         if (_vm.Config.CollapseMode != CollapseMode.Hover || _vm.IsOpen) return;
-        // Un solo handler per la vita del timer: aggiungerlo a ogni passaggio
-        // del mouse lo accumulerebbe. L'intervallo viene riletto a ogni avvio,
-        // così le modifiche al ritardo hanno effetto subito.
+        // A single handler for the timer's lifetime: adding one on every
+        // mouse-over would accumulate them. The interval is re-read on each
+        // start, so delay changes take effect immediately.
         if (_expandTimer == null)
         {
             _expandTimer = new DispatcherTimer();
@@ -561,8 +561,8 @@ public partial class PaneWindow : Window
         }
         catch (Exception ex)
         {
-            // Registrata invece di inghiottita: un problema di posizionamento
-            // deve lasciare traccia nel log.
+            // Logged instead of swallowed: a positioning problem must
+            // leave a trace in the log.
             App.Log?.Warn("Sincronizzazione posizione riquadro: " + ex.Message);
         }
     }

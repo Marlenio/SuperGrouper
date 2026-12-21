@@ -44,8 +44,8 @@ public sealed class TrayService : IDisposable
         AddItem(menu, "Tray_Exit", (s, e) => _main.Dispatcher.Invoke(_main.ExitApplication));
 
         _menu = menu;
-        // Il menu segue il cambio lingua: senza questo le voci del tray
-        // resterebbero nella lingua attiva all'avvio finché non si riavvia.
+        // The menu follows the language change: without this the tray items
+        // would stay in the language active at startup until a restart.
         LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
 
         _notifyIcon = new NotifyIcon

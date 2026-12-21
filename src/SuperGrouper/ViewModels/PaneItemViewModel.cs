@@ -73,8 +73,8 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
         {
             if (IsUrl) return "URL";
             if (IsDirectory) return LocalizationService.Instance.Get("Item_TypeFolder");
-            // Solo l'estensione maiuscola ("TXT"): il formato vecchio produceva
-            // duplicazioni tipo "TXT .txt" e una stringa vuota senza estensione.
+            // Uppercase extension only ("TXT"): the old format produced
+            // duplicates like "TXT .txt" and an empty string with no extension.
             string ext = Extension.TrimStart('.');
             return ext.Length > 0 ? ext.ToUpperInvariant() : LocalizationService.Instance.Get("Item_TypeFile");
         }

@@ -287,9 +287,9 @@ public sealed class MainViewModel : ViewModelBase
     /// </summary>
     public void BringPanesToFront()
     {
-        // Il listener del segnale e gli hotkey possono girare su un thread
-        // secondario: handle delle finestre WPF e DispatcherTimer richiedono
-        // il thread UI, quindi si inoltra al dispatcher quando necessario.
+        // The signal listener and the hotkeys may run on a secondary
+        // thread: WPF window handles and DispatcherTimer require
+        // the UI thread, so forward to the dispatcher when needed.
         if (!Dispatcher.CheckAccess())
         {
             Dispatcher.Invoke(BringPanesToFront);
@@ -487,8 +487,8 @@ public sealed class MainViewModel : ViewModelBase
         Settings = ConfigService.LoadSettings();
         Layout = ConfigService.LoadLayout();
         LocalizationService.Instance.ApplyLanguage(Settings.Language);
-        // Riapplica anche le scorciatoie da tastiera: dopo un import
-        // resterebbero quelle vecchie finché non si riavvia.
+        // Re-apply the keyboard shortcuts too: after an import they would
+        // stay the old ones until the next restart.
         RegisterHotkeys();
         foreach (var config in Layout.Panes)
         {

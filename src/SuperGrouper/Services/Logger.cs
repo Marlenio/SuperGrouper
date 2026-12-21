@@ -24,9 +24,8 @@ public sealed class Logger : IDisposable
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
-            // Nessuna RotateIfNeeded qui: con _writer ancora null sarebbe una
-            // chiamata a vuoto; la rotazione viene verificata alla prima
-            // scrittura.
+            // No RotateIfNeeded here: with _writer still null it would be a
+            // no-op; rotation is checked at the first write.
             _writer = new StreamWriter(filePath, append: true, new UTF8Encoding(false))
             {
                 AutoFlush = true

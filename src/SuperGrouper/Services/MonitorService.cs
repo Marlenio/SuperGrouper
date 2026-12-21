@@ -81,8 +81,8 @@ public sealed class MonitorService
     public MonitorInfo FindMonitorContaining(System.Windows.Point point)
     {
         var monitors = GetMonitors();
-        // Fallback senza eccezioni: First(m => m.IsPrimary) lancerebbe se
-        // nessun monitor fosse marcato primario (configurazioni rare).
+        // Exception-free fallback: First(m => m.IsPrimary) would throw if
+        // no monitor were flagged as primary (rare configurations).
         return monitors.FirstOrDefault(m => m.Bounds.Contains(point))
                ?? monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
     }

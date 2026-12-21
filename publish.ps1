@@ -1,15 +1,15 @@
 <#
 .SYNOPSIS
-    Pubblica SuperGrouper per win-x64 in due varianti:
-    self-contained (senza runtime richiesto) e framework-dependent (richiede .NET 10 Desktop Runtime).
+    Publishes SuperGrouper for win-x64 in two variants:
+    self-contained (no runtime required) and framework-dependent (requires .NET 10 Desktop Runtime).
 .DESCRIPTION
-    Script di pubblicazione per SuperGrouper 0.1.0.
-    Crea in dist\:
+    Publish script for SuperGrouper 0.1.0.
+    Creates in dist\:
       - publish\ + SuperGrouper_0.1.0_Windows_x64.zip (self-contained)
       - publish_no_runtime\ + SuperGrouper_0.1.0_Windows_x64_no_runtime.zip (framework-dependent)
-      - SuperGrouper_0.1.0_Source.zip (sorgenti, esclusi dist/bin/obj)
-    Uso:  .\publish.ps1
-    Richiede il SDK .NET 10 installato (C:\Program Files\dotnet).
+      - SuperGrouper_0.1.0_Source.zip (sources, excluding dist/bin/obj)
+    Usage:  .\publish.ps1
+    Requires the .NET 10 SDK installed (C:\Program Files\dotnet).
 #>
 param()
 
@@ -40,12 +40,12 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-# Zip del publish
+# Publish zip
 $zipPath = Join-Path $root "dist\SuperGrouper_${version}_Windows_x64.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Compress-Archive -Path "$publishDir\*" -DestinationPath $zipPath -CompressionLevel Optimal
 
-# Publish senza runtime (framework-dependent: richiede .NET 10 Desktop Runtime sul PC di destinazione)
+# Publish without runtime (framework-dependent: requires .NET 10 Desktop Runtime on the target PC)
 $publishNoRtDir = Join-Path $root "dist\publish_no_runtime"
 if (Test-Path $publishNoRtDir) { Remove-Item $publishNoRtDir -Recurse -Force }
 
@@ -64,7 +64,7 @@ $zipNoRtPath = Join-Path $root "dist\SuperGrouper_${version}_Windows_x64_no_runt
 if (Test-Path $zipNoRtPath) { Remove-Item $zipNoRtPath -Force }
 Compress-Archive -Path "$publishNoRtDir\*" -DestinationPath $zipNoRtPath -CompressionLevel Optimal
 
-# Zip dei sorgenti (root del repository, esclusi dist, bin, obj e .git)
+# Sources zip (repository root, excluding dist, bin, obj and .git)
 $srcZipPath = Join-Path $root "dist\SuperGrouper_${version}_Source.zip"
 if (Test-Path $srcZipPath) { Remove-Item $srcZipPath -Force }
 $staging = Join-Path $env:TEMP "SuperGrouper_src_${version}_$(Get-Date -Format 'yyyyMMddHHmmss')"

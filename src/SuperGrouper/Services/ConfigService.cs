@@ -190,8 +190,8 @@ public static class ConfigService
         while (true)
         {
             _writerSignal.Wait();
-            // _inFlight resta > 0 per tutto il drenaggio: FlushWrites non deve
-            // tornare tra l'estrazione di una scrittura e la sua esecuzione.
+            // _inFlight stays > 0 for the whole drain: FlushWrites must not
+            // return between dequeuing a write and performing it.
             Interlocked.Increment(ref _inFlight);
             try
             {
@@ -224,8 +224,8 @@ public static class ConfigService
 
     private static void WriteToFile(string file, string json)
     {
-        // Nome temporaneo univoco: un salvataggio sincrono e uno asincrono
-        // non collidono mai sullo stesso file ".tmp".
+        // Unique temporary name: a synchronous and an asynchronous save
+        // never collide on the same ".tmp" file.
         string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
@@ -333,9 +333,9 @@ public static class ConfigService
         if (!File.Exists(srcSettings) && !File.Exists(srcLayout))
             return "Nessun file di configurazione trovato nella cartella selezionata.";
 
-        // Validazione completa PRIMA di scrivere: un layout.json invalido
-        // non deve lasciare le impostazioni già applicate (import "annullato"
-        // ma parziale).
+        // Full validation BEFORE writing: an invalid layout.json must not
+        // leave the settings already applied (import "cancelled"
+        // but partial).
         SettingsConfig? s = null;
         if (File.Exists(srcSettings))
         {
@@ -352,9 +352,9 @@ public static class ConfigService
             if (l.Version > LayoutConfig.CurrentVersion) return "layout.json della sorgente ha una versione più recente. Import annullato.";
         }
 
-        // Attendiamo le scritture asincronhe ancora in coda: un salvataggio
-        // messo in coda prima dell'import non deve sovrascrivere i file
-        // appena importati.
+        // Wait for the asynchronous writes still queued: a save queued
+        // before the import must not overwrite the files
+        // just imported.
         FlushWrites();
 
         if (s != null)

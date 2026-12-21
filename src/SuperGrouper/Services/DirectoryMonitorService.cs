@@ -42,9 +42,9 @@ public sealed class DirectoryMonitorService : IDisposable
     {
         try
         {
-            // Se richiamata dopo un errore (riarmo periodico o RefreshNow),
-            // rilascia prima il watcher vecchio: altrimenti handle in fuga
-            // ed eventi duplicati.
+            // When called again after an error (periodic re-arm or RefreshNow),
+            // release the old watcher first: otherwise leaked handles
+            // and duplicated events.
             if (_watcher != null)
             {
                 _watcher.EnableRaisingEvents = false;
@@ -88,9 +88,9 @@ public sealed class DirectoryMonitorService : IDisposable
             _dispatcher.BeginInvoke(() =>
             {
                 if (_disposed) return;
-                // Il timer nasce una volta sola con UN solo handler: agganciare
-                // l'handler a ogni evento lo accumulerebbe all'infinito
-                // (N aggiornamenti a ogni tick).
+                // The timer is created once with ONE handler: attaching the
+                // handler on every event would accumulate it endlessly
+                // (N updates per tick).
                 if (_debounceTimer == null)
                 {
                     _debounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };

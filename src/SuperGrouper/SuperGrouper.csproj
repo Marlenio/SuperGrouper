@@ -7,8 +7,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- WFO0003: avviso specifico di WinForms; il progetto è WPF e la
-         modalità DPI è dichiarata nel manifest (PerMonitorV2). -->
+    <!-- WFO0003: WinForms-specific warning; this is a WPF project and the
+         DPI mode is declared in the manifest (PerMonitorV2). -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <LangVersion>latest</LangVersion>
     <AssemblyName>SuperGrouper</AssemblyName>
@@ -22,10 +22,10 @@
     <Description>SuperGrouper - organizzatore del desktop a riquadri (0.1.0)</Description>
     <Copyright>Copyright 2026 SuperGrouper Project - Licenza Apache 2.0</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <!-- Icona dell'eseguibile: baule chiuso (Twemoji 🧰, CC-BY 4.0). -->
+    <!-- Executable icon: closed chest (Twemoji 🧰, CC-BY 4.0). -->
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <!-- La modalità DPI è dichiarata nel manifest (PerMonitorV2); questa
-         proprietà evita l'avviso WFO0003 di WinForms. -->
+    <!-- The DPI mode is declared in the manifest (PerMonitorV2); this
+         property suppresses the WinForms WFO0003 warning. -->
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -37,22 +37,22 @@
     <None Include="Resources\Strings\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- Risorsa WPF: icona "baule chiuso" mostrata nel titolo dei riquadri
+  <!-- WPF resource: "closed chest" icon shown in pane title bars
        (Twemoji 🧰, CC-BY 4.0). -->
   <ItemGroup>
     <Resource Include="Assets\chest_64.png" />
   </ItemGroup>
 
-  <!-- Gli using impliciti di WinForms entrerebbero in conflitto con i tipi WPF
-       (MouseEventArgs, Point, ecc.): i file che usano WinForms li importano
-       in modo esplicito. -->
+  <!-- WinForms implicit usings would conflict with WPF types
+       (MouseEventArgs, Point, etc.): files that use WinForms import
+       them explicitly. -->
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
   </ItemGroup>
 
-  <!-- I test unitari accessano tipi interni (es. ShellInterop per le costanti
-       dei modificatori delle hotkey). -->
+  <!-- Unit tests access internal types (e.g. ShellInterop for the
+       hotkey modifier constants). -->
   <ItemGroup>
     <InternalsVisibleTo Include="SuperGrouper.Tests" />
   </ItemGroup>
