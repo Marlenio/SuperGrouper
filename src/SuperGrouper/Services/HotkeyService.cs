@@ -6,11 +6,11 @@ using System.Windows.Interop;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Scorciatoie da tastiera globali (RegisterHotKey).
-/// Le combinazioni predefinite (Ctrl+Alt+G e Ctrl+Alt+F) non si
-/// sovrappongono a quelle native di Windows. Se una combinazione è già
-/// in uso da un'altra applicazione, la registrazione fallisce e l'utente
-/// viene avvisato: può modificarla dalle impostazioni.
+/// Global keyboard shortcuts (RegisterHotKey).
+/// The default combinations (Ctrl+Alt+G and Ctrl+Alt+F) do not
+/// overlap with Windows' native ones. If a combination is already
+/// in use by another application, registration fails and the user
+/// is notified: they can change it from the settings.
 /// </summary>
 public sealed class HotkeyService : IDisposable
 {
@@ -22,18 +22,18 @@ public sealed class HotkeyService : IDisposable
     private bool _toggleRegistered;
     private bool _frontRegistered;
 
-    /// <summary>Avviata quando la scorciatoia "mostra/nascondi" viene premuta.</summary>
+    /// <summary>Raised when the "show/hide" shortcut is pressed.</summary>
     public event Action? TogglePressed;
 
-    /// <summary>Avviata quando la scorciatoia "porta in primo piano" viene premuta.</summary>
+    /// <summary>Raised when the "bring to front" shortcut is pressed.</summary>
     public event Action? FrontPressed;
 
-    /// <summary>Avviata se una combinazione non può essere registrata (conflitto).</summary>
+    /// <summary>Raised if a combination cannot be registered (conflict).</summary>
     public event Action<string>? RegistrationFailed;
 
     /// <summary>
-    /// Registra le scorciatoie su una finestra messaggi dedicata (nascosta).
-    /// Ritorna false se almeno una registrazione fallisce (conflitto).
+    /// Registers the shortcuts on a dedicated (hidden) message window.
+    /// Returns false if at least one registration fails (conflict).
     /// </summary>
     public bool Register(string toggleCombo, string frontCombo)
     {
@@ -82,7 +82,7 @@ public sealed class HotkeyService : IDisposable
         return false;
     }
 
-    /// <summary>Converte "Ctrl+Alt+G" in modificatori + virtual key.</summary>
+    /// <summary>Converts "Ctrl+Alt+G" into modifiers + virtual key.</summary>
     public static bool TryParseCombo(string combo, out uint modifiers, out uint vk)
     {
         modifiers = 0;
@@ -115,7 +115,7 @@ public sealed class HotkeyService : IDisposable
                 return false;
             }
 
-            // F-unzioni e altri tasti comuni
+            // F-keys and other common keys
             vk = key.ToUpperInvariant() switch
             {
                 "F1" => 0x70, "F2" => 0x71, "F3" => 0x72, "F4" => 0x73,

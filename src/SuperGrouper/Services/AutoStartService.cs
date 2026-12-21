@@ -3,8 +3,8 @@ using Microsoft.Win32;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Avvio automatico all'accesso di Windows, senza privilegi di amministratore:
-/// scrive il percorso dell'eseguibile nella chiave di registro
+/// Automatic startup at Windows logon, without administrator privileges:
+/// writes the executable path to the registry key
 /// HKCU\Software\Microsoft\Windows\CurrentVersion\Run.
 /// </summary>
 public static class AutoStartService

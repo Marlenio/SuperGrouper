@@ -4,7 +4,7 @@ using Xunit;
 namespace SuperGrouper.Tests;
 
 /// <summary>
-/// Test automatici del parser delle hotkey (logica pura, senza GUI — §19).
+/// Automated tests for the hotkey parser (pure logic, no GUI — §19).
 /// </summary>
 public sealed class HotkeyParseTests
 {
@@ -34,12 +34,12 @@ public sealed class HotkeyParseTests
 
     [Theory]
     [InlineData("")]
-    [InlineData("G")]              // manca il modificatore
-    [InlineData("Ctrl")]           // manca il tasto
-    [InlineData("Ctrl+Foo")]       // tasto non riconosciuto
-    [InlineData("Ctrl+Alt+")]      // tasto vuoto
-    [InlineData("Ctrl+@")]         // carattere non alfanumerico
-    [InlineData("F5")]             // tasto senza modificatore
+    [InlineData("G")]              // missing modifier
+    [InlineData("Ctrl")]           // missing key
+    [InlineData("Ctrl+Foo")]       // unrecognized key
+    [InlineData("Ctrl+Alt+")]      // empty key
+    [InlineData("Ctrl+@")]         // non-alphanumeric character
+    [InlineData("F5")]             // key without modifier
     public void TryParseCombo_InvalidCombos(string combo)
     {
         Assert.False(HotkeyService.TryParseCombo(combo, out _, out _));

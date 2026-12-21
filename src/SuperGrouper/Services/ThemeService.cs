@@ -4,13 +4,13 @@ using SuperGrouper.Models;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Tema chiaro/scuro/auto.
-/// La modalità "Auto" segue l'impostazione di Windows
+/// Light/dark/auto theme.
+/// The "Auto" mode follows the Windows setting
 /// (HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize\AppsUseLightTheme).
 /// </summary>
 public static class ThemeService
 {
-    /// <summary>true se il tema effettivo (dopo risoluzione di Auto) è scuro.</summary>
+    /// <summary>true if the effective theme (after resolving Auto) is dark.</summary>
     public static bool IsDarkEffective(ThemeMode mode)
     {
         return mode switch
@@ -31,6 +31,6 @@ public static class ThemeService
             if (value is int i) return i == 0;
         }
         catch { }
-        return false; // predefinito: chiaro
+        return false; // default: light
     }
 }

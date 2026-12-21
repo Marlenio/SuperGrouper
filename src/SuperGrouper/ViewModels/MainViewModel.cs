@@ -10,8 +10,8 @@ using SuperGrouper.Views;
 namespace SuperGrouper.ViewModels;
 
 /// <summary>
-/// ViewModel principale: possiede impostazioni, layout, servizi e riquadri.
-/// Fa da tramite tra il tray icon, le finestre dei riquadri e la persistenza.
+/// Main ViewModel: owns settings, layout, services and panes.
+/// Acts as an intermediary between the tray icon, the pane windows and persistence.
 /// </summary>
 public sealed class MainViewModel : ViewModelBase
 {
@@ -41,7 +41,7 @@ public sealed class MainViewModel : ViewModelBase
         Dispatcher = Dispatcher.CurrentDispatcher;
     }
 
-    // ---------- Avvio ----------
+    // ---------- Startup ----------
 
     public void Start()
     {
@@ -53,27 +53,27 @@ public sealed class MainViewModel : ViewModelBase
         DesktopHost.Initialize();
         DesktopHost.HostChanged += OnDesktopHostChanged;
 
-        // Timer di salvataggio ritardato (debounce): evita scritture excessive
+        // Delayed save timer (debounce): avoids excessive writes
         _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _saveTimer.Tick += (s, e) => { _saveTimer.Stop(); SaveLayoutNow(); };
 
-        // Rilevamento modifiche alla configurazione dei monitor
+        // Detection of changes to the monitor configuration
         _displayTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _displayTimer.Tick += (s, e) => CheckDisplayChanges();
         _displayTimer.Start();
         _lastMonitorIds = Monitors.GetMonitors().Select(m => m.Id).ToList();
 
-        // Crea i riquadri persistiti
+        // Create the persisted panes
         foreach (var config in Layout.Panes)
         {
             try { CreatePane(config); }
             catch (Exception ex) { _log.Error("Creazione riquadro fallita", ex); }
         }
 
-        // Scorciatoie globali
+        // Global hotkeys
         RegisterHotkeys();
 
-        // Segnale da un secondo tentativo di avvio: porta i riquadri in primo piano
+        // Signal from a second launch attempt: brings the panes to the front
         SingleInstanceSignal.WaitForSignal(BringPanesToFront);
     }
 
@@ -88,7 +88,7 @@ public sealed class MainViewModel : ViewModelBase
         _hotkeys.Register(Settings.HotkeyToggleVisibility, Settings.HotkeyBringToFront);
     }
 
-    // ---------- Creazione/gestione riquadri ----------
+    // ---------- Pane creation/management ----------
 
     public void CreateVirtualPane()
     {
@@ -120,7 +120,7 @@ public sealed class MainViewModel : ViewModelBase
         };
         if (kind == PaneKind.Directory)
         {
-            config.DirectoryPath = null; // l'utente sceglie la directory
+            config.DirectoryPath = null; // the user chooses the directory
         }
         return config;
     }
@@ -139,10 +139,10 @@ public sealed class MainViewModel : ViewModelBase
         _windows[config.Id] = window;
         window.Closed += (s, e) =>
         {
-            // Durante la chiusura dell'applicazione WPF chiude tutte le finestre:
-            // in quel caso NON rimuovere il riquadro da Panes e NON salvare,
-            // altrimenti il salvataggio finale sovrascriverebbe il layout con
-            // una versione vuota (i riquadri non sono stati eliminati dall'utente).
+            // During application shutdown WPF closes all windows:
+            // in that case do NOT remove the pane from Panes and do NOT save,
+            // otherwise the final save would overwrite the layout with
+            // an empty version (the panes were not deleted by the user).
             if (_shuttingDown) return;
             _windows.Remove(config.Id);
             if (vm is DirectoryPaneViewModel dvm) dvm.Dispose();
@@ -150,7 +150,7 @@ public sealed class MainViewModel : ViewModelBase
             ScheduleSave();
         };
 
-        // Posiziona il riquadro sul monitor corretto e aggancialo al desktop
+        // Position the pane on the correct monitor and attach it to the desktop
         var monitor = Monitors.ResolveMonitor(config.MonitorId,
             new Point(config.X + config.Width / 2.0, config.Y + config.Height / 2.0));
         var clamped = Monitors.ClampToMonitor(new Point(config.X, config.Y),
@@ -219,8 +219,8 @@ public sealed class MainViewModel : ViewModelBase
         string message = string.Format(LocalizationService.Instance.Get(key), vm.Title);
         if (!Confirm(LocalizationService.Instance.Get("Pane_Delete"), message)) return;
 
-        // Eliminazione SOLO del riquadro e dei suoi riferimenti:
-        // i file originali e la directory associata NON vengono toccati.
+        // Deletion of ONLY the pane and its references:
+        // the original files and the associated directory are NOT touched.
         if (_windows.TryGetValue(vm.Id, out var window))
         {
             window.Close();
@@ -229,15 +229,15 @@ public sealed class MainViewModel : ViewModelBase
         SaveLayoutNow();
     }
 
-    // ---------- Azioni del tray ----------
+    // ---------- Tray actions ----------
 
     public void ShowAllPanes()
     {
         foreach (var window in _windows.Values.ToList())
         {
             window.Show();
-            // Show porta la finestra in primo piano: la riportiamo sul layer
-            // del desktop (dietro le finestre delle applicazioni).
+            // Show brings the window to the front: put it back on the
+            // desktop layer (behind the application windows).
             window.PlaceAtDesktopLayer();
         }
     }
@@ -269,10 +269,10 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Porta temporaneamente i riquadri in primo piano.
-    /// In modalità fallback (finestre normali) li mette in topmost per qualche secondo;
-    /// in modalità integrata i riquadri vivono dietro le finestre delle applicazioni
-    /// (è il comportamento atteso: si vedono mostrando il desktop).
+    /// Temporarily brings the panes to the front.
+    /// In fallback mode (normal windows) it sets them to topmost for a few seconds;
+    /// in integrated mode the panes live behind the application windows
+    /// (this is the expected behavior: they are visible by showing the desktop).
     /// </summary>
     public void BringPanesToFront()
     {
@@ -288,7 +288,7 @@ public sealed class MainViewModel : ViewModelBase
             ShellInterop.SetWindowPos(handle, ShellInterop.HWND_TOPMOST, 0, 0, 0, 0,
                 ShellInterop.SWP_NOMOVE | ShellInterop.SWP_NOSIZE | ShellInterop.SWP_SHOWWINDOW);
         }
-        // Ripristina dopo 5 secondi
+        // Restore after 5 seconds
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         timer.Tick += (s, e) =>
         {
@@ -345,7 +345,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             string result = ConfigService.Import(dialog.FolderName);
             ShowInfo(result);
-            // Ricarica tutto: impostazioni e layout
+            // Reload everything: settings and layout
             ReloadAll();
         }
         catch (Exception ex)
@@ -367,15 +367,15 @@ public sealed class MainViewModel : ViewModelBase
 
     public void ExitApplication()
     {
-        // Segna la chiusura PRIMA di invocare Application.Shutdown: WPF chiuderà
-        // le finestre dei riquadri e i relativi gestori Closed devono sapere che
-        // l'app sta per terminare, così non svuotano la collezione Panes e il
-        // salvataggio finale non sovrascrive il layout con una versione vuota.
+        // Mark the shutdown BEFORE calling Application.Shutdown: WPF will close
+        // the pane windows and their Closed handlers must know that
+        // the app is about to terminate, so they don't empty the Panes collection and the
+        // final save doesn't overwrite the layout with an empty version.
         _shuttingDown = true;
         Application.Current.Shutdown();
     }
 
-    // ---------- Persistenza ----------
+    // ---------- Persistence ----------
 
     private void ScheduleSave()
     {
@@ -386,24 +386,24 @@ public sealed class MainViewModel : ViewModelBase
 
     public void SaveLayoutNow()
     {
-        // Rete di sicurezza: durante la chiusura, se la collezione Panes risultasse
-        // vuota (ad es. perche i gestori Closed delle finestre sono stati eseguiti
-        // prima che _shuttingDown venisse impostato), NON sovrascrivere il layout
-        // salvato su disco con una versione vuota. I riquadri non sono stati
-        // eliminati dall'utente, quindi il file esistente va preservato.
+        // Safety net: during shutdown, if the Panes collection were
+        // empty (e.g. because the windows' Closed handlers ran
+        // before _shuttingDown was set), do NOT overwrite the layout
+        // saved on disk with an empty version. The panes were not
+        // deleted by the user, so the existing file must be preserved.
         if (_shuttingDown && Panes.Count == 0) return;
 
         try
         {
-            // Sincronizza le posizioni correnti dalle finestre
+            // Sync the current positions from the windows
             foreach (var vm in Panes.ToList())
             {
                 if (_windows.TryGetValue(vm.Id, out var window) && window.IsLoaded)
                 {
                     var monitor = Monitors.FindMonitorContaining(new Point(window.Left + window.Width / 2, window.Top + window.Height / 2));
-                    // Da chiuso la finestra è la barra (34 px): aggiorna la posizione
-                    // ma non sovrascrivere le dimensioni salvate del riquadro.
-                    // notify:false per non ri-innescare un altro salvataggio.
+                    // When closed the window is just the bar (34 px): update the position
+                    // but don't overwrite the saved pane dimensions.
+                    // notify:false to avoid triggering another save.
                     if (vm.IsOpen)
                         vm.SyncPosition((int)window.Left, (int)window.Top, (int)window.Width, (int)window.Height, monitor.Id, notify: false);
                     else
@@ -444,7 +444,7 @@ public sealed class MainViewModel : ViewModelBase
 
     private void ReloadAll()
     {
-        // Chiude tutte le finestre dei riquadri e ricarica da file
+        // Closes all pane windows and reloads from file
         foreach (var window in _windows.Values.ToList()) window.Close();
         _windows.Clear();
         Panes.Clear();
@@ -493,7 +493,7 @@ public sealed class MainViewModel : ViewModelBase
 
     private void OnDesktopHostChanged(IntPtr newHost)
     {
-        // Riaggancio delle finestre dopo il riavvio di Explorer
+        // Re-attaching the windows after an Explorer restart
         foreach (var window in _windows.Values.ToList())
         {
             try
@@ -508,7 +508,7 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
-    // ---------- Dialoghi ----------
+    // ---------- Dialogs ----------
 
     public void ShowInfo(string message) =>
         MessageBox.Show(message, LocalizationService.Instance.Get("Dialog_Info"),
@@ -524,7 +524,7 @@ public sealed class MainViewModel : ViewModelBase
         return result == MessageBoxResult.Yes;
     }
 
-    // ---------- Chiusura ----------
+    // ---------- Shutdown ----------
 
     public void Shutdown()
     {

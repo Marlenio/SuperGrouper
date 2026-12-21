@@ -6,10 +6,10 @@ using System.Text.Json;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Localizzazione centralizzata (italiano + inglese).
-/// Le stringhe NON sono nel codice sorgente: sono cataloghi JSON in
-/// Resources\Strings\{codice}.json, caricati a runtime.
-/// Per aggiungere una lingua basta aggiungere un nuovo file JSON.
+/// Centralized localization (Italian + English).
+/// The strings are NOT in the source code: they are JSON catalogs in
+/// Resources\Strings\{code}.json, loaded at runtime.
+/// To add a language, just add a new JSON file.
 /// </summary>
 public sealed class LocalizationService
 {
@@ -20,10 +20,10 @@ public sealed class LocalizationService
 
     public event EventHandler? LanguageChanged;
 
-    /// <summary>Lingua attualmente attiva ("it" o "en").</summary>
+    /// <summary>Currently active language ("it" or "en").</summary>
     public string CurrentLanguage { get; private set; } = "it";
 
-    /// <summary>Lingue disponibili (codici dei file JSON nel catalogo).</summary>
+    /// <summary>Available languages (JSON file codes in the catalog).</summary>
     public IReadOnlyList<string> AvailableLanguages => _catalogs.Keys.OrderBy(k => k).ToList();
 
     public void Initialize()
@@ -35,7 +35,7 @@ public sealed class LocalizationService
         ApplyLanguage(settings.Language);
     }
 
-    /// <summary>Applica una lingua: "it", "en" oppure "system" (rilevata da Windows).</summary>
+    /// <summary>Applies a language: "it", "en" or "system" (detected from Windows).</summary>
     public void ApplyLanguage(string language)
     {
         string resolved = language;
@@ -51,11 +51,11 @@ public sealed class LocalizationService
         LanguageChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Restituisce la stringa per la chiave; se assente, la chiave stessa.</summary>
+    /// <summary>Returns the string for the key; if missing, the key itself.</summary>
     public string Get(string key)
     {
         if (_strings.TryGetValue(key, out var value)) return value;
-        // fallback: inglese
+        // fallback: English
         if (_catalogs.TryGetValue("en", out var en) && en.TryGetValue(key, out var enValue)) return enValue;
         return key;
     }
@@ -64,7 +64,7 @@ public sealed class LocalizationService
     {
         try
         {
-            // I cataloghi sono copiati nella directory di output
+            // The catalogs are copied to the output directory
             string path = Path.Combine(AppContext.BaseDirectory, "Resources", "Strings", language + ".json");
             if (!File.Exists(path))
             {
@@ -84,9 +84,9 @@ public sealed class LocalizationService
 }
 
 /// <summary>
-/// Facciata XAML-friendly per la localizzazione.
-/// Uso in XAML: {Binding [Chiave], Source={x:Static loc:Loc.Instance}}
-/// Le binding si aggiornano automaticamente al cambio di lingua.
+/// XAML-friendly facade for localization.
+/// Usage in XAML: {Binding [Chiave], Source={x:Static loc:Loc.Instance}}
+/// The bindings update automatically when the language changes.
 /// </summary>
 public sealed class Loc : INotifyPropertyChanged
 {
@@ -98,7 +98,7 @@ public sealed class Loc : INotifyPropertyChanged
     {
         LocalizationService.Instance.LanguageChanged += (s, e) =>
         {
-            // Notifica tutte le binding all'indicatore: si rinfrescano
+            // Notifies all bindings to the indexer: they refresh
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
         };
     }

@@ -3,44 +3,44 @@ using System.Windows.Threading;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Integrazione con il desktop di Windows.
+/// Integration with the Windows desktop.
 ///
-/// Strategia principale ("integrata"): le finestre dei riquadri restano
-/// finestre top-level ma vengono posizionate nella z-order immediatamente
-/// sopra la finestra host del desktop (Progman/WorkerW): sopra lo sfondo,
-/// dietro le finestre delle applicazioni, assenti da barra delle
-/// applicazioni e Alt+Tab (stile WS_EX_TOOLWINDOW).
+/// Main strategy ("integrated"): the pane windows remain
+/// top-level windows but are positioned in the z-order immediately
+/// above the desktop host window (Progman/WorkerW): above the background,
+/// behind application windows, absent from the taskbar
+/// and Alt+Tab (WS_EX_TOOLWINDOW style).
 ///
-/// Nota tecnica: le finestre NON vengono agganciate con SetParent alla host.
-/// Le finestre WPF con AllowsTransparency sono "layered" e DWM non le
-/// compone come finestre figlie di Progman/WorkerW (resterebbero invisibili
-/// pur essendo "visibili" per Win32). Tenendole top-level con la z-order
-/// gestita si ottiene lo stesso risultato visivo — riquadri sul desktop,
-/// dietro le finestre — preservando angoli arrotondati e trasparenza.
+/// Technical note: the windows are NOT attached to the host with SetParent.
+/// WPF windows with AllowsTransparency are "layered" and DWM does not
+/// compose them as child windows of Progman/WorkerW (they would remain invisible
+/// even though they are "visible" to Win32). Keeping them top-level with managed z-order
+/// achieves the same visual result — panes on the desktop,
+/// behind windows — while preserving rounded corners and transparency.
 ///
-/// La tecnica usa solo API documentate (FindWindow/EnumWindows/SetWindowPos)
-/// più il messaggio 0x052C inviato a Progman per chiedere a Explorer di
-/// creare la WorkerW: è lo stesso meccanismo usato da altri tool di
-/// wallpaper. Nessun DLL injection, nessuna modifica alla shell.
+/// The technique uses only documented APIs (FindWindow/EnumWindows/SetWindowPos)
+/// plus message 0x052C sent to Progman to ask Explorer to
+/// create the WorkerW: it is the same mechanism used by other wallpaper tools.
+/// No DLL injection, no shell modification.
 ///
-/// Modalità alternativa ("fallback"): se la finestra host non può essere
-/// trovata (configurazioni particolari di Windows), i riquadri funzionano
-/// come finestre normali tenute in fondo alla z-order. Tutte le altre
-/// funzionalità restano disponibili.
+/// Alternative mode ("fallback"): if the host window cannot be
+/// found (particular Windows configurations), the panes work
+/// as normal windows kept at the bottom of the z-order. All other
+/// functionality remains available.
 ///
-/// Riavvio di Explorer: un timer verifica periodicamente che la finestra
-/// host sia ancora valida; in caso contrario le finestre vengono
-/// riposizionate automaticamente sul nuovo layer del desktop.
+/// Explorer restart: a timer periodically checks that the host window
+/// is still valid; otherwise the windows are
+/// automatically repositioned on the new desktop layer.
 /// </summary>
 public sealed class DesktopHostService : IDisposable
 {
-    /// <summary>Finestra host corrente (WorkerW o Progman). IntPtr.Zero se fallback.</summary>
+    /// <summary>Current host window (WorkerW or Progman). IntPtr.Zero if fallback.</summary>
     public IntPtr HostWindow { get; private set; } = IntPtr.Zero;
 
-    /// <summary>true se l'integrazione diretta con il desktop è attiva.</summary>
+    /// <summary>true if direct integration with the desktop is active.</summary>
     public bool IsIntegrated { get; private set; }
 
-    /// <summary>Avviato quando la finestra host cambia (riavvio di Explorer).</summary>
+    /// <summary>Raised when the host window changes (Explorer restart).</summary>
     public event Action<IntPtr>? HostChanged;
 
     private readonly MonitorService _monitors = new();
@@ -62,15 +62,15 @@ public sealed class DesktopHostService : IDisposable
             App.Log?.Info("Integrazione desktop attiva (finestra host 0x" + HostWindow.ToString("X") + ").");
         }
 
-        // Verifica periodica: rileva riavvio di Explorer o perdita della host
+        // Periodic check: detects Explorer restart or loss of the host
         _watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         _watchTimer.Tick += (s, e) => CheckHost();
         _watchTimer.Start();
     }
 
     /// <summary>
-    /// Trova la finestra desktop: prima la WorkerW dietro le icone,
-    /// poi Progman come ultima spiaggia.
+    /// Finds the desktop window: first the WorkerW behind the icons,
+    /// then Progman as a last resort.
     /// </summary>
     private IntPtr FindDesktopHost()
     {
@@ -79,19 +79,19 @@ public sealed class DesktopHostService : IDisposable
             IntPtr progman = ShellInterop.FindWindow("Progman", null);
             if (progman == IntPtr.Zero) return IntPtr.Zero;
 
-            // Chiede a Explorer di creare la WorkerW dietro le icone del desktop
+            // Asks Explorer to create the WorkerW behind the desktop icons
             ShellInterop.SendMessageTimeout(progman, ShellInterop.WM_SPAWN_WORKERW, IntPtr.Zero,
                 new IntPtr(ShellInterop.WORKERW_MAGIC), ShellInterop.SMTO_NORMAL, 1000, out _);
 
-            // Cerca la WorkerW che condivide la Progman come genitore
+            // Finds the WorkerW that shares Progman as its parent
             IntPtr workerw = IntPtr.Zero;
             ShellInterop.EnumWindows((topHandle, _) =>
             {
                 IntPtr defView = ShellInterop.FindWindowEx(topHandle, IntPtr.Zero, "SHELLDLL_DefView", null);
                 if (defView != IntPtr.Zero)
                 {
-                    // Questa finestra contiene le icone: la WorkerW cercata è
-                    // la sorella successiva
+                    // This window contains the icons: the WorkerW we are looking for is
+                    // the next sibling
                     workerw = ShellInterop.FindWindowEx(IntPtr.Zero, topHandle, "WorkerW", null);
                     return false;
                 }
@@ -118,7 +118,7 @@ public sealed class DesktopHostService : IDisposable
             bool valid = HostWindow != IntPtr.Zero && ShellInterop.IsWindow(HostWindow);
             if (valid)
             {
-                // Verifica che appartenga ancora a explorer.exe
+                // Checks that it still belongs to explorer.exe
                 ShellInterop.GetWindowThreadProcessId(HostWindow, out uint pid);
                 valid = pid == _explorerPid;
             }
@@ -138,7 +138,7 @@ public sealed class DesktopHostService : IDisposable
         }
     }
 
-    /// <summary>Applica lo stile "non nella barra delle applicazioni / Alt+Tab" a una finestra.</summary>
+    /// <summary>Applies the "not in the taskbar / Alt+Tab" style to a window.</summary>
     public static void ApplyDesktopWindowStyle(IntPtr hwnd)
     {
         try
@@ -154,8 +154,8 @@ public sealed class DesktopHostService : IDisposable
     }
 
     /// <summary>
-    /// Prepara una finestra per il layer del desktop: stile "niente taskbar/Alt+Tab"
-    /// e posizionamento nella z-order immediatamente sopra la finestra host.
+    /// Prepares a window for the desktop layer: "no taskbar/Alt+Tab" style
+    /// and positioning in the z-order immediately above the host window.
     /// </summary>
     public void AttachWindow(IntPtr hwnd)
     {
@@ -164,14 +164,14 @@ public sealed class DesktopHostService : IDisposable
     }
 
     /// <summary>
-    /// Riporta una finestra sul layer del desktop (dopo un Show da nascosta,
-    /// dopo il riavvio di Explorer o alla creazione del riquadro).
+    /// Brings a window back to the desktop layer (after a Show from hidden,
+    /// after an Explorer restart, or when the pane is created).
     /// </summary>
     public void PlaceAtDesktopLayer(IntPtr hwnd)
     {
         try
         {
-            // Ancoraggio alla host desktop; in fallback a Progman, infine in fondo.
+            // Anchoring to the desktop host; in fallback to Progman, finally at the bottom.
             IntPtr after = HostWindow != IntPtr.Zero
                 ? HostWindow
                 : ShellInterop.FindWindow("Progman", null);
@@ -186,7 +186,7 @@ public sealed class DesktopHostService : IDisposable
         }
     }
 
-    /// <summary>Stacca una finestra dalla host (prima della chiusura).</summary>
+    /// <summary>Detaches a window from the host (before closing).</summary>
     public static void DetachWindow(IntPtr hwnd)
     {
         try

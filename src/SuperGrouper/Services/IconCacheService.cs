@@ -7,17 +7,17 @@ using SuperGrouper.Models;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Cache delle icone di sistema (SHGetFileInfo).
-/// Le icone vengono recuperate dalle associazioni native di Windows e
-/// memorizzate in una cache LRU per ridurre il consumo di risorse.
-/// Il recupero avviene su thread di background: l'UI non si blocca mai.
+/// Cache of system icons (SHGetFileInfo).
+/// Icons are retrieved from Windows' native associations and
+/// stored in an LRU cache to reduce resource consumption.
+/// Retrieval happens on background threads: the UI never blocks.
 /// </summary>
 public sealed class IconCacheService : IDisposable
 {
     private const int MaxCacheEntries = 512;
 
     private readonly ConcurrentDictionary<string, CacheEntry> _cache = new();
-    private readonly SemaphoreSlim _throttle = new(4, 4); // max 4 richieste concorrenti
+    private readonly SemaphoreSlim _throttle = new(4, 4); // max 4 concurrent requests
 
     private sealed class CacheEntry
     {
@@ -25,10 +25,10 @@ public sealed class IconCacheService : IDisposable
         public DateTime LastUsed { get; set; } = DateTime.UtcNow;
     }
 
-    /// <summary>Dimensioni icona in pixel per modalità di visualizzazione.
-    /// Allineate alla convenzione desktop di Windows (piccole 32, medie 48,
-    /// grandi 64): la vista predefinita mostra le icone alla dimensione del
-    /// desktop (48 px), non rimpicciolite.</summary>
+    /// <summary>Icon sizes in pixels per display mode.
+    /// Aligned with the Windows desktop convention (small 32, medium 48,
+    /// large 64): the default view shows the icons at the desktop size
+    /// (48 px), not shrunk.</summary>
     public static int IconSizeFor(ViewMode mode) => mode switch
     {
         ViewMode.SmallIcons => 32,
@@ -39,8 +39,8 @@ public sealed class IconCacheService : IDisposable
     };
 
     /// <summary>
-    /// Restituisce l'icona per un percorso (sincrona, dalla cache).
-    /// Se assente, avvia il recupero asincrono e restituisce null.
+    /// Returns the icon for a path (synchronous, from the cache).
+    /// If missing, starts asynchronous retrieval and returns null.
     /// </summary>
     public BitmapSource? GetCached(string path, int size)
     {
@@ -53,7 +53,7 @@ public sealed class IconCacheService : IDisposable
         return null;
     }
 
-    /// <summary>Recupera l'icona in modo asincrono e la mette in cache.</summary>
+    /// <summary>Retrieves the icon asynchronously and caches it.</summary>
     public async Task<BitmapSource?> GetOrLoadAsync(string path, int size, CancellationToken ct = default)
     {
         var cached = GetCached(path, size);
@@ -62,7 +62,7 @@ public sealed class IconCacheService : IDisposable
         await _throttle.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            // Doppio controllo: un'altra richiesta potrebbe averla caricata
+            // Double-check: another request may have loaded it
             cached = GetCached(path, size);
             if (cached != null) return cached;
 
@@ -96,7 +96,7 @@ public sealed class IconCacheService : IDisposable
             uint flags = ShellInterop.SHGFI_ICON |
                          (size <= 16 ? ShellInterop.SHGFI_SMALLICON : ShellInterop.SHGFI_LARGEICON);
 
-            // Per percorsi inesistenti usa gli attributi di file (icona generica)
+            // For non-existent paths, uses file attributes (generic icon)
             if (!isDirectory && !File.Exists(path))
                 flags |= ShellInterop.SHGFI_USEFILEATTRIBUTES;
 
@@ -109,7 +109,7 @@ public sealed class IconCacheService : IDisposable
 
             try
             {
-                // Crea il BitmapSource direttamente dall'handle dell'icona
+                // Creates the BitmapSource directly from the icon handle
                 var source = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
                     info.hIcon,
                     System.Windows.Int32Rect.Empty,
@@ -140,7 +140,7 @@ public sealed class IconCacheService : IDisposable
     private void EvictIfNeeded()
     {
         if (_cache.Count < MaxCacheEntries) return;
-        // Rimuove le voci meno usate fino a raggiungere il 90% della capienza
+        // Removes the least-used entries until reaching 90% of capacity
         var oldest = _cache.OrderBy(kv => kv.Value.LastUsed).Take(_cache.Count - MaxCacheEntries * 9 / 10);
         foreach (var kv in oldest)
         {

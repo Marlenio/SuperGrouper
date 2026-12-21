@@ -7,17 +7,17 @@ using SuperGrouper.Models;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Persistenza delle configurazioni in %APPDATA%\SuperGrouper\.
-/// - Salvataggio atomico (file temporaneo + sostituzione) per evitare corruzioni.
-/// - Backup automatico delle versioni precedenti.
-/// - Struttura JSON versionata con migrazioni.
-/// - Esportazione/importazione manuale dell'intera configurazione.
+/// Persistence of configurations in %APPDATA%\SuperGrouper\.
+/// - Atomic saving (temporary file + replacement) to avoid corruption.
+/// - Automatic backup of previous versions.
+/// - Versioned JSON structure with migrations.
+/// - Manual export/import of the entire configuration.
 /// </summary>
 public static class ConfigService
 {
-    // Cartella dati predefinita: %APPDATA%\SuperGrouper.
-    // Configure(...) consente ai test automatici di reindirizzarla a una
-    // cartella temporanea senza toccare i dati dell'utente.
+    // Default data folder: %APPDATA%\SuperGrouper.
+    // Configure(...) allows automated tests to redirect it to a
+    // temporary folder without touching the user's data.
     private static string _dataDirectory =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SuperGrouper");
 
@@ -27,7 +27,7 @@ public static class ConfigService
     public static string LayoutFile => Path.Combine(_dataDirectory, "layout.json");
     public static string BackupDirectory => Path.Combine(_dataDirectory, "backups");
 
-    /// <summary>Reindirizza la cartella dati (uso esclusivo nei test automatici).</summary>
+    /// <summary>Redirects the data folder (for use in automated tests only).</summary>
     public static void Configure(string dataDirectory)
     {
         _dataDirectory = dataDirectory;
@@ -48,7 +48,7 @@ public static class ConfigService
         Directory.CreateDirectory(BackupDirectory);
     }
 
-    // ---------- Lettura ----------
+    // ---------- Reading ----------
 
     public static SettingsConfig LoadSettings()
     {
@@ -61,18 +61,18 @@ public static class ConfigService
     }
 
     /// <summary>
-    /// Carica un file JSON con recupero da guasti:
-    /// 1. prova il file principale;
-    /// 2. se corrotto, prova i backup più recenti;
-    /// 3. se tutto fallisce, usa i valori predefiniti (e conserva il file corrotto).
+    /// Loads a JSON file with recovery from failures:
+    /// 1. tries the main file;
+    /// 2. if corrupted, tries the most recent backups;
+    /// 3. if everything fails, uses the default values (and keeps the corrupted file).
     /// </summary>
     private static T LoadWithRecovery<T>(string file, Func<T> defaults, Func<T, T> migrate) where T : class
     {
-        // Tentativo sul file principale
+        // Attempt on the main file
         var result = TryLoad<T>(file);
         if (result != null) return migrate(result);
 
-        // Tentativo sui backup, dal più recente
+        // Attempt on the backups, from the most recent
         if (Directory.Exists(BackupDirectory))
         {
             foreach (var backup in Directory.GetFiles(BackupDirectory, Path.GetFileName(file) + ".*.bak")
@@ -110,7 +110,7 @@ public static class ConfigService
         }
     }
 
-    // ---------- Scrittura atomica ----------
+    // ---------- Atomic writing ----------
 
     public static void SaveSettings(SettingsConfig settings)
     {
@@ -125,9 +125,9 @@ public static class ConfigService
     }
 
     /// <summary>
-    /// Salvataggio atomico: scrive su file temporaneo nella stessa directory,
-    /// poi sostituisce il file originale. Il file precedente viene conservato
-    /// nei backup (rotazione: massimo MaxBackups copie per file).
+    /// Atomic saving: writes to a temporary file in the same directory,
+    /// then replaces the original file. The previous file is kept
+    /// in the backups (rotation: at most MaxBackups copies per file).
     /// </summary>
     public static void SaveAtomic<T>(string file, T value)
     {
@@ -165,7 +165,7 @@ public static class ConfigService
             string backup = Path.Combine(BackupDirectory, $"{name}.{DateTime.Now:yyyyMMddHHmmss}.bak");
             File.Copy(file, backup, overwrite: true);
 
-            // Rotazione backup
+            // Backup rotation
             var all = Directory.GetFiles(BackupDirectory, name + ".*.bak").OrderByDescending(f => f);
             int i = 0;
             foreach (var old in all)
@@ -182,12 +182,12 @@ public static class ConfigService
         }
     }
 
-    // ---------- Migrazioni ----------
+    // ---------- Migrations ----------
 
     private static SettingsConfig MigrateSettings(SettingsConfig s)
     {
-        // Versione 1: formato attuale.
-        // Le migrazioni future verranno aggiunte qui in base a s.Version.
+        // Version 1: current format.
+        // Future migrations will be added here based on s.Version.
         if (s.Version > SettingsConfig.CurrentVersion)
         {
             App.Log?.Warn($"settings.json con versione {s.Version} più recente di {SettingsConfig.CurrentVersion}: uso così com'è.");
@@ -203,7 +203,7 @@ public static class ConfigService
             App.Log?.Warn($"layout.json con versione {l.Version} più recente di {LayoutConfig.CurrentVersion}: uso così com'è.");
         }
         l.Version = LayoutConfig.CurrentVersion;
-        // Difese: rimuove riquadri malformati
+        // Defenses: removes malformed panes
         l.Panes.RemoveAll(p => p == null || string.IsNullOrEmpty(p.Id));
         foreach (var p in l.Panes)
         {
@@ -212,9 +212,9 @@ public static class ConfigService
         return l;
     }
 
-    // ---------- Esportazione / importazione ----------
+    // ---------- Export / import ----------
 
-    /// <summary>Esporta settings.json e layout.json in una cartella scelta dall'utente.</summary>
+    /// <summary>Exports settings.json and layout.json to a folder chosen by the user.</summary>
     public static void Export(string targetDirectory)
     {
         Directory.CreateDirectory(targetDirectory);
@@ -225,9 +225,9 @@ public static class ConfigService
     }
 
     /// <summary>
-    /// Importa una configurazione da una cartella. I file vengono validati
-    /// (JSON leggibile e versione compatibile) prima della sostituzione.
-    /// Ritorna un messaggio di esito.
+    /// Imports a configuration from a folder. The files are validated
+    /// (readable JSON and compatible version) before replacement.
+    /// Returns a result message.
     /// </summary>
     public static string Import(string sourceDirectory)
     {

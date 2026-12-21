@@ -1,5 +1,5 @@
 using Xunit;
 
-// I test usano risorse condivise (ConfigService ha stato statico):
-// la parallelizzazione tra classi di test viene disattivata.
+// The tests use shared resources (ConfigService has static state):
+// parallelization between test classes is disabled.
 [assembly: CollectionBehavior(DisableTestParallelization = true)]

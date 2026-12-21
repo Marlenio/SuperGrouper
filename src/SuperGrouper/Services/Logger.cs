@@ -4,9 +4,9 @@ using System.Text;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Logger minimale con rotazione automatica (debug.log).
-/// Thread-safe, senza dipendenze esterne. Non registra dati personali:
-/// solo messaggi diagnostici e stack trace delle eccezioni.
+/// Minimal logger with automatic rotation (debug.log).
+/// Thread-safe, without external dependencies. Does not log personal data:
+/// only diagnostic messages and exception stack traces.
 /// </summary>
 public sealed class Logger : IDisposable
 {
@@ -32,7 +32,7 @@ public sealed class Logger : IDisposable
         }
         catch
         {
-            // Il log non deve mai far fallire l'applicazione
+            // Logging must never cause the application to fail
             _writer = null;
         }
     }
@@ -42,9 +42,9 @@ public sealed class Logger : IDisposable
     public void Error(string message, Exception? ex = null)
         => Write("ERROR", ex != null ? message + " :: " + FormatException(ex) : message);
 
-    /// <summary>Formatta un'eccezione includendo a cascata le eventuali
-    /// eccezioni interne (spesso è proprio l'interna a indicare la causa reale,
-    /// es. l'XamlParseException che nasconde un errore di binding).</summary>
+    /// <summary>Formats an exception including any inner exceptions in a cascade
+    /// (it is often the inner one that reveals the real cause,
+    /// e.g. the XamlParseException hiding a binding error).</summary>
     private static string FormatException(Exception ex)
     {
         var sb = new StringBuilder();
@@ -70,7 +70,7 @@ public sealed class Logger : IDisposable
         }
         catch
         {
-            // Silenzioso: il log è best-effort
+            // Silent: logging is best-effort
         }
     }
 
@@ -86,7 +86,7 @@ public sealed class Logger : IDisposable
             _writer.Dispose();
             _writer = null;
 
-            // debug.log -> debug.log.1 -> debug.log.2 ... (rotazione)
+            // debug.log -> debug.log.1 -> debug.log.2 ... (rotation)
             for (int i = _maxFiles - 1; i >= 1; i--)
             {
                 var src = $"{_filePath}.{i}";

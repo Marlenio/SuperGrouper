@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace SuperGrouper.Views;
 
-/// <summary>Finestra "Informazioni": nome, versione, licenza, nota sullo sviluppo.</summary>
+/// <summary>"About" window: name, version, license, development note.</summary>
 public partial class AboutWindow : Window
 {
     public AboutWindow()

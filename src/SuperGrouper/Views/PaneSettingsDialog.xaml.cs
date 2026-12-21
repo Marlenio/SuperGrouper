@@ -9,12 +9,12 @@ using SuperGrouper.ViewModels;
 namespace SuperGrouper.Views;
 
 /// <summary>
-/// Personalizzazione per singolo riquadro: colori (con palette cliccabile),
-/// opacità in anteprima in tempo reale, angoli, bordo, nomi, dimensione
-/// caratteri e comportamento di compressione.
-/// Le modifiche sono anticipate sul riquadro mentre si modifica il dialogo e
-/// vengono salvate solo alla conferma con OK; annullando, i valori originali
-/// vengono ripristinati.
+/// Per-pane customization: colors (with a clickable palette),
+/// opacity with real-time preview, corners, border, names, font
+/// size, and collapse behavior.
+/// Changes are previewed on the pane while editing the dialog and
+/// are saved only when confirmed with OK; on cancel, the original values
+/// are restored.
 /// </summary>
 public partial class PaneSettingsDialog : Window
 {
@@ -22,7 +22,7 @@ public partial class PaneSettingsDialog : Window
     private readonly PaneWindow _window;
     private readonly PaneConfig _original;
 
-    /// <summary>Campioni colore mostrati nella palette sotto ogni campo colore.</summary>
+    /// <summary>Color swatches shown in the palette below each color field.</summary>
     private static readonly string[] PaletteColors =
     {
         "#FFFFFF", "#F5F5F5", "#E8E8E8", "#D7D7D7", "#C8C8C8", "#9E9E9E", "#6E6E6E", "#424242", "#202020", "#000000",
@@ -66,7 +66,7 @@ public partial class PaneSettingsDialog : Window
         UpdateSliderLabels();
         UpdateAutoCollapseEnabled();
 
-        // Anteprima in tempo reale: ogni modifica ai controlli è subito visibile sul riquadro
+        // Real-time preview: every change to the controls is immediately visible on the pane
         OpacitySlider.ValueChanged += (s, e) => { UpdateSliderLabels(); ApplyLive(); };
         FontSizeSlider.ValueChanged += (s, e) => { UpdateSliderLabels(); ApplyLive(); };
         BackgroundBox.TextChanged += (s, e) => ApplyLive();
@@ -83,24 +83,24 @@ public partial class PaneSettingsDialog : Window
         CollapseModeCombo.SelectionChanged += (s, e) => { UpdateAutoCollapseEnabled(); ApplyLive(); };
     }
 
-    /// <summary>Mostra accanto agli slider il valore numerico selezionato
-    /// (percentuale per l'opacità, punti per la dimensione caratteri).</summary>
+    /// <summary>Shows the selected numeric value next to the sliders
+    /// (percentage for opacity, points for font size).</summary>
     private void UpdateSliderLabels()
     {
         OpacityValue.Text = $"{OpacitySlider.Value:P0}";
         FontSizeValue.Text = $"{FontSizeSlider.Value:0}";
     }
 
-    /// <summary>«Comprimi all'uscita del mouse» ha effetto solo con la modalità
-    /// compatta «Passaggio del mouse»: con le altre modalità il checkbox viene
-    /// disabilitato per rendere chiaro che non c'è nulla da regolare.</summary>
+    /// <summary>"Collapse on mouse leave" only takes effect with the compact
+    /// "Mouse hover" mode: with the other modes the checkbox is disabled to
+    /// make it clear there is nothing to adjust.</summary>
     private void UpdateAutoCollapseEnabled()
     {
         AutoCollapseCheck.IsEnabled = CollapseModeCombo.SelectedItem is ComboBoxItem { Tag: CollapseMode.Hover };
     }
 
-    /// <summary>Crea la palette di campioni colore sotto un campo colore:
-    /// cliccando un campione il campo assume quel valore e l'anteprima si aggiorna.</summary>
+    /// <summary>Creates the color swatch palette below a color field:
+    /// clicking a swatch sets the field to that value and updates the preview.</summary>
     private void BuildPalette(WrapPanel panel, TextBox target)
     {
         foreach (var hex in PaletteColors)
@@ -122,9 +122,9 @@ public partial class PaneSettingsDialog : Window
         }
     }
 
-    /// <summary>Applica in tempo reale i valori correnti dei controlli alla
-    /// configurazione del riquadro e aggiorna la finestra (anteprima).
-    /// Il salvataggio su disco avviene solo alla conferma con OK.</summary>
+    /// <summary>Applies the controls' current values to the pane's
+    /// configuration in real time and updates the window (preview).
+    /// Saving to disk happens only when confirmed with OK.</summary>
     private void ApplyLive()
     {
         var config = _vm.Config;
@@ -159,8 +159,8 @@ public partial class PaneSettingsDialog : Window
         DialogResult = true;
     }
 
-    /// <summary>Se il dialogo viene chiuso senza OK (annulla, Esc, chiusura finestra),
-    /// ripristina i valori di configurazione originali e aggiorna il riquadro.</summary>
+    /// <summary>If the dialog is closed without OK (cancel, Esc, window close),
+    /// restores the original configuration values and updates the pane.</summary>
     protected override void OnClosed(EventArgs e)
     {
         if (DialogResult != true)

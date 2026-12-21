@@ -14,9 +14,9 @@ using SuperGrouper.ViewModels;
 namespace SuperGrouper.Views;
 
 /// <summary>
-/// Finestra di un riquadro: barra del titolo, navigazione (riquadri directory),
-/// contenuto con icone, ricerca, trascinamento file, ridimensionamento,
-/// modalità compatta/espansione e integrazione con il desktop.
+/// Window for a pane: title bar, navigation (directory panes),
+/// content with icons, search, file drag-and-drop, resizing,
+/// compact/expand mode and desktop integration.
 /// </summary>
 public partial class PaneWindow : Window
 {
@@ -53,16 +53,16 @@ public partial class PaneWindow : Window
         SizeChanged += (s, e) => { if (_vm.IsOpen) SyncPositionToConfig(); };
     }
 
-    // ---- Inizializzazione ----
+    // ---- Initialization ----
 
     private void PaneWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        // Applica lo stato aperto/chiuso (dimensioni e visibilità delle parti):
-        // un riquadro salvato chiuso deve partire come icona, senza contenuto
-        // (altrimenti il contenuto resta visibile e blocca i clic sul baule).
+        // Apply the open/closed state (size and visibility of the parts):
+        // a pane saved as closed must start as an icon, without content
+        // (otherwise the content stays visible and blocks clicks on the chest).
         UpdateState();
 
-        // Integrazione con il desktop (dietro le finestre, niente taskbar/Alt+Tab)
+        // Desktop integration (behind windows, no taskbar/Alt+Tab)
         AttachToDesktop();
         _attached = true;
     }
@@ -81,8 +81,8 @@ public partial class PaneWindow : Window
     }
 
     /// <summary>
-    /// Riporta il riquadro sul layer del desktop (dietro le finestre).
-    /// Necessario dopo un Show da nascosta, perché Show porta la finestra in primo piano.
+    /// Puts the pane back on the desktop layer (behind windows).
+    /// Necessary after a Show from hidden, because Show brings the window to the foreground.
     /// </summary>
     public void PlaceAtDesktopLayer()
     {
@@ -94,10 +94,10 @@ public partial class PaneWindow : Window
         catch { }
     }
 
-    // ---- Aspetto ----
+    // ---- Appearance ----
 
-    /// <summary>Applica alla finestra i valori grafici correnti della configurazione:
-    /// sfondo (con la sua opacità), bordo, angoli e spessore del bordo.</summary>
+    /// <summary>Applies the current graphical values from the configuration to the window:
+    /// background (with its opacity), border, corners and border thickness.</summary>
     public void UpdateAppearance()
     {
         var bg = ColorUtils.WithAlpha(
@@ -117,7 +117,7 @@ public partial class PaneWindow : Window
             SearchBar.Visibility = Visibility.Visible;
             ResizeThumb.Visibility = Visibility.Visible;
             if (_vm is DirectoryPaneViewModel) NavBar.Visibility = Visibility.Visible;
-            // Dimensioni valide: mai quelle della barra chiusa (34 px)
+            // Valid dimensions: never those of the closed bar (34 px)
             var w = _savedWidth > 0 ? _savedWidth : _vm.Config.Width;
             var h = _savedHeight > 0 ? _savedHeight : _vm.Config.Height;
             Width = Math.Max(w, 140);
@@ -125,7 +125,7 @@ public partial class PaneWindow : Window
         }
         else
         {
-            // Riquadro chiuso: semplice barra (solo barra titolo), larghezza invariata
+            // Closed pane: simple bar (title bar only), width unchanged
             _savedWidth = Width;
             _savedHeight = Height;
             Height = PaneViewModelBase.TitleBarHeight;
@@ -165,8 +165,8 @@ public partial class PaneWindow : Window
         }
     }
 
-    /// <summary>Applica la modalità di vista: pannello a icone o elenco verticale,
-    /// template dell'elemento e ricarica delle icone alla nuova dimensione.</summary>
+    /// <summary>Applies the view mode: icon panel or vertical list,
+    /// item template and reloading of icons at the new size.</summary>
     private void ApplyViewMode()
     {
         FrameworkElementFactory factory;
@@ -184,31 +184,31 @@ public partial class PaneWindow : Window
         }
         ItemsList.ItemsPanel = new ItemsPanelTemplate { VisualTree = factory };
 
-        // Ricarica le icone alla dimensione corretta per la nuova modalità
+        // Reloads the icons at the correct size for the new mode
         foreach (var item in _vm.Items)
             _ = item.LoadIconAsync(_owner.IconCache, _vm.IconSize);
     }
 
-    // ---- Barra del titolo: trascina, clic, hover ----
+    // ---- Title bar: drag, click, hover ----
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (!_vm.IsLocked && e.ButtonState == MouseButtonState.Pressed)
         {
-            // Durante DragMove la finestra segue il cursore, quindi le posizioni
-            // relative alla finestra restano costanti e non rilevano il
-            // trascinamento: si confrontano invece le coordinate dello schermo
-            // del cursore prima e dopo il trascinamento.
+            // During DragMove the window follows the cursor, so positions
+            // relative to the window stay constant and do not detect the
+            // drag: instead, compare the cursor's screen coordinates
+            // before and after the drag.
             ShellInterop.GetCursorPos(out var before);
             try { DragMove(); }
-            catch { /* finestra già chiusa */ }
+            catch { /* window already closed */ }
             ShellInterop.GetCursorPos(out var after);
 
             _dragMoved = Math.Abs(after.X - before.X) > 4 || Math.Abs(after.Y - before.Y) > 4;
 
             if (!_dragMoved)
             {
-                // Clic senza trascinamento: espandi/comprimi (se modalità Click)
+                // Click without dragging: expand/collapse (if Click mode)
                 if (_vm.Config.CollapseMode == CollapseMode.Click)
                     _vm.IsOpen = !_vm.IsOpen;
             }
@@ -239,7 +239,7 @@ public partial class PaneWindow : Window
         _collapseTimer.Start();
     }
 
-    // ---- Menu contestuale ----
+    // ---- Context menu ----
 
     private void TitleBar_RightClick(object sender, MouseButtonEventArgs e)
     {
@@ -265,7 +265,7 @@ public partial class PaneWindow : Window
         Add(_vm.IsLocked ? "Pane_Unlock" : "Pane_Lock", () => _vm.IsLocked = !_vm.IsLocked);
         menu.Items.Add(new Separator());
 
-        // Modalità di vista (selezione esclusiva: una sola dimensione attiva)
+        // View mode (exclusive selection: only one size active)
         var viewMenu = new MenuItem { Header = loc.Get("Pane_ViewMode") };
         var viewItems = new List<MenuItem>();
         foreach (ViewMode mode in Enum.GetValues<ViewMode>())
@@ -281,7 +281,7 @@ public partial class PaneWindow : Window
         }
         menu.Items.Add(viewMenu);
 
-        // Ordinamento (campo esclusivo + direzione esclusiva)
+        // Sorting (exclusive field + exclusive direction)
         var sortMenu = new MenuItem { Header = loc.Get("Pane_Sort") };
         var fieldItems = new List<MenuItem>();
         foreach (SortField field in Enum.GetValues<SortField>())
@@ -329,13 +329,13 @@ public partial class PaneWindow : Window
         menu.Items.Add(new Separator());
         Add("Pane_Delete", () => _owner.DeletePane(_vm));
 
-        // Menu anche sul contenuto (tasto destro)
+        // Menu also on the content (right-click)
         ContentArea.ContextMenu = menu;
         menu.PlacementTarget = TitleBar;
         menu.IsOpen = true;
     }
 
-    // ---- Cancellazione icone dentro il riquadro ----
+    // ---- Deleting icons inside the pane ----
 
     private void Item_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
     {
@@ -345,7 +345,7 @@ public partial class PaneWindow : Window
         e.Handled = true;
     }
 
-    /// <summary>Menu contestuale della singola icona: apri ed elimina.</summary>
+    /// <summary>Context menu for a single icon: open and delete.</summary>
     private void ShowItemContextMenu(PaneItemViewModel item, ListBoxItem target)
     {
         var loc = LocalizationService.Instance;
@@ -372,9 +372,9 @@ public partial class PaneWindow : Window
         }
     }
 
-    /// <summary>Cancella l'icona dal riquadro: nei riquadri virtuali rimuove
-    /// solo il riferimento; nei riquadri da directory sposta il file nel
-    /// Cestino (nessuna cancellazione definitiva in 0.1.0). Sempre con conferma.</summary>
+    /// <summary>Deletes the icon from the pane: in virtual panes it removes
+    /// only the reference; in directory panes it moves the file to the
+    /// Recycle Bin (no permanent deletion in 0.1.0). Always with confirmation.</summary>
     private void DeleteItem(PaneItemViewModel item)
     {
         var loc = LocalizationService.Instance;
@@ -396,7 +396,7 @@ public partial class PaneWindow : Window
     {
         var dialog = new PaneSettingsDialog(_vm, this) { Owner = this };
         var ok = dialog.ShowDialog() == true;
-        // Aggiorna sempre: se annullato, il dialogo ha già ripristinato i valori originali
+        // Always update: if cancelled, the dialog has already restored the original values
         UpdateAppearance();
         if (ok)
         {
@@ -405,7 +405,7 @@ public partial class PaneWindow : Window
         }
     }
 
-    // ---- Elementi: doppio clic ----
+    // ---- Items: double-click ----
 
     private void Items_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
@@ -413,7 +413,7 @@ public partial class PaneWindow : Window
             _vm.OpenItem(item);
     }
 
-    // ---- Riordino manuale delle icone dentro il riquadro (drag & drop) ----
+    // ---- Manual reordering of icons inside the pane (drag & drop) ----
 
     private Point _itemDragStart;
 
@@ -435,7 +435,7 @@ public partial class PaneWindow : Window
 
     private void Item_DragOver(object sender, DragEventArgs e)
     {
-        // Trascinamento esterno (file/URL): lascia decidere all'area di contenuto
+        // External drag (files/URLs): let the content area decide
         if (!e.Data.GetDataPresent(typeof(PaneItemViewModel))) return;
         var src = e.Data.GetData(typeof(PaneItemViewModel)) as PaneItemViewModel;
         var tgt = (sender as FrameworkElement)?.DataContext as PaneItemViewModel;
@@ -454,7 +454,7 @@ public partial class PaneWindow : Window
         e.Handled = true;
     }
 
-    // ---- Trascinamento file/cartelle/URL ----
+    // ---- Dragging files/folders/URLs ----
 
     private void Content_DragOver(object sender, DragEventArgs e)
     {
@@ -491,7 +491,7 @@ public partial class PaneWindow : Window
         e.Handled = true;
     }
 
-    // ---- Ridimensionamento ----
+    // ---- Resizing ----
 
     private void ResizeThumb_DragDelta(object sender, DragDeltaEventArgs e)
     {
@@ -500,7 +500,7 @@ public partial class PaneWindow : Window
         Height = Math.Max(PaneViewModelBase.TitleBarHeight + 60, Height + e.VerticalChange);
     }
 
-    // ---- Snap e posizione ----
+    // ---- Snap and position ----
 
     private void ApplySnap()
     {
@@ -509,7 +509,7 @@ public partial class PaneWindow : Window
         Left = Math.Round(Left / grid) * grid;
         Top = Math.Round(Top / grid) * grid;
 
-        // Allineamento ai bordi degli altri riquadri (soglia 8 px)
+        // Alignment to the edges of the other panes (threshold 8 px)
         const double threshold = 8;
         foreach (var other in _owner.Panes)
         {
@@ -531,8 +531,8 @@ public partial class PaneWindow : Window
         {
             var center = new Point(Left + Width / 2, Top + Height / 2);
             var monitor = _owner.Monitors.FindMonitorContaining(center);
-            // Da chiuso la finestra è la barra (34 px): salva la posizione ma
-            // conserva le dimensioni reali del riquadro aperto.
+            // When closed the window is the bar (34 px): save the position but
+            // keep the real dimensions of the open pane.
             var w = _savedWidth > 0 ? _savedWidth : _vm.Config.Width;
             var h = _savedHeight > 0 ? _savedHeight : _vm.Config.Height;
             if (_vm.IsOpen) { w = Width; h = Height; }

@@ -6,8 +6,8 @@ using Xunit;
 namespace SuperGrouper.Tests;
 
 /// <summary>
-/// Test automatici dell'ordinamento e del filtro degli elementi dei riquadri
-/// (logica pura, senza GUI — requisiti §19).
+/// Automated tests for sorting and filtering pane items
+/// (pure logic, no GUI — requirements §19).
 /// </summary>
 public sealed class PaneSorterTests
 {
@@ -82,7 +82,7 @@ public sealed class PaneSorterTests
 
         var sorted = PaneSorter.Sort(items, SortField.Type, SortDirection.Ascending);
 
-        // .png prima di .txt; a parità di estensione, ordine alfabetico
+        // .png before .txt; same extension, alphabetical order
         Assert.Equal(new[] { "beta.png", "zebra.png", "alpha.txt" }, sorted.Select(i => i.Name));
     }
 

@@ -3,7 +3,7 @@ using System.Windows;
 
 namespace SuperGrouper.Services;
 
-/// <summary>Informazioni su un monitor connesso.</summary>
+/// <summary>Information about a connected monitor.</summary>
 public sealed class MonitorInfo
 {
     public required string Id { get; init; }
@@ -16,8 +16,8 @@ public sealed class MonitorInfo
 }
 
 /// <summary>
-/// Rilevamento monitor e DPI (supporto multi-monitor).
-/// Usa EnumDisplayMonitors/GetMonitorInfo (API documentate) e GetDpiForMonitor.
+/// Monitor and DPI detection (multi-monitor support).
+/// Uses EnumDisplayMonitors/GetMonitorInfo (documented APIs) and GetDpiForMonitor.
 /// </summary>
 public sealed class MonitorService
 {
@@ -26,7 +26,7 @@ public sealed class MonitorService
 
     private const int MDT_EFFECTIVE_DPI = 0;
 
-    /// <summary>Elenco dei monitor correnti, ordinati per posizione.</summary>
+    /// <summary>List of the current monitors, ordered by position.</summary>
     public List<MonitorInfo> GetMonitors()
     {
         var list = new List<MonitorInfo>();
@@ -57,7 +57,7 @@ public sealed class MonitorService
             App.Log?.Warn("EnumDisplayMonitors fallito: " + ex.Message);
         }
 
-        // Monitor primario di riserva
+        // Fallback primary monitor
         if (list.Count == 0)
         {
             list.Add(new MonitorInfo
@@ -71,12 +71,12 @@ public sealed class MonitorService
         return list.OrderBy(m => m.Bounds.X).ThenBy(m => m.Bounds.Y).ToList();
     }
 
-    /// <summary>Monitor principale.</summary>
+    /// <summary>Primary monitor.</summary>
     public MonitorInfo GetPrimary() => GetMonitors().FirstOrDefault(m => m.IsPrimary) ?? GetMonitors().First();
 
     /// <summary>
-    /// Trova il monitor che contiene il punto indicato; se nessuno, il principale.
-    /// Usato per ripristinare il monitor associato a un riquadro.
+    /// Finds the monitor containing the given point; if none, the primary one.
+    /// Used to restore the monitor associated with a pane.
     /// </summary>
     public MonitorInfo FindMonitorContaining(System.Windows.Point point)
     {
@@ -85,8 +85,8 @@ public sealed class MonitorService
     }
 
     /// <summary>
-    /// Trova il monitor associato a un ID salvato; se non più presente,
-    /// prova con il centro salvato, altrimenti usa il monitor principale.
+    /// Finds the monitor associated with a saved ID; if it is no longer present,
+    /// tries the saved center, otherwise uses the primary monitor.
     /// </summary>
     public MonitorInfo ResolveMonitor(string? monitorId, System.Windows.Point? fallbackCenter)
     {
@@ -104,12 +104,12 @@ public sealed class MonitorService
         return monitors.First(m => m.IsPrimary);
     }
 
-    /// <summary>Clampa una posizione perché resti nell'area visibile di un monitor.</summary>
+    /// <summary>Clamps a position so it stays within a monitor's visible area.</summary>
     public System.Windows.Point ClampToMonitor(System.Windows.Point point, System.Windows.Size size, MonitorInfo monitor)
     {
         double x = Math.Max(monitor.Bounds.Left, Math.Min(point.X, monitor.Bounds.Right - size.Width));
         double y = Math.Max(monitor.Bounds.Top, Math.Min(point.Y, monitor.Bounds.Bottom - size.Height));
-        // Se il riquadro è più grande del monitor, lo centra
+        // If the pane is larger than the monitor, center it
         if (size.Width > monitor.Bounds.Width) x = monitor.Bounds.Left + (monitor.Bounds.Width - size.Width) / 2;
         if (size.Height > monitor.Bounds.Height) y = monitor.Bounds.Top + (monitor.Bounds.Height - size.Height) / 2;
         return new System.Windows.Point(x, y);

@@ -7,8 +7,8 @@ using SuperGrouper.ViewModels;
 namespace SuperGrouper.Views;
 
 /// <summary>
-/// Finestra delle impostazioni generali. La sua chiusura NON termina
-/// l'applicazione (l'icona resta nell'area di notifica).
+/// General settings window. Closing it does NOT terminate
+/// the application (the icon stays in the notification area).
 /// </summary>
 public partial class SettingsWindow : Window
 {
@@ -21,13 +21,13 @@ public partial class SettingsWindow : Window
         var settings = main.Settings;
         var loc = LocalizationService.Instance;
 
-        // Lingua
+        // Language
         LanguageCombo.Items.Add(new ComboBoxItem { Content = loc.Get("Settings_Language_System"), Tag = "system" });
         LanguageCombo.Items.Add(new ComboBoxItem { Content = "Italiano", Tag = "it" });
         LanguageCombo.Items.Add(new ComboBoxItem { Content = "English", Tag = "en" });
         SelectByTag(LanguageCombo, settings.Language);
 
-        // Tema
+        // Theme
         ThemeCombo.Items.Add(new ComboBoxItem { Content = loc.Get("Settings_Theme_Auto"), Tag = Models.ThemeMode.Auto });
         ThemeCombo.Items.Add(new ComboBoxItem { Content = loc.Get("Settings_Theme_Light"), Tag = Models.ThemeMode.Light });
         ThemeCombo.Items.Add(new ComboBoxItem { Content = loc.Get("Settings_Theme_Dark"), Tag = Models.ThemeMode.Dark });
@@ -67,7 +67,7 @@ public partial class SettingsWindow : Window
             MaxLogFiles = _main.Settings.MaxLogFiles
         };
 
-        // Validazione combinazioni: se non valide, avvisa e non salvare
+        // Combination validation: if invalid, warn and don't save
         if (!HotkeyService.TryParseCombo(settings.HotkeyToggleVisibility, out _, out _))
         {
             MessageBox.Show(this, loc.Get("Settings_HotkeyInvalid"), loc.Get("Dialog_Error"),
@@ -94,9 +94,9 @@ public partial class SettingsWindow : Window
         Close();
     }
 
-    /// <summary>Il pulsante «Chiudi» chiude la finestra. La finestra è mostrata
-    /// con Show() (non modale): IsCancel da solo funziona solo con ShowDialog,
-    /// quindi serve un gestore esplicito.</summary>
+    /// <summary>The «Close» button closes the window. The window is shown
+    /// with Show() (non-modal): IsCancel alone only works with ShowDialog,
+    /// so an explicit handler is needed.</summary>
     private void CloseClick(object sender, RoutedEventArgs e) => Close();
 
     private static int ParseInt(string text, int fallback, int min, int max)

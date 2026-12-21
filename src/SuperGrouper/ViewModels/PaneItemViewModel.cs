@@ -8,10 +8,10 @@ using SuperGrouper.Services;
 namespace SuperGrouper.ViewModels;
 
 /// <summary>
-/// Elemento contenuto in un riquadro.
-/// Nei riquadri virtuali rappresenta un RIFERIMENTO a un contenuto originale
-/// (il file non viene mai duplicato o spostato); nei riquadri associati a
-/// directory rappresenta il contenuto effettivo della directory.
+/// Item contained in a pane.
+/// In virtual panes it represents a REFERENCE to an original item
+/// (the file is never duplicated or moved); in panes associated with
+/// a directory it represents the actual content of the directory.
 /// </summary>
 public sealed class PaneItemViewModel : INotifyPropertyChanged
 {
@@ -20,10 +20,10 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
     private ImageSource? _icon;
     private bool _exists = true;
 
-    /// <summary>Percorso del contenuto originale (o URL per i link).</summary>
+    /// <summary>Path of the original item (or URL for links).</summary>
     public required string Path { get; init; }
 
-    /// <summary>Ordine manuale (solo riquadri virtuali).</summary>
+    /// <summary>Manual order (virtual panes only).</summary>
     public int ManualOrder { get; set; }
 
     public string Name
@@ -45,7 +45,7 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
     public long Size { get; set; }
     public DateTime Modified { get; set; }
 
-    /// <summary>Dimensione leggibile (vista elenco).</summary>
+    /// <summary>Human-readable size (list view).</summary>
     public string SizeText
     {
         get
@@ -77,7 +77,7 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
         }
     }
 
-    /// <summary>false se il contenuto originale non esiste più (solo riferimenti).</summary>
+    /// <summary>false if the original item no longer exists (references only).</summary>
     public bool Exists
     {
         get => _exists;
@@ -90,7 +90,7 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
         set { if (_icon != value) { _icon = value; OnPropertyChanged(); } }
     }
 
-    /// <summary>Verifica l'esistenza del contenuto originale (senza mai modificarlo).</summary>
+    /// <summary>Verifies that the original item exists (never modifies it).</summary>
     public void VerifyExists()
     {
         if (IsUrl) { Exists = true; return; }
@@ -114,13 +114,13 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
         }
         catch
         {
-            // Risorse di rete irraggiungibili: non bloqueare, marca come non verificato
+            // Unreachable network resources: don't block, mark as unverified
             Exists = false;
         }
         OnPropertyChanged(nameof(Exists));
     }
 
-    /// <summary>Carica l'icona in modo asincrono dalla cache di sistema.</summary>
+    /// <summary>Loads the icon asynchronously from the system cache.</summary>
     public async Task LoadIconAsync(IconCacheService iconCache, int size)
     {
         try
@@ -136,8 +136,8 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
 }
 
 /// <summary>
-/// Ordinamento degli elementi dei riquadri. Logica pura, testabile
-/// indipendentemente dall'interfaccia grafica.
+/// Sorting of pane items. Pure logic, testable
+/// independently of the graphical interface.
 /// </summary>
 public static class PaneSorter
 {
@@ -165,7 +165,7 @@ public static class PaneSorter
         return list;
     }
 
-    /// <summary>Filtro per ricerca testuale (nome o percorso).</summary>
+    /// <summary>Filter for text search (name or path).</summary>
     public static List<PaneItemViewModel> Filter(IEnumerable<PaneItemViewModel> items, string query)
     {
         if (string.IsNullOrWhiteSpace(query)) return items.ToList();

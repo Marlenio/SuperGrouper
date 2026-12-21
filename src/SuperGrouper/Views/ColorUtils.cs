@@ -3,12 +3,12 @@ using System.Windows.Media;
 namespace SuperGrouper.Views;
 
 /// <summary>
-/// Utility per la gestione dei colori in formato stringa.
-/// Formati accettati: "#RGB", "#RRGGBB", "#AARRGGBB".
+/// Utilities for handling colors in string format.
+/// Accepted formats: "#RGB", "#RRGGBB", "#AARRGGBB".
 /// </summary>
 public static class ColorUtils
 {
-    /// <summary>Converte una stringa in <see cref="Color"/>; se vuota o non valida restituisce il fallback.</summary>
+    /// <summary>Converts a string into a <see cref="Color"/>; returns the fallback if empty or invalid.</summary>
     public static Color Parse(string? input, Color fallback)
     {
         if (string.IsNullOrWhiteSpace(input)) return fallback;
@@ -22,13 +22,13 @@ public static class ColorUtils
         }
     }
 
-    /// <summary>Formato canonico "#AARRGGBB".</summary>
+    /// <summary>Canonical "#AARRGGBB" format.</summary>
     public static string ToHex(Color c) => $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}";
 
-    /// <summary>Formato "#RRGGBB": il canale alfa è gestito separatamente (opacità).</summary>
+    /// <summary>"#RRGGBB" format: the alpha channel is handled separately (opacity).</summary>
     public static string ToRgbHex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
-    /// <summary>Applica l'opacità (0-1) al canale alfa del colore.</summary>
+    /// <summary>Applies the opacity (0-1) to the color's alpha channel.</summary>
     public static Color WithAlpha(Color c, double opacity)
     {
         byte a = (byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255);

@@ -5,8 +5,8 @@ using Xunit;
 namespace SuperGrouper.Tests;
 
 /// <summary>
-/// Test automatici della localizzazione: cataloghi IT/EN caricati da JSON,
-/// cambio lingua, fallback per chiavi mancanti (requisiti §19).
+/// Automated tests for localization: IT/EN catalogs loaded from JSON,
+/// language switching, fallback for missing keys (requirements §19).
 /// </summary>
 public sealed class LocalizationTests : IDisposable
 {
@@ -15,7 +15,7 @@ public sealed class LocalizationTests : IDisposable
 
     public LocalizationTests()
     {
-        // Initialize() legge settings.json: si reindirizza a una cartella vuota
+        // Initialize() reads settings.json: redirect to an empty directory
         _originalDataDir = ConfigService.DataDirectory;
         _tempDir = Path.Combine(Path.GetTempPath(), "SuperGrouperLocTests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_tempDir);
@@ -87,7 +87,7 @@ public sealed class LocalizationTests : IDisposable
     [Fact]
     public void Catalogs_ContainTheSameKeys()
     {
-        // I due cataloghi devono coprire le stesse chiavi (nessuna stringa nel codice)
+        // The two catalogs must cover the same keys (no strings in the code)
         LocalizationService.Instance.Initialize();
         LocalizationService.Instance.ApplyLanguage("it");
         var itKeys = CollectKeys("it");

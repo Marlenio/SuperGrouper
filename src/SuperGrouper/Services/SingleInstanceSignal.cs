@@ -4,15 +4,15 @@ using System.Threading;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Segnale tra istanze: quando un secondo tentativo di avvio rileva
-/// che SuperGrouper è già in esecuzione, attiva un evento nominato;
-/// l'istanza in esecuzione lo intercetta e porta i riquadri in primo piano.
+/// Cross-instance signal: when a second launch attempt detects
+/// that SuperGrouper is already running, it sets a named event;
+/// the running instance catches it and brings the panes to the foreground.
 /// </summary>
 public static class SingleInstanceSignal
 {
     private const string SignalName = @"Global\SuperGrouper.ShowSignal";
 
-    /// <summary>Da chiamare nell'istanza già in esecuzione (thread di background).</summary>
+    /// <summary>To be called from the already-running instance (background thread).</summary>
     public static void WaitForSignal(Action onSignal)
     {
         Thread thread = new(() =>
@@ -26,7 +26,7 @@ public static class SingleInstanceSignal
                     onSignal();
                 }
             }
-            catch (ObjectDisposedException) { /* chiusura applicativa */ }
+            catch (ObjectDisposedException) { /* application shutdown */ }
             catch (Exception ex)
             {
                 App.Log?.Warn("WaitForSignal: " + ex.Message);
@@ -39,7 +39,7 @@ public static class SingleInstanceSignal
         thread.Start();
     }
 
-    /// <summary>Da chiamare da un'istanza che rileva un'altra istanza attiva.</summary>
+    /// <summary>To be called from an instance that detects another active instance.</summary>
     public static void SignalExistingInstance()
     {
         try
@@ -49,7 +49,7 @@ public static class SingleInstanceSignal
         }
         catch (Exception ex)
         {
-            // Non critico: al massimo i riquadri non vengono portati in primo piano
+            // Not critical: at worst the panes are not brought to the foreground
             try { File.AppendAllText(Path.Combine(ConfigService.DataDirectory, "debug.log"), "SignalExistingInstance: " + ex.Message + Environment.NewLine); } catch { }
         }
     }

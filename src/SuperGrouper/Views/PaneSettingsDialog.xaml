@@ -23,7 +23,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Colore sfondo + palette -->
+                <!-- Background color + palette -->
                 <StackPanel Grid.Row="0">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -36,7 +36,7 @@
                     <WrapPanel x:Name="BackgroundPalette" Margin="0,0,0,6"/>
                 </StackPanel>
 
-                <!-- Colore titolo e testo + palette -->
+                <!-- Title and text color + palette -->
                 <StackPanel Grid.Row="1">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -49,7 +49,7 @@
                     <WrapPanel x:Name="TitleColorPalette" Margin="0,0,0,6"/>
                 </StackPanel>
 
-                <!-- Colore bordo + palette -->
+                <!-- Border color + palette -->
                 <StackPanel Grid.Row="2">
                     <Grid>
                         <Grid.ColumnDefinitions>

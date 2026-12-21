@@ -4,14 +4,14 @@ using System.Text;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Interop Win32: tutte le P/Invoke dell'applicazione.
-/// Le API usate sono documentate da Microsoft (shell desktop, finestre,
-/// icone di sistema, hotkey, monitor). Nessun DLL injection, nessuna
-/// sostituzione di componenti di sistema.
+/// Win32 interop: all of the application's P/Invoke declarations.
+/// The APIs used are documented by Microsoft (desktop shell, windows,
+/// system icons, hotkeys, monitors). No DLL injection, no
+/// replacement of system components.
 /// </summary>
 internal static class ShellInterop
 {
-    // ---------- Finestre desktop ----------
+    // ---------- Desktop windows ----------
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern IntPtr FindWindow(string? lpClassName, string? lpWindowName);
@@ -80,7 +80,7 @@ internal static class ShellInterop
     [DllImport("user32.dll")]
     public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
 
-    // Costanti finestra
+    // Window constants
     public const int GWL_STYLE = -16;
     public const int GWL_EXSTYLE = -20;
     public const int WS_EX_TOOLWINDOW = 0x00000080;
@@ -99,14 +99,14 @@ internal static class ShellInterop
     public const int SW_HIDE = 0;
     public const int SW_SHOWNOACTIVATE = 4;
 
-    // Messaggio 0x052C inviato a Progman: fa creare a Explorer una finestra
-    // WorkerW dietro le icone del desktop (tecnica usata da molti tool di
-    // wallpaper/riquadri; se fallisce si usa la modalità alternativa).
+    // Message 0x052C sent to Progman: makes Explorer create a
+    // WorkerW window behind the desktop icons (technique used by many
+    // wallpaper/pane tools; if it fails, the fallback mode is used).
     public const uint WM_SPAWN_WORKERW = 0x052C;
     public const uint WORKERW_MAGIC = 0x052C0525;
     public const uint SMTO_NORMAL = 0x0000;
 
-    // ---------- Hotkey globali ----------
+    // ---------- Global hotkeys ----------
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
@@ -120,7 +120,7 @@ internal static class ShellInterop
     public const uint MOD_WIN = 0x0008;
     public const uint MOD_NOREPEAT = 0x4000;
 
-    // ---------- Icone di sistema ----------
+    // ---------- System icons ----------
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     public static extern IntPtr SHGetFileInfo(string pszPath, uint dwFileAttributes, ref SHFILEINFO psfi, uint cbSizeFileInfo, uint uFlags);
@@ -176,7 +176,7 @@ internal static class ShellInterop
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
-    // ---------- Processo ----------
+    // ---------- Process ----------
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     public static extern IntPtr OpenProcess(uint dwDesiredAccess, bool bInheritHandle, uint dwProcessId);

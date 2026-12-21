@@ -6,11 +6,11 @@ using SuperGrouper.Services;
 namespace SuperGrouper.ViewModels;
 
 /// <summary>
-/// Riquadro associato a una directory reale (locale, rete, UNC, cloud).
-/// Mostra il contenuto effettivo della directory, aggiornato automaticamente
-/// (FileSystemWatcher + aggiornamento periodico di riserva + manuale).
-/// Le operazioni sui file reali (copia/spostamento) sono esplicite e
-/// confermate dall'utente; l'eliminazione di un riquadro non tocca la directory.
+/// Pane associated with a real directory (local, network, UNC, cloud).
+/// Shows the actual content of the directory, updated automatically
+/// (FileSystemWatcher + periodic fallback refresh + manual).
+/// Operations on real files (copy/move) are explicit and
+/// confirmed by the user; deleting a pane does not touch the directory.
 /// </summary>
 public sealed class DirectoryPaneViewModel : PaneViewModelBase
 {
@@ -39,7 +39,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
     }
 
-    // ---- Navigazione ----
+    // ---- Navigation ----
 
     public string CurrentPath => _currentPath;
 
@@ -144,7 +144,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     public event Action? NavigationChanged;
     private void RaiseNavigationChanged() => NavigationChanged?.Invoke();
 
-    // ---- Monitoraggio della directory ----
+    // ---- Directory monitoring ----
 
     private void StartMonitor()
     {
@@ -165,7 +165,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
     }
 
-    /// <summary>Aggiorna l'intervallo di monitoraggio (dalle impostazioni).</summary>
+    /// <summary>Updates the monitoring interval (from the settings).</summary>
     public void UpdateRefreshInterval(int seconds) => _monitor?.SetRefreshInterval(seconds);
 
     public override void RefreshContent()
@@ -176,9 +176,9 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     }
 
     /// <summary>
-    /// Carica il contenuto della directory su thread di background:
-    /// l'interfaccia non si blocca mai, nemmeno con directory di rete
-    /// irraggiungibili o con migliaia di elementi.
+    /// Loads the directory content on a background thread:
+    /// the UI never freezes, even with unreachable network directories
+    /// or with thousands of items.
     /// </summary>
     private void LoadDirectory(string path, bool recordHistory)
     {
@@ -194,7 +194,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
             {
                 if (!Directory.Exists(capturedPath))
                 {
-                    // Potrebbe essere tornata disponibile: riprova una volta
+                    // It may have become available again: retry once
                     available = false;
                 }
                 else
@@ -225,14 +225,14 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
                         }
                         catch
                         {
-                            // Elemento singolo non leggibile: salta, non bloccare tutto
+                            // Single item not readable: skip it, don't block everything
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                // Directory di rete irraggiungibile, permessi negati, ecc.
+                // Unreachable network directory, access denied, etc.
                 App.Log?.Warn($"Lettura di {capturedPath} fallita: {ex.Message}");
                 available = false;
             }
@@ -241,14 +241,14 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
             {
                 _isLoading = false;
                 if (!capturedPath.Equals(_currentPath, StringComparison.OrdinalIgnoreCase))
-                    return; // nel frattempo l'utente ha navigato altrove
+                    return; // in the meantime the user has navigated elsewhere
 
                 IsDirectoryAvailable = available;
 
                 Items.Clear();
                 foreach (var item in loaded) Items.Add(item);
 
-                // Carica le icone in modo asincrono (dalla cache)
+                // Load the icons asynchronously (from the cache)
                 foreach (var item in Items)
                     _ = item.LoadIconAsync(Owner.IconCache, IconSize);
 
@@ -258,7 +258,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     }
 
     private bool _isDirectoryAvailable = true;
-    /// <summary>false se la directory è temporaneamente irraggiungibile.</summary>
+    /// <summary>false if the directory is temporarily unreachable.</summary>
     public bool IsDirectoryAvailable
     {
         get => _isDirectoryAvailable;
@@ -267,11 +267,11 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
 
     public override bool ShowUnavailableMessage => !IsDirectoryAvailable && !string.IsNullOrEmpty(_currentPath);
 
-    // ---- Operazioni sui file reali (copia/spostamento) ----
+    // ---- Operations on real files (copy/move) ----
 
     /// <summary>
-    /// Copia o sposta un elemento nella directory corrente.
-    /// Operazione ESPLICITA sui file reali: richiesta conferma all'utente.
+    /// Copies or moves an item into the current directory.
+    /// EXPLICIT operation on real files: asks the user for confirmation.
     /// </summary>
     private void CopyOrMoveItem(PaneItemViewModel? item, bool copy)
     {
@@ -280,7 +280,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         string source = item.Path;
         string dest = System.IO.Path.Combine(_currentPath, item.Name);
 
-        // Non toccare file già presenti
+        // Don't touch files that already exist
         if (File.Exists(dest) || Directory.Exists(dest))
         {
             Owner.ShowInfo("Esiste già un elemento con lo stesso nome nella directory.");
@@ -317,8 +317,8 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
     }
 
-    /// <summary>Sposta un elemento della directory nel Cestino (recuperabile):
-    /// in 0.1.0 non esiste alcuna cancellazione definitiva dei file.</summary>
+    /// <summary>Moves a directory item to the Recycle Bin (recoverable):
+    /// in 0.1.0 there is no permanent file deletion at all.</summary>
     public void DeleteItemToRecycleBin(PaneItemViewModel item)
     {
         string path = item.Path;
@@ -333,7 +333,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
                     Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
                     Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
             else
-                return; // già non presente: niente da fare
+                return; // already not present: nothing to do
             App.Log?.Info($"Elemento {path} spostato nel Cestino su conferma utente.");
             LoadDirectory(_currentPath, recordHistory: false);
         }
@@ -360,16 +360,16 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     }
 
     /// <summary>
-    /// Gestisce file/cartelle rilasciati da Explorer sul riquadro:
-    /// l'operazione sui file reali (copia o spostamento) è esplicita
-    /// e richiede conferma (Sì = copia, No = sposta, Annulla = esci).
+    /// Handles files/folders dropped from Explorer onto the pane:
+    /// the operation on real files (copy or move) is explicit
+    /// and requires confirmation (Yes = copy, No = move, Cancel = exit).
     /// </summary>
     public void AddDroppedFiles(IReadOnlyList<string> paths)
     {
         if (paths.Count == 0) return;
 
-        // Il riquadro non ha ancora una directory associata: chiedi di impostarne
-        // una e, se l'utente conferma, riprova il rilascio con gli stessi file.
+        // The pane doesn't have an associated directory yet: ask to set one
+        // and, if the user confirms, retry the drop with the same files.
         if (string.IsNullOrEmpty(_currentPath))
         {
             var ask = System.Windows.MessageBox.Show(
@@ -380,11 +380,11 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
             if (ask != System.Windows.MessageBoxResult.Yes) return;
             Owner.RequestSetDirectory(this);
             if (string.IsNullOrEmpty(_currentPath) || !Directory.Exists(_currentPath)) return;
-            AddDroppedFiles(paths); // riprova ora che la directory è stata impostata
+            AddDroppedFiles(paths); // retry now that the directory has been set
             return;
         }
 
-        // La directory memorizzata non esiste più (spostata/rimossa): avvisa.
+        // The stored directory no longer exists (moved/removed): warn.
         if (!Directory.Exists(_currentPath))
         {
             System.Windows.MessageBox.Show(
@@ -418,7 +418,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
                 string name = System.IO.Path.GetFileName(source.TrimEnd(System.IO.Path.DirectorySeparatorChar));
                 if (string.IsNullOrEmpty(name)) continue;
                 string dest = System.IO.Path.Combine(_currentPath, name);
-                if (File.Exists(dest) || Directory.Exists(dest)) continue; // non toccare file esistenti
+                if (File.Exists(dest) || Directory.Exists(dest)) continue; // don't touch existing files
 
                 if (copy)
                 {

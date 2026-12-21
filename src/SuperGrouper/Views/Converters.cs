@@ -6,7 +6,7 @@ using SuperGrouper.Models;
 
 namespace SuperGrouper.Views;
 
-/// <summary>Converte una stringa colore "#AARRGGBB" o "#RRGGBB" in Brush.</summary>
+/// <summary>Converts a "#AARRGGBB" or "#RRGGBB" color string into a Brush.</summary>
 public sealed class StringToBrushConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -40,7 +40,7 @@ public sealed class BoolToVisibilityConverter : IValueConverter
         => value is Visibility.Visible;
 }
 
-/// <summary>Conteggio elementi: 0 → Visible (messaggio "vuoto"), >0 → Collapsed.</summary>
+/// <summary>Item count: 0 → Visible ("empty" message), >0 → Collapsed.</summary>
 public sealed class CountToVisibilityConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -53,7 +53,7 @@ public sealed class CountToVisibilityConverter : IValueConverter
         => throw new NotSupportedException();
 }
 
-/// <summary>ViewMode == List → true (per pannelli/visibilità alternate).</summary>
+/// <summary>ViewMode == List → true (for alternate panes/visibility).</summary>
 public sealed class ViewModeToBoolConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -63,7 +63,7 @@ public sealed class ViewModeToBoolConverter : IValueConverter
         => value is true ? ViewMode.List : ViewMode.MediumIcons;
 }
 
-/// <summary>Inverte un booleano.</summary>
+/// <summary>Inverts a boolean.</summary>
 public sealed class InverseBoolConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

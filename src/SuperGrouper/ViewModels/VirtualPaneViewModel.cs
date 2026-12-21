@@ -3,22 +3,22 @@ using SuperGrouper.Models;
 namespace SuperGrouper.ViewModels;
 
 /// <summary>
-/// Riquadro virtuale: contenitore logico di RIFERIMENTI a contenuti originali
-/// (applicazioni, eseguibili, documenti, collegamenti, risorse di rete, URL).
-/// Non corrisponde a una directory fisica e non modifica mai i file.
+/// Virtual pane: logical container of REFERENCES to original items
+/// (applications, executables, documents, shortcuts, network resources, URLs).
+/// It does not correspond to a physical directory and never modifies files.
 /// </summary>
 public sealed class VirtualPaneViewModel : PaneViewModelBase
 {
     public VirtualPaneViewModel(MainViewModel owner, PaneConfig config) : base(owner, config)
     {
         InitCommands();
-        AddItems(Config.Items);   // carica i riferimenti persistiti
+        AddItems(Config.Items);   // loads the persisted references
     }
 
     public override void AddItems(IEnumerable<string> paths)
     {
         base.AddItems(paths);
-        // Persiste i riferimenti
+        // Persists the references
         Config.Items = Items.Select(i => i.Path).ToList();
         RaiseItemsChanged();
     }
@@ -26,7 +26,7 @@ public sealed class VirtualPaneViewModel : PaneViewModelBase
     public override void RemoveItem(PaneItemViewModel? item)
     {
         base.RemoveItem(item);
-        // Persiste la rimozione del riferimento (altrimenti riapparirebbe al riavvio)
+        // Persists the removal of the reference (otherwise it would reappear on restart)
         Config.Items = Items.Select(i => i.Path).ToList();
     }
 

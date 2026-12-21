@@ -3,70 +3,70 @@ using System.Text.Json.Serialization;
 namespace SuperGrouper.Models;
 
 /// <summary>
-/// Configurazione di un singolo riquadro (persistita in layout.json).
-/// Tutti i campi sono serializzati in JSON con nomi espliciti e versionati.
+/// Configuration of a single pane (persisted in layout.json).
+/// All fields are serialized to JSON with explicit, versioned names.
 /// </summary>
 public class PaneConfig
 {
-    /// <summary>Identificativo univoco del riquadro.</summary>
+    /// <summary>Unique identifier of the pane.</summary>
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
 
-    /// <summary>Nome visualizzato nella barra del titolo.</summary>
+    /// <summary>Name displayed in the title bar.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>Tipologia: virtuale o associata a directory.</summary>
+    /// <summary>Type: virtual or associated with a directory.</summary>
     public PaneKind Kind { get; set; } = PaneKind.Virtual;
 
-    // Posizione e dimensioni (coordinate virtuali, DPI-aware)
+    // Position and size (virtual coordinates, DPI-aware)
     public int X { get; set; } = 100;
     public int Y { get; set; } = 100;
     public int Width { get; set; } = 260;
     public int Height { get; set; } = 220;
 
-    /// <summary>Identificativo del monitor (dispositivo) su cui vive il riquadro.</summary>
+    /// <summary>Identifier of the monitor (device) the pane lives on.</summary>
     public string MonitorId { get; set; } = "";
 
-    /// <summary>Se true, posizione e dimensioni non possono essere modificate.</summary>
+    /// <summary>If true, position and size cannot be modified.</summary>
     public bool Locked { get; set; }
 
-    /// <summary>Stato di apertura (espanso/compattato).</summary>
+    /// <summary>Open state (expanded/compacted).</summary>
     public bool Open { get; set; } = true;
 
-    /// <summary>Directory associata (solo per Kind = Directory).</summary>
+    /// <summary>Associated directory (only for Kind = Directory).</summary>
     public string? DirectoryPath { get; set; }
 
     /// <summary>
-    /// Riferimenti ai contenuti (solo per Kind = Virtual).
-    /// Sono percorsi ai contenuti originali: i file non vengono mai duplicati o spostati.
+    /// References to the items (only for Kind = Virtual).
+    /// These are paths to the original items: files are never duplicated or moved.
     /// </summary>
     public List<string> Items { get; set; } = new();
 
-    // ---- Personalizzazione grafica ----
+    // ---- Visual customization ----
     public string BackgroundColor { get; set; } = "#F0202326";
     public string TitleColor { get; set; } = "#FFFFFFFF";
     public string BorderColor { get; set; } = "#FF3F434A";
-    /// <summary>Trasparenza dello sfondo, 0.3 - 1.0.</summary>
+    /// <summary>Background opacity, 0.3 - 1.0.</summary>
     public double BackgroundOpacity { get; set; } = 0.95;
     public bool RoundedCorners { get; set; } = true;
     public bool ShowBorder { get; set; } = true;
     public bool ShowFileNames { get; set; } = true;
     public double FontSize { get; set; } = 12;
 
-    // ---- Visualizzazione e ordinamento ----
+    // ---- Display and sorting ----
     public ViewMode ViewMode { get; set; } = ViewMode.MediumIcons;
     public SortField SortField { get; set; } = SortField.Name;
     public SortDirection SortDirection { get; set; } = SortDirection.Ascending;
 
-    // ---- Comportamento richiudibile ----
+    // ---- Collapsible behavior ----
     public CollapseMode CollapseMode { get; set; } = CollapseMode.Click;
     public bool AutoCollapseOnMouseLeave { get; set; }
     public int ExpandDelayMs { get; set; } = 150;
     public int CollapseDelayMs { get; set; } = 400;
 
     /// <summary>
-    /// Copia della configurazione (per "duplica riquadro"). La lista dei
-    /// riferimenti viene copiata: il duplicato condivide solo i valori,
-    /// mai lo stato con l'originale. L'Id nuovo viene assegnato dal chiamante.
+    /// Copy of the configuration (for "duplicate pane"). The list of
+    /// references is copied: the duplicate shares only the values,
+    /// never the state with the original. The new Id is assigned by the caller.
     /// </summary>
     public PaneConfig Clone()
     {
@@ -76,9 +76,9 @@ public class PaneConfig
     }
 
     /// <summary>
-    /// Copia i campi di personalizzazione grafica da un'altra configurazione.
-    /// Usato per ripristinare i valori originali se la finestra di personalizzazione
-    /// viene chiusa senza confermare (annullata).
+    /// Copies the visual customization fields from another configuration.
+    /// Used to restore the original values if the customization window
+    /// is closed without confirming (cancelled).
     /// </summary>
     public void CopyAppearanceFrom(PaneConfig other)
     {
@@ -98,7 +98,7 @@ public class PaneConfig
 }
 
 /// <summary>
-/// Contenuto di layout.json: elenco dei riquadri. Versionato per migrazioni future.
+/// Content of layout.json: list of panes. Versioned for future migrations.
 /// </summary>
 public class LayoutConfig
 {
@@ -109,7 +109,7 @@ public class LayoutConfig
 }
 
 /// <summary>
-/// Contenuto di settings.json: impostazioni generali. Versionato.
+/// Content of settings.json: general settings. Versioned.
 /// </summary>
 public class SettingsConfig
 {
@@ -117,25 +117,25 @@ public class SettingsConfig
 
     public int Version { get; set; } = CurrentVersion;
 
-    /// <summary>Lingua interfaccia: "it", "en" oppure "system".</summary>
+    /// <summary>Interface language: "it", "en" or "system".</summary>
     public string Language { get; set; } = "system";
 
     public ThemeMode Theme { get; set; } = ThemeMode.Auto;
 
-    /// <summary>Aggancio (snap) tra riquadri durante lo spostamento.</summary>
+    /// <summary>Snap between panes while moving.</summary>
     public bool SnapEnabled { get; set; } = true;
     public int SnapGridSize { get; set; } = 20;
 
-    /// <summary>Scorciatoie globali (formato "Ctrl+Alt+G").</summary>
+    /// <summary>Global hotkeys (format "Ctrl+Alt+G").</summary>
     public string HotkeyToggleVisibility { get; set; } = "Ctrl+Alt+G";
     public string HotkeyBringToFront { get; set; } = "Ctrl+Alt+F";
 
-    /// <summary>Avvio automatico all'accesso di Windows.</summary>
+    /// <summary>Automatic start at Windows sign-in.</summary>
     public bool AutoStart { get; set; }
 
-    /// <summary>Intervalo di aggiornamento periodico delle directory (secondi, 0 = disattivato).</summary>
+    /// <summary>Interval for periodic directory refresh (seconds, 0 = disabled).</summary>
     public int DirectoryRefreshSeconds { get; set; } = 60;
 
-    /// <summary>Ultima finestra di log conservata (rotazione).</summary>
+    /// <summary>Maximum number of log files kept (rotation).</summary>
     public int MaxLogFiles { get; set; } = 5;
 }

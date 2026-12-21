@@ -4,7 +4,7 @@ using System.Windows.Input;
 
 namespace SuperGrouper.ViewModels;
 
-/// <summary>Base per i ViewModel: notifica di cambiamento proprietà.</summary>
+/// <summary>Base for ViewModels: property change notification.</summary>
 public abstract class ViewModelBase : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -21,7 +21,7 @@ public abstract class ViewModelBase : INotifyPropertyChanged
     }
 }
 
-/// <summary>Comando ICommand standard.</summary>
+/// <summary>Standard ICommand implementation.</summary>
 public sealed class RelayCommand : ICommand
 {
     private readonly Action<object?> _execute;

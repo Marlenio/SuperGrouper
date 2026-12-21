@@ -5,12 +5,12 @@ using Xunit;
 namespace SuperGrouper.Tests;
 
 /// <summary>
-/// Test di regressione per la finestra "Informazioni" (menu tray).
-/// Run.Text è TwoWay per impostazione predefinita in WPF e l'indicizzatore
-/// di Loc è in sola lettura: senza Mode=OneWay la binding fallisce in
-/// InitializeComponent con "A TwoWay or OneWayToSource binding cannot work
-/// on the read-only property 'Item'". La finestra deve potersi istanziare
-/// senza eccezioni.
+/// Regression test for the "About" window (tray menu).
+/// Run.Text is TwoWay by default in WPF and Loc's indexer is read-only:
+/// without Mode=OneWay the binding fails in InitializeComponent with
+/// "A TwoWay or OneWayToSource binding cannot work
+/// on the read-only property 'Item'". The window must be instantiable
+/// without exceptions.
 /// </summary>
 public sealed class AboutWindowTests
 {
@@ -23,15 +23,15 @@ public sealed class AboutWindowTests
         {
             try
             {
-                // La finestra usa StaticResource DialogButton, definito in
-                // Styles.xaml e fuso in Application.Resources dall'app reale.
+                // The window uses StaticResource DialogButton, defined in
+                // Styles.xaml and merged into Application.Resources by the real app.
                 var app = new System.Windows.Application();
                 app.Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary
                 {
                     Source = new Uri("pack://application:,,,/SuperGrouper;component/Resources/Styles.xaml")
                 });
 
-                // La costruzione attiva le binding: qui si manifesterebbe il bug.
+                // Construction activates the bindings: this is where the bug would surface.
                 var window = new AboutWindow();
                 Assert.NotNull(window);
             }

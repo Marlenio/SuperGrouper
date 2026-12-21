@@ -8,8 +8,8 @@ using SuperGrouper.Views;
 namespace SuperGrouper;
 
 /// <summary>
-/// Punto di ingresso dell'applicazione.
-/// Gestisce l'istanza singola, il logging, il tray icon e il ciclo di vita.
+/// Application entry point.
+/// Handles single instance, logging, the tray icon and the lifecycle.
 /// </summary>
 public partial class App : System.Windows.Application
 {
@@ -25,12 +25,12 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        // Directory dati dell'applicazione
+        // Application data directory
         ConfigService.EnsureDataDirectory();
         _log = new Logger(System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log"));
         _log.Info("SuperGrouper " + AppInfo.Version + " avviato");
 
-        // Istanza singola: se un'altra istanza è in esecuzione, la avvisa e esce.
+        // Single instance: if another instance is running, notify it and exit.
         _instanceMutex = new Mutex(true, @"Global\SuperGrouper.SingoloInstance", out _mutexOwned);
         if (!_mutexOwned)
         {
@@ -41,15 +41,15 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        // Gestione centralizzata delle eccezioni non gestite
+        // Centralized handling of unhandled exceptions
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
-        // Localizzazione
+        // Localization
         LocalizationService.Instance.Initialize();
 
-        // Servizio principale (riquadri, host desktop, tray)
+        // Main service (panes, desktop host, tray)
         _main = new MainViewModel(_log);
         _main.Start();
 
@@ -73,7 +73,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception ex)
         {
-            // Ultima risorsa: non deve impedire la chiusura
+            // Last resource: must not prevent shutdown
             try { File.AppendAllText(System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log"), "Errore in OnExit: " + ex + Environment.NewLine); } catch { }
         }
         base.OnExit(e);
@@ -82,7 +82,7 @@ public partial class App : System.Windows.Application
     private void OnDispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
     {
         _log.Error("Eccezione non gestita (UI thread)", e.Exception);
-        e.Handled = true; // l'app continua a funzionare
+        e.Handled = true; // the app keeps running
     }
 
     private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
@@ -98,7 +98,7 @@ public partial class App : System.Windows.Application
 
 }
 
-/// <summary>Versione e metadati dell'applicazione.</summary>
+/// <summary>Application version and metadata.</summary>
 public static class AppInfo
 {
     public const string Version = "0.1.0";

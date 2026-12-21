@@ -5,10 +5,10 @@ using SuperGrouper.ViewModels;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Icona nell'area di notifica di Windows con il menu contestuale
-/// (nuovo riquadro virtuale/directory, mostra/nascondi, blocca/sblocca,
-/// impostazioni, esporta/importa, informazioni, esci).
-/// La chiusura della finestra delle impostazioni non termina l'applicazione
+/// Icon in the Windows notification area with the context menu
+/// (new virtual pane/directory, show/hide, lock/unlock,
+/// settings, export/import, about, exit).
+/// Closing the settings window does not terminate the application
 /// (ShutdownMode = OnExplicitShutdown).
 /// </summary>
 public sealed class TrayService : IDisposable
@@ -49,7 +49,7 @@ public sealed class TrayService : IDisposable
             ContextMenuStrip = menu
         };
 
-        // Doppio clic sul tray: mostra/nascondi i riquadri
+        // Double-click on the tray: show/hide the panes
         _notifyIcon.DoubleClick += (s, e) => _main.Dispatcher.Invoke(_main.ToggleVisibility);
     }
 
@@ -60,9 +60,9 @@ public sealed class TrayService : IDisposable
             Text = LocalizationService.Instance.Get(key),
             Name = key
         };
-        // Le voci del menu tray sono gestori WinForms: un'eccezione qui non
-        // passa da DispatcherUnhandledException di WPF, quindi la catturiamo
-        // e la registriamo noi per non perdere la causa dell'errore.
+        // The tray menu items are WinForms handlers: an exception here does not
+        // go through WPF's DispatcherUnhandledException, so we catch it
+        // and log it ourselves so the error cause is not lost.
         item.Click += (s, e) =>
         {
             try
@@ -72,14 +72,14 @@ public sealed class TrayService : IDisposable
             catch (Exception ex)
             {
                 try { App.Log.Error("Errore voce menu tray '" + key + "'", ex); }
-                catch { /* il logger non deve far fallire il menu */ }
+                catch { /* the logger must not make the menu fail */ }
             }
         };
         menu.Items.Add(item);
     }
 
-    /// <summary>Icona dell'applicazione: il baule chiuso incorporato come
-    /// risorsa WPF; in caso di errore ripiega su un'icona disegnata a runtime.</summary>
+    /// <summary>Application icon: the closed chest embedded as a
+    /// WPF resource; on error it falls back to an icon drawn at runtime.</summary>
     private static Icon CreateAppIcon()
     {
         try
@@ -94,7 +94,7 @@ public sealed class TrayService : IDisposable
         }
         catch
         {
-            // Ripiego sull'icona disegnata qui sotto
+            // Fallback to the icon drawn below
         }
         try
         {
@@ -103,7 +103,7 @@ public sealed class TrayService : IDisposable
             {
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                // Quattro riquadri stilizzati
+                // Four stylized panes
                 using var brush = new SolidBrush(Color.FromArgb(64, 130, 246));
                 using var brush2 = new SolidBrush(Color.FromArgb(100, 180, 90));
                 g.FillRectangle(brush, 3, 3, 12, 12);

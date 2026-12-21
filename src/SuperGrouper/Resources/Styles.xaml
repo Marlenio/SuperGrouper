@@ -1,8 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Stili minimali condivisi. L'identità grafica dei riquadri è
-         gestita per singolo riquadro (colori configurabili). -->
+    <!-- Shared minimal styles. The visual identity of panes is
+         managed per individual pane (configurable colors). -->
 
     <Style x:Key="PaneButton" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>

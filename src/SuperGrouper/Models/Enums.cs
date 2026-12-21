@@ -1,15 +1,15 @@
 namespace SuperGrouper.Models;
 
-/// <summary>Tipologia di riquadro.</summary>
+/// <summary>Pane type.</summary>
 public enum PaneKind
 {
-    /// <summary>Riquadro virtuale: contiene solo riferimenti, non tocca i file.</summary>
+    /// <summary>Virtual pane: contains only references, does not touch files.</summary>
     Virtual = 0,
-    /// <summary>Riquadro associato a una directory reale.</summary>
+    /// <summary>Pane associated with a real directory.</summary>
     Directory = 1
 }
 
-/// <summary>Modalità di visualizzazione degli elementi.</summary>
+/// <summary>Item display mode.</summary>
 public enum ViewMode
 {
     SmallIcons = 0,
@@ -18,14 +18,14 @@ public enum ViewMode
     List = 3
 }
 
-/// <summary>Campo di ordinamento.</summary>
+/// <summary>Sort field.</summary>
 public enum SortField
 {
     Name = 0,
     Type = 1,
     Modified = 2,
     Size = 3,
-    Manual = 4   // ordinamento manuale (solo riquadri virtuali)
+    Manual = 4   // manual ordering (virtual panes only)
 }
 
 public enum SortDirection
@@ -34,21 +34,21 @@ public enum SortDirection
     Descending = 1
 }
 
-/// <summary>Tema grafico.</summary>
+/// <summary>Visual theme.</summary>
 public enum ThemeMode
 {
     Light = 0,
     Dark = 1,
-    Auto = 2   // segue l'impostazione di Windows
+    Auto = 2   // follows the Windows setting
 }
 
-/// <summary>Modalità di apertura/chiusura compatta del riquadro.</summary>
+/// <summary>Compact open/close mode of the pane.</summary>
 public enum CollapseMode
 {
-    /// <summary>Il riquadro resta sempre nella condizione salvata.</summary>
+    /// <summary>The pane always stays in the saved state.</summary>
     Manual = 0,
-    /// <summary>Si espande con un clic sulla barra del titolo.</summary>
+    /// <summary>Expands with a click on the title bar.</summary>
     Click = 1,
-    /// <summary>Si espande al passaggio del mouse.</summary>
+    /// <summary>Expands on mouse hover.</summary>
     Hover = 2
 }

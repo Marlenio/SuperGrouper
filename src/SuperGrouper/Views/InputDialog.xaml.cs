@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace SuperGrouper.Views;
 
-/// <summary>Dialogo minimale per l'inserimento di un testo (rinomina).</summary>
+/// <summary>Minimal dialog for entering text (rename).</summary>
 public partial class InputDialog : Window
 {
     public string Result { get; private set; } = "";

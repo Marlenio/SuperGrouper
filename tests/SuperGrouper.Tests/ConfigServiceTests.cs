@@ -6,10 +6,10 @@ using Xunit;
 namespace SuperGrouper.Tests;
 
 /// <summary>
-/// Test automatici della persistenza (requisiti §19 della specifica):
-/// salvataggio/caricamento, recupero da file corrotti, backup con rotazione,
-/// migrazione versionata, esportazione/importazione con validazione.
-/// Ogni test usa una cartella temporanea dedicata (ConfigService.Configure).
+/// Automated tests for persistence (requirements §19 of the specification):
+/// save/load, recovery from corrupted files, backup with rotation,
+/// versioned migration, export/import with validation.
+/// Each test uses a dedicated temporary directory (ConfigService.Configure).
 /// </summary>
 public sealed class ConfigServiceTests : IDisposable
 {
@@ -83,21 +83,21 @@ public sealed class ConfigServiceTests : IDisposable
         Assert.Equal("0,0,1920,1080", pane.MonitorId);
     }
 
-    // ---------- Recupero da guasti ----------
+    // ---------- Recovery from failures ----------
 
     [Fact]
     public void CorruptedMainFile_IsRestoredFromBackup()
     {
-        // Prima versione salvata
+        // First saved version
         ConfigService.SaveSettings(new SettingsConfig { Language = "it" });
-        // Seconda versione: la prima finisce nei backup
+        // Second version: the first one ends up in the backups
         ConfigService.SaveSettings(new SettingsConfig { Language = "en" });
-        // Corruzione del file principale
+        // Corruption of the main file
         File.WriteAllText(ConfigService.SettingsFile, "{ questo non è JSON valido !!!");
 
         var loaded = ConfigService.LoadSettings();
 
-        // Il recupero usa il backup (che contiene la prima versione)
+        // Recovery uses the backup (which contains the first version)
         Assert.Equal("it", loaded.Language);
     }
 
@@ -128,7 +128,7 @@ public sealed class ConfigServiceTests : IDisposable
         for (int i = 0; i < 8; i++)
         {
             ConfigService.SaveSettings(new SettingsConfig { Language = i % 2 == 0 ? "it" : "en" });
-            // BackupFile usa timestamp al secondo: attende per distinguere i backup
+            // BackupFile uses a per-second timestamp: wait to distinguish the backups
             Thread.Sleep(1100);
         }
 
@@ -136,12 +136,12 @@ public sealed class ConfigServiceTests : IDisposable
         Assert.InRange(backups.Length, 1, 5);
     }
 
-    // ---------- Migrazione ----------
+    // ---------- Migration ----------
 
     [Fact]
     public void Migration_NormalizesVersionAndRemovesMalformedPanes()
     {
-        // layout.json "datato": versione corrente ma con riquadri malformati
+        // "dated" layout.json: current version but with malformed panes
         string json = """
         {
           "Version": 1,
@@ -176,7 +176,7 @@ public sealed class ConfigServiceTests : IDisposable
         string exportDir = Path.Combine(_tempDir, "export");
         ConfigService.Export(exportDir);
 
-        // Modifica lo stato corrente
+        // Modify the current state
         ConfigService.SaveSettings(new SettingsConfig { Language = "it" });
 
         string message = ConfigService.Import(exportDir);
@@ -223,7 +223,7 @@ public sealed class ConfigServiceTests : IDisposable
         Assert.Contains("Nessun file", message);
     }
 
-    // ---------- Salvataggio atomico ----------
+    // ---------- Atomic save ----------
 
     [Fact]
     public void SaveAtomic_LeavesNoTempFile()

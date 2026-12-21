@@ -7,9 +7,9 @@ using SuperGrouper.Services;
 namespace SuperGrouper.ViewModels;
 
 /// <summary>
-/// Stato e comandi comuni a tutti i riquadri (virtuali e associati a directory).
-/// Il ViewModel non conosce la finestra: la vista (PaneWindow) si limita
-/// a legare le proprietà ed eseguire i comandi (architettura MVVM).
+/// State and commands common to all panes (virtual and directory-associated).
+/// The ViewModel does not know about the window: the view (PaneWindow) simply
+/// binds the properties and executes the commands (MVVM architecture).
 /// </summary>
 public abstract class PaneViewModelBase : ViewModelBase
 {
@@ -23,25 +23,25 @@ public abstract class PaneViewModelBase : ViewModelBase
         Items = new ObservableCollection<PaneItemViewModel>();
     }
 
-    /// <summary>ViewModel principale (servizi, dialoghi, persistenza).</summary>
+    /// <summary>Main ViewModel (services, dialogs, persistence).</summary>
     protected MainViewModel Owner => _owner;
 
-    /// <summary>Configurazione persistita del riquadro.</summary>
+    /// <summary>Persisted configuration of the pane.</summary>
     public PaneConfig Config { get; }
 
     public string Id => Config.Id;
 
     public ObservableCollection<PaneItemViewModel> Items { get; }
 
-    /// <summary>Avvisato quando la configurazione cambia (per il salvataggio).</summary>
+    /// <summary>Raised when the configuration changes (for saving).</summary>
     public event Action? ConfigChanged;
 
-    /// <summary>Avvisato quando gli elementi cambiano (per il salvataggio dei riferimenti).</summary>
+    /// <summary>Raised when the items change (for saving the references).</summary>
     public event Action? ItemsChanged;
 
-    // ---- Proprietà legate alla vista ----
-    // (Config è una classe di persistenza: le proprietà notificano il cambio
-    //  alla configurazione e alla vista, senza campi duplicati.)
+    // ---- View-bound properties ----
+    // (Config is a persistence class: the properties notify the change
+    //  to the configuration and to the view, without duplicate fields.)
 
     public string Title
     {
@@ -101,16 +101,16 @@ public abstract class PaneViewModelBase : ViewModelBase
 
     public bool ShowFileNames => Config.ShowFileNames;
 
-    /// <summary>Colore del testo/titolo (esposto per i binding della vista).</summary>
+    /// <summary>Text/title color (exposed for view bindings).</summary>
     public string TitleColor => Config.TitleColor;
 
-    /// <summary>Dimensione del testo (esposta per i binding della vista).</summary>
+    /// <summary>Font size (exposed for view bindings).</summary>
     public double FontSizeValue => Config.FontSize;
 
-    /// <summary>Altezza della barra del titolo in modalità compatta.</summary>
+    /// <summary>Title bar height in compact mode.</summary>
     public const double TitleBarHeight = 34;
 
-    // ---- Comandi ----
+    // ---- Commands ----
 
     public RelayCommand ToggleOpenCommand { get; private set; } = null!;
     public RelayCommand ToggleLockCommand { get; private set; } = null!;
@@ -137,14 +137,14 @@ public abstract class PaneViewModelBase : ViewModelBase
         RefreshCommand = new RelayCommand(_ => RefreshContent());
     }
 
-    /// <summary>Aggiunge riferimenti (percorsi o URL) al riquadro.</summary>
+    /// <summary>Adds references (paths or URLs) to the pane.</summary>
     public virtual void AddItems(IEnumerable<string> paths)
     {
         foreach (var path in paths)
         {
             if (string.IsNullOrWhiteSpace(path)) continue;
-            // La stessa risorsa può essere riferita più volte, anche da più riquadri:
-            // memorizziamo solo il riferimento, senza duplicare o spostare i file.
+            // The same resource can be referenced multiple times, even from multiple panes:
+            // we store only the reference, without duplicating or moving the files.
             var item = new PaneItemViewModel { Path = path, ManualOrder = Items.Count };
             item.VerifyExists();
             Items.Add(item);
@@ -154,7 +154,7 @@ public abstract class PaneViewModelBase : ViewModelBase
         RefreshView();
     }
 
-    /// <summary>Rimuove un elemento: elimina SOLO il riferimento, mai il file originale.</summary>
+    /// <summary>Removes an item: deletes ONLY the reference, never the original file.</summary>
     public virtual void RemoveItem(PaneItemViewModel? item)
     {
         if (item == null) return;
@@ -163,7 +163,7 @@ public abstract class PaneViewModelBase : ViewModelBase
         RefreshView();
     }
 
-    /// <summary>Ordinamento manuale: sposta un elemento su/giù nella lista.</summary>
+    /// <summary>Manual ordering: moves an item up/down in the list.</summary>
     public void MoveItem(PaneItemViewModel? item, int delta)
     {
         if (item == null || Config.Kind != PaneKind.Virtual) return;
@@ -171,15 +171,15 @@ public abstract class PaneViewModelBase : ViewModelBase
         int target = index + delta;
         if (index < 0 || target < 0 || target >= Items.Count) return;
         Items.Move(index, target);
-        // Riassegna l'ordine manuale in base alla nuova posizione
+        // Reassigns the manual order based on the new position
         for (int i = 0; i < Items.Count; i++) Items[i].ManualOrder = i;
         RaiseItemsChanged();
         RefreshView();
     }
 
-    /// <summary>Riordino manuale da drag &amp; drop: sposta un elemento alla
-    /// posizione dell'elemento bersaglio (solo riquadri virtuali; se l'ordinamento
-    /// non è manuale passa a manuale, così la nuova posizione resta visibile).</summary>
+    /// <summary>Manual reordering via drag &amp; drop: moves an item to the
+    /// position of the target item (virtual panes only; if the ordering
+    /// is not manual it switches to manual, so the new position stays visible).</summary>
     public void MoveItemTo(PaneItemViewModel? item, PaneItemViewModel? target)
     {
         if (item == null || target == null || ReferenceEquals(item, target)) return;
@@ -189,13 +189,13 @@ public abstract class PaneViewModelBase : ViewModelBase
         int to = Items.IndexOf(target);
         if (from < 0 || to < 0) return;
         Items.Move(from, to);
-        // Riassegna l'ordine manuale in base alla nuova posizione
+        // Reassigns the manual order based on the new position
         for (int i = 0; i < Items.Count; i++) Items[i].ManualOrder = i;
         RaiseItemsChanged();
         RefreshView();
     }
 
-    /// <summary>Apre un elemento con il comportamento standard di Windows.</summary>
+    /// <summary>Opens an item with the standard Windows behavior.</summary>
     public void OpenItem(PaneItemViewModel? item)
     {
         if (item == null) return;
@@ -220,13 +220,13 @@ public abstract class PaneViewModelBase : ViewModelBase
         }
     }
 
-    /// <summary>Ricostruisce la vista applicando ricerca e ordinamento.</summary>
+    /// <summary>Rebuilds the view by applying search and sorting.</summary>
     public void RefreshView()
     {
         var filtered = PaneSorter.Filter(Items, SearchText);
         var sorted = PaneSorter.Sort(filtered, Config.SortField, Config.SortDirection);
 
-        // Aggiorna la collezione preservando gli elementi esistenti
+        // Updates the collection while preserving existing items
         _owner.Dispatcher.BeginInvoke(() =>
         {
             ItemsView.Clear();
@@ -234,27 +234,27 @@ public abstract class PaneViewModelBase : ViewModelBase
         });
     }
 
-    /// <summary>Collezione visualizzata (filtrata e ordinata).</summary>
+    /// <summary>Displayed collection (filtered and sorted).</summary>
     public ObservableCollection<PaneItemViewModel> ItemsView { get; } = new();
 
     /// <summary>
-    /// true se la vista deve mostrare il messaggio "directory non raggiungibile".
-    /// Falso nei riquadri virtuali; sovrascritto nei riquadri associati a directory.
-    /// (Definita anche nella base: un binding assente lascerebbe l'elemento
-    /// visibile per default nella XAML.)
+    /// true if the view should show the "directory unreachable" message.
+    /// False in virtual panes; overridden in directory-associated panes.
+    /// (Also defined in the base: a missing binding would leave the element
+    /// visible by default in the XAML.)
     /// </summary>
     public virtual bool ShowUnavailableMessage => false;
 
-    /// <summary>Aggiorna il contenuto (override nelle sottoclassi).</summary>
+    /// <summary>Refreshes the content (override in subclasses).</summary>
     public virtual void RefreshContent()
     {
         foreach (var item in Items) item.VerifyExists();
         RefreshView();
     }
 
-    /// <summary>Salva lo stato corrente nella configurazione (chiamato dalla vista).
-    /// <paramref name="notify"/>=false evita di ri-innescare un salvataggio
-    /// (usato dal salvataggio stesso).</summary>
+    /// <summary>Saves the current state in the configuration (called by the view).
+    /// <paramref name="notify"/>=false avoids re-triggering a save
+    /// (used by the save itself).</summary>
     public void SyncPosition(int x, int y, int width, int height, string monitorId, bool notify = true)
     {
         Config.X = x;
@@ -268,18 +268,18 @@ public abstract class PaneViewModelBase : ViewModelBase
     protected void RaiseConfigChanged() => ConfigChanged?.Invoke();
     protected void RaiseItemsChanged() => ItemsChanged?.Invoke();
 
-    /// <summary>Notifica alle viste/controller che la configurazione è cambiata
-    /// (usato dalle finestre di personalizzazione): aggiorna anche i binding
-    /// dell'aspetto e pianifica il salvataggio.</summary>
+    /// <summary>Notifies views/controllers that the configuration changed
+    /// (used by the customization windows): also refreshes the appearance
+    /// bindings and schedules the save.</summary>
     public void NotifyConfigChanged()
     {
         RaiseAppearanceChanged();
         RaiseConfigChanged();
     }
 
-    /// <summary>Aggiorna i binding degli elementi di aspetto (colore testo, nomi,
-    /// dimensione caratteri) senza pianificare il salvataggio: usato dall'anteprima
-    /// in tempo reale della finestra di personalizzazione.</summary>
+    /// <summary>Refreshes the appearance-related bindings (text color, names,
+    /// font size) without scheduling the save: used by the real-time preview
+    /// in the customization window.</summary>
     public void RaiseAppearanceChanged()
     {
         OnPropertyChanged(nameof(TitleColor));

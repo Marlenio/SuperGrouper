@@ -4,13 +4,13 @@ using System.Windows.Threading;
 namespace SuperGrouper.Services;
 
 /// <summary>
-/// Monitoraggio di una directory per i riquadri associati.
-/// - FileSystemWatcher per gli aggiornamenti in tempo reale (con debounce).
-/// - Aggiornamento periodico di riserva (configurabile), nel caso il watcher
-///   non funzioni correttamente (adhè alcune risorse di rete).
-/// - Aggiornamento manuale disponibile.
-/// - Le risorse di rete non raggiungibili non bloccano mai l'applicazione:
-///   gli errori vengono catturati e segnalati, con nuovo tentativo ai refresh.
+/// Monitoring of a directory for the associated panes.
+/// - FileSystemWatcher for real-time updates (with debounce).
+/// - Periodic fallback refresh (configurable), in case the watcher
+///   does not work correctly (e.g. some network resources).
+/// - Manual refresh available.
+/// - Unreachable network resources never block the application:
+///   errors are caught and reported, with a new attempt on refresh.
 /// </summary>
 public sealed class DirectoryMonitorService : IDisposable
 {
@@ -24,7 +24,7 @@ public sealed class DirectoryMonitorService : IDisposable
     private bool _disposed;
     private bool _unavailable;
 
-    /// <summary>true se l'ultima verifica ha rilevato la directory irraggiungibile.</summary>
+    /// <summary>true if the last check found the directory unreachable.</summary>
     public bool IsUnavailable => _unavailable;
 
     public string Path => _path;
@@ -64,7 +64,7 @@ public sealed class DirectoryMonitorService : IDisposable
         }
         catch (Exception ex)
         {
-            // Directory di rete irraggiungibile, permessi, ecc.
+            // Unreachable network directory, permissions, etc.
             App.Log?.Warn($"Watcher non attivo per {_path}: {ex.Message}");
             MarkUnavailable();
         }
@@ -72,7 +72,7 @@ public sealed class DirectoryMonitorService : IDisposable
 
     private void OnFileSystemEvent(object sender, FileSystemEventArgs e)
     {
-        // Debounce: raggruppa gli eventi in un solo aggiornamento (500 ms)
+        // Debounce: groups the events into a single refresh (500 ms)
         try
         {
             _dispatcher.BeginInvoke(() =>
@@ -95,7 +95,7 @@ public sealed class DirectoryMonitorService : IDisposable
     {
         App.Log?.Warn($"Errore watcher per {_path}: {e.GetException().Message}");
         MarkUnavailable();
-        // Riprova a riattivare il watcher al prossimo refresh periodico
+        // Retry reactivating the watcher at the next periodic refresh
     }
 
     private void MarkUnavailable()
@@ -115,7 +115,7 @@ public sealed class DirectoryMonitorService : IDisposable
         catch (Exception ex) { App.Log?.Error("Aggiornamento riquadro fallito", ex); }
     }
 
-    /// <summary>Imposta l'intervallo di aggiornamento periodico (secondi; 0 = disattivato).</summary>
+    /// <summary>Sets the periodic refresh interval (seconds; 0 = disabled).</summary>
     public void SetRefreshInterval(int seconds)
     {
         _periodicTimer?.Stop();
@@ -123,14 +123,14 @@ public sealed class DirectoryMonitorService : IDisposable
         _periodicTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
         _periodicTimer.Tick += (s, e) =>
         {
-            // Se il watcher era in errore, prova a riattivarlo
+            // If the watcher was in error, try to reactivate it
             if (_unavailable) StartWatcher();
             RaiseChanged();
         };
         _periodicTimer.Start();
     }
 
-    /// <summary>Aggiornamento manuale immediato.</summary>
+    /// <summary>Immediate manual refresh.</summary>
     public void RefreshNow()
     {
         if (_unavailable) StartWatcher();
