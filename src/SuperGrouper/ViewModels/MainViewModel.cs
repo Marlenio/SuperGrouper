@@ -110,14 +110,16 @@ public sealed class MainViewModel : ViewModelBase
 
     private PaneConfig NewPaneConfig(PaneKind kind)
     {
-        bool dark = ThemeService.IsDarkEffective(Settings.Theme);
+        // Default look for new panes: light gray, as requested by the user.
+        // Independent of the app theme: the bars (title, navigation, search)
+        // get a darker shade of this background automatically (see PaneWindow).
         var config = new PaneConfig
         {
             Name = LocalizationService.Instance.Get(kind == PaneKind.Virtual ? "Tray_NewVirtualPane" : "Tray_NewDirectoryPane"),
             Kind = kind,
-            BackgroundColor = dark ? "#F0202326" : "#FFF5F5F5",
-            TitleColor = dark ? "#FFFFFFFF" : "#FF202020",
-            BorderColor = dark ? "#FF3F434A" : "#FFC8C8C8",
+            BackgroundColor = "#FFC8C8C8",
+            TitleColor = "#FFFFFFFF",
+            BorderColor = "#FFC8C8C8",
             X = 120 + Panes.Count * 30,
             Y = 120 + Panes.Count * 30,
             Open = true
