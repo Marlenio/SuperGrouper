@@ -285,6 +285,15 @@ public sealed class MainViewModel : ViewModelBase
     /// </summary>
     public void BringPanesToFront()
     {
+        // Il listener del segnale e gli hotkey possono girare su un thread
+        // secondario: handle delle finestre WPF e DispatcherTimer richiedono
+        // il thread UI, quindi si inoltra al dispatcher quando necessario.
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Invoke(BringPanesToFront);
+            return;
+        }
+
         if (DesktopHost.IsIntegrated)
         {
             // Integrated mode: the panes live on the desktop layer, behind the
