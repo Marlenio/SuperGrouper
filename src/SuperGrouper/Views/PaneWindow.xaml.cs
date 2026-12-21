@@ -36,7 +36,6 @@ public partial class PaneWindow : Window
         _owner = owner;
         DataContext = vm;
 
-        KindGlyph.Text = vm.Kind == PaneKind.Directory ? "🗀" : "✦";
         UpdateToggleButton();
         UpdateAppearance();
 

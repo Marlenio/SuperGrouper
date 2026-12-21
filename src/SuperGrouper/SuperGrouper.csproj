@@ -38,7 +38,7 @@
   </ItemGroup>
 
   <!-- Risorsa WPF: icona "baule chiuso" mostrata nel titolo dei riquadri
-       quando il riquadro è chiuso (Twemoji 🧰, CC-BY 4.0). -->
+       (Twemoji 🧰, CC-BY 4.0). -->
   <ItemGroup>
     <Resource Include="Assets\chest_64.png" />
   </ItemGroup>
