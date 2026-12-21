@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -125,6 +126,18 @@ public static class ConfigService
     }
 
     /// <summary>
+    /// Asynchronous variant of <see cref="SaveLayout"/>: serialization happens
+    /// immediately (on the calling thread, to capture the state at this moment),
+    /// while the file I/O happens later on a background thread. Used for frequent
+    /// saves (layout) so that the UI never waits for the disk.
+    /// </summary>
+    public static void SaveLayoutAsync(LayoutConfig layout)
+    {
+        layout.Version = LayoutConfig.CurrentVersion;
+        SaveAtomicAsync(LayoutFile, layout);
+    }
+
+    /// <summary>
     /// Atomic saving: writes to a temporary file in the same directory,
     /// then replaces the original file. The previous file is kept
     /// in the backups (rotation: at most MaxBackups copies per file).
@@ -132,10 +145,83 @@ public static class ConfigService
     public static void SaveAtomic<T>(string file, T value)
     {
         EnsureDataDirectory();
+        WriteToFile(file, JsonSerializer.Serialize(value, JsonOptions));
+    }
+
+    /// <summary>
+    /// Queues a save to be performed on a background thread: serialization
+    /// happens immediately (on the calling thread), the file I/O later.
+    /// A new save for the same file replaces the previous one (latest wins),
+    /// so rapid saves don't pile up in the queue.
+    /// </summary>
+    public static void SaveAtomicAsync<T>(string file, T value)
+    {
+        EnsureDataDirectory();
+        string json;
+        try
+        {
+            json = JsonSerializer.Serialize(value, JsonOptions);
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Error($"Serializzazione di {file} fallita", ex);
+            throw;
+        }
+
+        _pendingWrites[file] = json;
+        lock (_writerLock)
+        {
+            _writerTask ??= Task.Run(WriteLoop);
+        }
+        _writerSignal.Release();
+    }
+
+    // Pending writes keyed by file (latest wins) and the single worker that
+    // drains them. The worker lives for the lifetime of the process:
+    // FlushWrites guarantees that the last save completes before exit.
+    private static readonly ConcurrentDictionary<string, string> _pendingWrites = new();
+    private static Task? _writerTask;
+    private static readonly object _writerLock = new();
+    private static readonly SemaphoreSlim _writerSignal = new(0);
+    private static int _inFlight;
+
+    private static void WriteLoop()
+    {
+        while (true)
+        {
+            _writerSignal.Wait();
+            foreach (var key in _pendingWrites.Keys.ToList())
+            {
+                if (_pendingWrites.TryRemove(key, out var json))
+                {
+                    Interlocked.Increment(ref _inFlight);
+                    try { WriteToFile(key, json); }
+                    catch (Exception ex) { App.Log?.Error($"Scrittura asincrona di {key} fallita", ex); }
+                    finally { Interlocked.Decrement(ref _inFlight); }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Waits (best effort, with a timeout) for all pending writes to complete.
+    /// Used at shutdown so that the last save is not lost.
+    /// </summary>
+    public static void FlushWrites(int timeoutMs = 3000)
+    {
+        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        while ((!_pendingWrites.IsEmpty || Volatile.Read(ref _inFlight) > 0)
+               && DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(25);
+        }
+    }
+
+    private static void WriteToFile(string file, string json)
+    {
         string temp = file + ".tmp";
         try
         {
-            var json = JsonSerializer.Serialize(value, JsonOptions);
             File.WriteAllText(temp, json, Encoding.UTF8);
 
             if (File.Exists(file))

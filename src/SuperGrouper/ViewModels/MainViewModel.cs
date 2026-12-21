@@ -412,7 +412,10 @@ public sealed class MainViewModel : ViewModelBase
             }
             Layout.Panes.Clear();
             foreach (var vm in Panes) Layout.Panes.Add(vm.Config);
-            ConfigService.SaveLayout(Layout);
+            // Asynchronous save: serialization happens here (on the UI thread,
+            // to capture a consistent state), the file I/O on a background thread,
+            // so that the UI never waits for the disk (antivirus, busy disk).
+            ConfigService.SaveLayoutAsync(Layout);
         }
         catch (Exception ex)
         {
@@ -530,6 +533,9 @@ public sealed class MainViewModel : ViewModelBase
     {
         _shuttingDown = true;
         SaveLayoutNow();
+        // The save is asynchronous: wait for it to complete before the process
+        // exits, otherwise the last layout would be lost.
+        ConfigService.FlushWrites();
         _displayTimer?.Stop();
         _saveTimer?.Stop();
         _hotkeys?.Dispose();
