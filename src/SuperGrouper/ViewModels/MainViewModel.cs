@@ -110,16 +110,18 @@ public sealed class MainViewModel : ViewModelBase
 
     private PaneConfig NewPaneConfig(PaneKind kind)
     {
-        // Default look for new panes: light gray, as requested by the user.
-        // Independent of the app theme: the bars (title, navigation, search)
-        // get a darker shade of this background automatically (see PaneWindow).
+        // Default look for new panes: follows the effective theme (light gray
+        // in light theme, dark in dark theme). The bars (title, navigation,
+        // search) get a darker shade of this background automatically
+        // (see PaneWindow).
+        bool dark = ThemeService.IsDarkEffective(Settings.Theme);
         var config = new PaneConfig
         {
             Name = LocalizationService.Instance.Get(kind == PaneKind.Virtual ? "Tray_NewVirtualPane" : "Tray_NewDirectoryPane"),
             Kind = kind,
-            BackgroundColor = "#FFC8C8C8",
+            BackgroundColor = dark ? "#FF202326" : "#FFC8C8C8",
             TitleColor = "#FFFFFFFF",
-            BorderColor = "#FFC8C8C8",
+            BorderColor = dark ? "#FF3F434A" : "#FFC8C8C8",
             BackgroundOpacity = 0.80, // 80%: the desktop shows through slightly
             X = 120 + Panes.Count * 30,
             Y = 120 + Panes.Count * 30,
@@ -206,7 +208,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         var clone = vm.Config.Clone();
         clone.Id = Guid.NewGuid().ToString("N");
-        clone.Name = vm.Title + " (copia)";
+        clone.Name = vm.Title + LocalizationService.Instance.Get("Pane_CopySuffix");
         clone.X += 30;
         clone.Y += 30;
         try
@@ -485,6 +487,9 @@ public sealed class MainViewModel : ViewModelBase
         Settings = ConfigService.LoadSettings();
         Layout = ConfigService.LoadLayout();
         LocalizationService.Instance.ApplyLanguage(Settings.Language);
+        // Riapplica anche le scorciatoie da tastiera: dopo un import
+        // resterebbero quelle vecchie finché non si riavvia.
+        RegisterHotkeys();
         foreach (var config in Layout.Panes)
         {
             try { CreatePane(config); }

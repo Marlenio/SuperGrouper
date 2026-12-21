@@ -72,8 +72,11 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
         get
         {
             if (IsUrl) return "URL";
-            if (IsDirectory) return "Cartella";
-            return Extension.TrimStart('.').ToUpperInvariant() + " " + Extension;
+            if (IsDirectory) return LocalizationService.Instance.Get("Item_TypeFolder");
+            // Solo l'estensione maiuscola ("TXT"): il formato vecchio produceva
+            // duplicazioni tipo "TXT .txt" e una stringa vuota senza estensione.
+            string ext = Extension.TrimStart('.');
+            return ext.Length > 0 ? ext.ToUpperInvariant() : LocalizationService.Instance.Get("Item_TypeFile");
         }
     }
 

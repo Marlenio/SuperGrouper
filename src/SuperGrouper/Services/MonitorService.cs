@@ -81,7 +81,10 @@ public sealed class MonitorService
     public MonitorInfo FindMonitorContaining(System.Windows.Point point)
     {
         var monitors = GetMonitors();
-        return monitors.FirstOrDefault(m => m.Bounds.Contains(point)) ?? monitors.First(m => m.IsPrimary);
+        // Fallback senza eccezioni: First(m => m.IsPrimary) lancerebbe se
+        // nessun monitor fosse marcato primario (configurazioni rare).
+        return monitors.FirstOrDefault(m => m.Bounds.Contains(point))
+               ?? monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
     }
 
     /// <summary>
@@ -101,7 +104,7 @@ public sealed class MonitorService
             var containing = monitors.FirstOrDefault(m => m.Bounds.Contains(fallbackCenter.Value));
             if (containing != null) return containing;
         }
-        return monitors.First(m => m.IsPrimary);
+        return monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
     }
 
     /// <summary>Clamps a position so it stays within a monitor's visible area.</summary>

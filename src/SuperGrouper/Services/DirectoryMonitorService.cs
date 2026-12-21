@@ -42,6 +42,16 @@ public sealed class DirectoryMonitorService : IDisposable
     {
         try
         {
+            // Se richiamata dopo un errore (riarmo periodico o RefreshNow),
+            // rilascia prima il watcher vecchio: altrimenti handle in fuga
+            // ed eventi duplicati.
+            if (_watcher != null)
+            {
+                _watcher.EnableRaisingEvents = false;
+                _watcher.Dispose();
+                _watcher = null;
+            }
+
             if (!Directory.Exists(_path))
             {
                 MarkUnavailable();
@@ -77,14 +87,20 @@ public sealed class DirectoryMonitorService : IDisposable
         {
             _dispatcher.BeginInvoke(() =>
             {
-                _debounceTimer?.Stop();
-                _debounceTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-                _debounceTimer.Stop();
-                _debounceTimer.Tick += (s, e2) =>
+                if (_disposed) return;
+                // Il timer nasce una volta sola con UN solo handler: agganciare
+                // l'handler a ogni evento lo accumulerebbe all'infinito
+                // (N aggiornamenti a ogni tick).
+                if (_debounceTimer == null)
                 {
-                    _debounceTimer.Stop();
-                    RaiseChanged();
-                };
+                    _debounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+                    _debounceTimer.Tick += (s, e2) =>
+                    {
+                        _debounceTimer.Stop();
+                        RaiseChanged();
+                    };
+                }
+                _debounceTimer.Stop();
                 _debounceTimer.Start();
             });
         }

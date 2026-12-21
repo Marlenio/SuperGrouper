@@ -30,6 +30,20 @@ public sealed class VirtualPaneViewModel : PaneViewModelBase
         Config.Items = Items.Select(i => i.Path).ToList();
     }
 
+    public override void MoveItem(PaneItemViewModel? item, int delta)
+    {
+        base.MoveItem(item, delta);
+        // Persists the manual order too: without this, after reordering the
+        // references would be saved in the old order (lost on restart).
+        Config.Items = Items.Select(i => i.Path).ToList();
+    }
+
+    public override void MoveItemTo(PaneItemViewModel? item, PaneItemViewModel? target)
+    {
+        base.MoveItemTo(item, target);
+        Config.Items = Items.Select(i => i.Path).ToList();
+    }
+
     public override void RefreshContent()
     {
         base.RefreshContent();

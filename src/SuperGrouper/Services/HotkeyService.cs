@@ -152,6 +152,10 @@ public sealed class HotkeyService : IDisposable
                 if (_toggleRegistered) ShellInterop.UnregisterHotKey(_source.Handle, IdToggle);
                 if (_frontRegistered) ShellInterop.UnregisterHotKey(_source.Handle, IdFront);
                 _source.RemoveHook(WndProc);
+                // Without Dispose the hidden window (HWND) of the HwndSource
+                // leaks: the service is recreated at every settings save.
+                _source.Dispose();
+                _source = null;
             }
         }
         catch (Exception ex)

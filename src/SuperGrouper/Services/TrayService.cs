@@ -15,6 +15,7 @@ public sealed class TrayService : IDisposable
 {
     private readonly MainViewModel _main;
     private NotifyIcon? _notifyIcon;
+    private ContextMenuStrip? _menu;
 
     public TrayService(MainViewModel main)
     {
@@ -41,6 +42,11 @@ public sealed class TrayService : IDisposable
         AddItem(menu, "Tray_About", (s, e) => _main.Dispatcher.Invoke(_main.ShowAbout));
         menu.Items.Add(new ToolStripSeparator());
         AddItem(menu, "Tray_Exit", (s, e) => _main.Dispatcher.Invoke(_main.ExitApplication));
+
+        _menu = menu;
+        // Il menu segue il cambio lingua: senza questo le voci del tray
+        // resterebbero nella lingua attiva all'avvio finché non si riavvia.
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
 
         _notifyIcon = new NotifyIcon
         {
@@ -77,6 +83,25 @@ public sealed class TrayService : IDisposable
             }
         };
         menu.Items.Add(item);
+    }
+
+    /// <summary>Refreshes the menu item texts after a language change
+    /// (the Name of each item is its localization key, see AddItem).</summary>
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        if (_menu == null) return;
+        try
+        {
+            foreach (ToolStripItem item in _menu.Items)
+            {
+                if (!string.IsNullOrEmpty(item.Name))
+                    item.Text = LocalizationService.Instance.Get(item.Name);
+            }
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Aggiornamento lingua menu tray: " + ex.Message);
+        }
     }
 
     /// <summary>Application icon: the closed chest embedded as a
@@ -122,6 +147,7 @@ public sealed class TrayService : IDisposable
 
     public void Dispose()
     {
+        LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
         if (_notifyIcon != null)
         {
             _notifyIcon.Visible = false;

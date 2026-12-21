@@ -234,8 +234,15 @@ public partial class PaneWindow : Window
     {
         _collapseTimer?.Stop();
         if (_vm.Config.CollapseMode != CollapseMode.Hover || _vm.IsOpen) return;
-        _expandTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(_vm.Config.ExpandDelayMs) };
-        _expandTimer.Tick += (s, ev) => { _expandTimer!.Stop(); _vm.IsOpen = true; };
+        // Un solo handler per la vita del timer: aggiungerlo a ogni passaggio
+        // del mouse lo accumulerebbe. L'intervallo viene riletto a ogni avvio,
+        // così le modifiche al ritardo hanno effetto subito.
+        if (_expandTimer == null)
+        {
+            _expandTimer = new DispatcherTimer();
+            _expandTimer.Tick += (s, ev) => { _expandTimer!.Stop(); _vm.IsOpen = true; };
+        }
+        _expandTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(0, _vm.Config.ExpandDelayMs));
         _expandTimer.Start();
     }
 
@@ -244,8 +251,12 @@ public partial class PaneWindow : Window
         _expandTimer?.Stop();
         if (_vm.Config.CollapseMode != CollapseMode.Hover || !_vm.IsOpen) return;
         if (!_vm.Config.AutoCollapseOnMouseLeave) return;
-        _collapseTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(_vm.Config.CollapseDelayMs) };
-        _collapseTimer.Tick += (s, ev) => { _collapseTimer!.Stop(); _vm.IsOpen = false; };
+        if (_collapseTimer == null)
+        {
+            _collapseTimer = new DispatcherTimer();
+            _collapseTimer.Tick += (s, ev) => { _collapseTimer!.Stop(); _vm.IsOpen = false; };
+        }
+        _collapseTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(0, _vm.Config.CollapseDelayMs));
         _collapseTimer.Start();
     }
 
@@ -548,6 +559,11 @@ public partial class PaneWindow : Window
             if (_vm.IsOpen) { w = Width; h = Height; }
             _vm.SyncPosition((int)Left, (int)Top, (int)w, (int)h, monitor.Id);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            // Registrata invece di inghiottita: un problema di posizionamento
+            // deve lasciare traccia nel log.
+            App.Log?.Warn("Sincronizzazione posizione riquadro: " + ex.Message);
+        }
     }
 }

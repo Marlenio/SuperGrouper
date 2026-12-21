@@ -19,6 +19,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     private DirectoryMonitorService? _monitor;
     private string _currentPath = "";
     private bool _isLoading;
+    private int _loadGeneration;
 
     public DirectoryPaneViewModel(MainViewModel owner, PaneConfig config) : base(owner, config)
     {
@@ -185,6 +186,10 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     /// </summary>
     private void LoadDirectory(string path, bool recordHistory)
     {
+        // Ogni richiesta incrementa la generazione: se un caricamento è in
+        // corso, la nuova richiesta (es. navigazione) non viene persa ma viene
+        // rilanciata al completamento di quella in corso.
+        int generation = ++_loadGeneration;
         if (_isLoading) return;
         _isLoading = true;
 
@@ -243,8 +248,14 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
             Owner.Dispatcher.BeginInvoke(() =>
             {
                 _isLoading = false;
-                if (!capturedPath.Equals(_currentPath, StringComparison.OrdinalIgnoreCase))
-                    return; // in the meantime the user has navigated elsewhere
+                if (generation != _loadGeneration)
+                {
+                    // Nel frattempo è arrivata una richiesta più recente
+                    // (es. l'utente ha navigato altrove): si riparte con il
+                    // percorso corrente, così la navigazione non va persa.
+                    LoadDirectory(_currentPath, recordHistory: false);
+                    return;
+                }
 
                 IsDirectoryAvailable = available;
 
@@ -283,7 +294,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     /// Copies or moves an item into the current directory.
     /// EXPLICIT operation on real files: asks the user for confirmation.
     /// </summary>
-    private void CopyOrMoveItem(PaneItemViewModel? item, bool copy)
+    private async void CopyOrMoveItem(PaneItemViewModel? item, bool copy)
     {
         if (item == null || string.IsNullOrEmpty(_currentPath) || !Directory.Exists(_currentPath)) return;
 
@@ -293,7 +304,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         // Don't touch files that already exist
         if (File.Exists(dest) || Directory.Exists(dest))
         {
-            Owner.ShowInfo("Esiste già un elemento con lo stesso nome nella directory.");
+            Owner.ShowInfo(LocalizationService.Instance.Get("Pane_NameAlreadyExists"));
             return;
         }
 
@@ -307,16 +318,9 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
 
         try
         {
-            if (copy)
-            {
-                if (item.IsDirectory) CopyDirectoryRecursive(source, dest);
-                else File.Copy(source, dest);
-            }
-            else
-            {
-                if (item.IsDirectory) Directory.Move(source, dest);
-                else File.Move(source, dest);
-            }
+            // Copy/move on a background thread: a large file or folder must
+            // not freeze the interface.
+            await Task.Run(() => PerformCopyOrMove(source, dest, item.IsDirectory, copy));
             App.Log?.Info($"{(copy ? "Copia" : "Spostamento")} di {source} in {dest} eseguita su conferma utente.");
             LoadDirectory(_currentPath, recordHistory: false);
         }
@@ -324,6 +328,36 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         {
             App.Log?.Error("Operazione su file reale fallita", ex);
             Owner.ShowError(ex.Message);
+        }
+    }
+
+    /// <summary>Performs the real copy/move (called on a background thread).
+    /// If a folder copy fails halfway, the partial copy is removed.</summary>
+    private static void PerformCopyOrMove(string source, string dest, bool isDirectory, bool copy)
+    {
+        if (copy)
+        {
+            if (isDirectory)
+            {
+                try
+                {
+                    CopyDirectoryRecursive(source, dest);
+                }
+                catch
+                {
+                    try { if (Directory.Exists(dest)) Directory.Delete(dest, recursive: true); } catch { }
+                    throw;
+                }
+            }
+            else
+            {
+                File.Copy(source, dest);
+            }
+        }
+        else
+        {
+            if (isDirectory) Directory.Move(source, dest);
+            else File.Move(source, dest);
         }
     }
 
@@ -374,7 +408,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     /// the operation on real files (copy or move) is explicit
     /// and requires confirmation (Yes = copy, No = move, Cancel = exit).
     /// </summary>
-    public void AddDroppedFiles(IReadOnlyList<string> paths)
+    public async void AddDroppedFiles(IReadOnlyList<string> paths)
     {
         if (paths.Count == 0) return;
 
@@ -421,33 +455,36 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         bool copy = result == System.Windows.MessageBoxResult.Yes;
 
         int done = 0;
-        foreach (var source in paths)
+        string target = _currentPath;
+        try
         {
-            try
+            // File operations on a background thread: large files or folders
+            // must not freeze the interface.
+            await Task.Run(() =>
             {
-                string name = System.IO.Path.GetFileName(source.TrimEnd(System.IO.Path.DirectorySeparatorChar));
-                if (string.IsNullOrEmpty(name)) continue;
-                string dest = System.IO.Path.Combine(_currentPath, name);
-                if (File.Exists(dest) || Directory.Exists(dest)) continue; // don't touch existing files
+                foreach (var source in paths)
+                {
+                    try
+                    {
+                        string name = System.IO.Path.GetFileName(source.TrimEnd(System.IO.Path.DirectorySeparatorChar));
+                        if (string.IsNullOrEmpty(name)) continue;
+                        string dest = System.IO.Path.Combine(target, name);
+                        if (File.Exists(dest) || Directory.Exists(dest)) continue; // don't touch existing files
 
-                if (copy)
-                {
-                    if (Directory.Exists(source)) CopyDirectoryRecursive(source, dest);
-                    else File.Copy(source, dest);
+                        PerformCopyOrMove(source, dest, Directory.Exists(source), copy);
+                        done++;
+                    }
+                    catch (Exception ex)
+                    {
+                        App.Log?.Warn($"Rilascio di {source} fallito: {ex.Message}");
+                    }
                 }
-                else
-                {
-                    if (Directory.Exists(source)) Directory.Move(source, dest);
-                    else File.Move(source, dest);
-                }
-                done++;
-            }
-            catch (Exception ex)
-            {
-                App.Log?.Warn($"Rilascio di {source} fallito: {ex.Message}");
-            }
+            });
         }
-        App.Log?.Info($"Rilascio completato: {done}/{paths.Count} elementi ({(copy ? "copia" : "spostamento")}) in {_currentPath}.");
-        LoadDirectory(_currentPath, recordHistory: false);
+        finally
+        {
+            App.Log?.Info($"Rilascio completato: {done}/{paths.Count} elementi ({(copy ? "copia" : "spostamento")}) in {target}.");
+            LoadDirectory(_currentPath, recordHistory: false);
+        }
     }
 }

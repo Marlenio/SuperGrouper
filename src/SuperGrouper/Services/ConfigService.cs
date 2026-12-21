@@ -190,16 +190,21 @@ public static class ConfigService
         while (true)
         {
             _writerSignal.Wait();
-            foreach (var key in _pendingWrites.Keys.ToList())
+            // _inFlight resta > 0 per tutto il drenaggio: FlushWrites non deve
+            // tornare tra l'estrazione di una scrittura e la sua esecuzione.
+            Interlocked.Increment(ref _inFlight);
+            try
             {
-                if (_pendingWrites.TryRemove(key, out var json))
+                foreach (var key in _pendingWrites.Keys.ToList())
                 {
-                    Interlocked.Increment(ref _inFlight);
-                    try { WriteToFile(key, json); }
-                    catch (Exception ex) { App.Log?.Error($"Scrittura asincrona di {key} fallita", ex); }
-                    finally { Interlocked.Decrement(ref _inFlight); }
+                    if (_pendingWrites.TryRemove(key, out var json))
+                    {
+                        try { WriteToFile(key, json); }
+                        catch (Exception ex) { App.Log?.Error($"Scrittura asincrona di {key} fallita", ex); }
+                    }
                 }
             }
+            finally { Interlocked.Decrement(ref _inFlight); }
         }
     }
 
@@ -219,7 +224,9 @@ public static class ConfigService
 
     private static void WriteToFile(string file, string json)
     {
-        string temp = file + ".tmp";
+        // Nome temporaneo univoco: un salvataggio sincrono e uno asincrono
+        // non collidono mai sullo stesso file ".tmp".
+        string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             File.WriteAllText(temp, json, Encoding.UTF8);
@@ -326,20 +333,38 @@ public static class ConfigService
         if (!File.Exists(srcSettings) && !File.Exists(srcLayout))
             return "Nessun file di configurazione trovato nella cartella selezionata.";
 
+        // Validazione completa PRIMA di scrivere: un layout.json invalido
+        // non deve lasciare le impostazioni già applicate (import "annullato"
+        // ma parziale).
+        SettingsConfig? s = null;
         if (File.Exists(srcSettings))
         {
-            var s = TryLoad<SettingsConfig>(srcSettings);
+            s = TryLoad<SettingsConfig>(srcSettings);
             if (s == null) return "settings.json della sorgente non valido (JSON corrotto). Import annullato.";
             if (s.Version > SettingsConfig.CurrentVersion) return "settings.json della sorgente ha una versione più recente. Import annullato.";
+        }
+
+        LayoutConfig? l = null;
+        if (File.Exists(srcLayout))
+        {
+            l = TryLoad<LayoutConfig>(srcLayout);
+            if (l == null) return "layout.json della sorgente non valido (JSON corrotto). Import annullato.";
+            if (l.Version > LayoutConfig.CurrentVersion) return "layout.json della sorgente ha una versione più recente. Import annullato.";
+        }
+
+        // Attendiamo le scritture asincronhe ancora in coda: un salvataggio
+        // messo in coda prima dell'import non deve sovrascrivere i file
+        // appena importati.
+        FlushWrites();
+
+        if (s != null)
+        {
             SaveSettings(s);
             messages.Add("Impostazioni importate.");
         }
 
-        if (File.Exists(srcLayout))
+        if (l != null)
         {
-            var l = TryLoad<LayoutConfig>(srcLayout);
-            if (l == null) return "layout.json della sorgente non valido (JSON corrotto). Import annullato.";
-            if (l.Version > LayoutConfig.CurrentVersion) return "layout.json della sorgente ha una versione più recente. Import annullato.";
             SaveLayout(l);
             messages.Add("Riquadri importati.");
         }

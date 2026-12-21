@@ -164,12 +164,15 @@ public abstract class PaneViewModelBase : ViewModelBase
     }
 
     /// <summary>Manual ordering: moves an item up/down in the list.</summary>
-    public void MoveItem(PaneItemViewModel? item, int delta)
+    public virtual void MoveItem(PaneItemViewModel? item, int delta)
     {
         if (item == null || Config.Kind != PaneKind.Virtual) return;
         int index = Items.IndexOf(item);
         int target = index + delta;
         if (index < 0 || target < 0 || target >= Items.Count) return;
+        // With a different sorting the manual move would not be visible:
+        // switch to manual (same behavior as MoveItemTo).
+        if (Config.SortField != SortField.Manual) SortField = SortField.Manual;
         Items.Move(index, target);
         // Reassigns the manual order based on the new position
         for (int i = 0; i < Items.Count; i++) Items[i].ManualOrder = i;
@@ -180,7 +183,7 @@ public abstract class PaneViewModelBase : ViewModelBase
     /// <summary>Manual reordering via drag &amp; drop: moves an item to the
     /// position of the target item (virtual panes only; if the ordering
     /// is not manual it switches to manual, so the new position stays visible).</summary>
-    public void MoveItemTo(PaneItemViewModel? item, PaneItemViewModel? target)
+    public virtual void MoveItemTo(PaneItemViewModel? item, PaneItemViewModel? target)
     {
         if (item == null || target == null || ReferenceEquals(item, target)) return;
         if (Config.Kind != PaneKind.Virtual) return;

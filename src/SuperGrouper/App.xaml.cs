@@ -25,9 +25,19 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        // Centralized handling of unhandled exceptions: registered BEFORE
+        // everything else, so that even a failure during startup is logged
+        // (otherwise it would be a silent crash with no trace).
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+
         // Application data directory
         ConfigService.EnsureDataDirectory();
-        _log = new Logger(System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log"));
+        // The maximum number of log files comes from the settings (clamped to
+        // a minimum of 1): a change takes effect on the next restart.
+        int maxLogFiles = Math.Max(1, ConfigService.LoadSettings().MaxLogFiles);
+        _log = new Logger(System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log"), maxFiles: maxLogFiles);
         _log.Info("SuperGrouper " + AppInfo.Version + " avviato");
 
         // Single instance: if another instance is running, notify it and exit.
@@ -40,11 +50,6 @@ public partial class App : System.Windows.Application
             Shutdown();
             return;
         }
-
-        // Centralized handling of unhandled exceptions
-        DispatcherUnhandledException += OnDispatcherUnhandledException;
-        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
-        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
         // Localization
         LocalizationService.Instance.Initialize();

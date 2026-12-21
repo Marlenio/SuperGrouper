@@ -23,7 +23,16 @@ public static class SingleInstanceSignal
                 while (true)
                 {
                     signal.WaitOne();
-                    onSignal();
+                    try
+                    {
+                        onSignal();
+                    }
+                    catch (Exception ex)
+                    {
+                        // Un errore del callback non deve uccidere il listener:
+                        // il prossimo segnale deve comunque essere ricevuto.
+                        App.Log?.Warn("Gestore segnale: " + ex.Message);
+                    }
                 }
             }
             catch (ObjectDisposedException) { /* application shutdown */ }
