@@ -96,6 +96,7 @@
   "Pane_DropTitle": "Rilascio elementi",
   "Pane_DropMessage": "Rilasciare {0} elementi nella directory del riquadro?\nSì = copia, No = sposta, Annulla = esci.\nL'operazione riguarda i file reali.",
   "Pane_NoDirectoryAsk": "Questo riquadro non ha ancora una directory associata.\nVuoi sceglierne una adesso e rilasciare gli elementi?",
+  "Pane_NoDirectory": "Nessuna directory associata.\nTasto destro sul titolo del riquadro > Scegli directory.",
   "Pane_DirectoryMissing": "La directory associata a questo riquadro non esiste più:\n{0}\nImposta una nuova directory dal menu del riquadro.",
   "PaneSettings_Title": "Personalizzazione riquadro",
   "PaneSettings_Background": "Colore sfondo",

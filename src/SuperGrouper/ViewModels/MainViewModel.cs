@@ -100,8 +100,12 @@ public sealed class MainViewModel : ViewModelBase
     public void CreateDirectoryPane()
     {
         var config = NewPaneConfig(PaneKind.Directory);
-        CreatePane(config);
+        var vm = (DirectoryPaneViewModel)CreatePane(config);
         SaveLayoutNow();
+        // Ask the directory right away: a pane without one is confusing
+        // (disabled navigation buttons, drag asks for a directory).
+        // If the user cancels, the pane stays empty.
+        RequestSetDirectory(vm);
     }
 
     private PaneConfig NewPaneConfig(PaneKind kind)
@@ -125,7 +129,7 @@ public sealed class MainViewModel : ViewModelBase
         return config;
     }
 
-    private void CreatePane(PaneConfig config)
+    private PaneViewModelBase CreatePane(PaneConfig config)
     {
         PaneViewModelBase vm = config.Kind == PaneKind.Directory
             ? new DirectoryPaneViewModel(this, config)
@@ -162,6 +166,7 @@ public sealed class MainViewModel : ViewModelBase
         window.Show();
 
         if (!Layout.Panes.Contains(config)) Layout.Panes.Add(config);
+        return vm;
     }
 
     public PaneWindow? GetWindow(PaneViewModelBase vm)

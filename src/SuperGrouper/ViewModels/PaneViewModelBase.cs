@@ -245,6 +245,12 @@ public abstract class PaneViewModelBase : ViewModelBase
     /// </summary>
     public virtual bool ShowUnavailableMessage => false;
 
+    /// <summary>
+    /// Message shown when the pane has no items. Overridden in directory
+    /// panes to point out the missing associated directory.
+    /// </summary>
+    public virtual string EmptyMessageText => L("Pane_Empty");
+
     /// <summary>Refreshes the content (override in subclasses).</summary>
     public virtual void RefreshContent()
     {

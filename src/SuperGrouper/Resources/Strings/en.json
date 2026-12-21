@@ -96,6 +96,7 @@
   "Pane_DropTitle": "Drop items",
   "Pane_DropMessage": "Drop {0} items into the pane directory?\nYes = copy, No = move, Cancel = abort.\nThis operation affects real files.",
   "Pane_NoDirectoryAsk": "This pane has no directory associated yet.\nChoose one now and drop the items?",
+  "Pane_NoDirectory": "No directory associated.\nRight-click the pane title > Choose directory.",
   "Pane_DirectoryMissing": "The directory associated with this pane no longer exists:\n{0}\nSet a new directory from the pane menu.",
   "PaneSettings_Title": "Pane personalization",
   "PaneSettings_Background": "Background color",

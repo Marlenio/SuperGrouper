@@ -191,8 +191,8 @@
                     </ListBox.ItemContainerStyle>
                 </ListBox>
 
-                <!-- Empty pane message -->
-                <TextBlock Text="{Binding [Pane_Empty], Source={x:Static loc:Loc.Instance}}"
+                <!-- Empty pane message (overridden for directory panes without a directory) -->
+                <TextBlock Text="{Binding EmptyMessageText}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            TextAlignment="Center" FontSize="12" Opacity="0.55"
                            Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"

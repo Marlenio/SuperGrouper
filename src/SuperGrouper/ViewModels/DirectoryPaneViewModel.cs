@@ -81,6 +81,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
         Config.DirectoryPath = path;
         _currentPath = path;
+        OnPropertyChanged(nameof(EmptyMessageText));
         StartMonitor();
         LoadDirectory(path, recordHistory: false);
         RaiseConfigChanged();
@@ -95,6 +96,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         _backStack.RemoveAt(_backStack.Count - 1);
         Config.DirectoryPath = path;
         _currentPath = path;
+        OnPropertyChanged(nameof(EmptyMessageText));
         StartMonitor();
         LoadDirectory(path, recordHistory: false);
         RaiseConfigChanged();
@@ -109,6 +111,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         _forwardStack.RemoveAt(_forwardStack.Count - 1);
         Config.DirectoryPath = path;
         _currentPath = path;
+        OnPropertyChanged(nameof(EmptyMessageText));
         StartMonitor();
         LoadDirectory(path, recordHistory: false);
         RaiseConfigChanged();
@@ -266,6 +269,13 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     }
 
     public override bool ShowUnavailableMessage => !IsDirectoryAvailable && !string.IsNullOrEmpty(_currentPath);
+
+    /// <summary>Without an associated directory the generic "no items"
+    /// message would invite dragging; explain instead how to set one.</summary>
+    public override string EmptyMessageText =>
+        string.IsNullOrEmpty(_currentPath)
+            ? L("Pane_NoDirectory")
+            : base.EmptyMessageText;
 
     // ---- Operations on real files (copy/move) ----
 
