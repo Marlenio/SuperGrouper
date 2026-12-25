@@ -113,8 +113,11 @@ public static class AppInfo
     {
         get
         {
+            // The assembly version is already the full 4-part version
+            // (0.2.1.0): note that Version.Build is the THIRD field, so
+            // concatenating Version + Build would produce a wrong number.
             var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
-            return v != null ? $"{Version}.{v.Build}" : Version;
+            return v != null ? v.ToString() : Version;
         }
     }
 }
