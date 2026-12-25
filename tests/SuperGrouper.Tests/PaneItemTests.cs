@@ -197,4 +197,96 @@ public sealed class PaneItemTests : IDisposable
         // The reference is also removed from the persisted configuration
         Assert.DoesNotContain(file, config.Items);
     }
+
+    // ---- Custom name, icon and scale (virtual panes) ----
+
+    [Fact]
+    public void DisplayName_OverridesLabel_OriginalFileUntouched()
+    {
+        string file = Path.Combine(_tempDir, "nome-originale.txt");
+        File.WriteAllText(file, "contenuto");
+
+        var item = new PaneItemViewModel { Path = file, DisplayName = "Il mio nome" };
+        Assert.Equal("Il mio nome", item.Name);
+        Assert.Equal("nome-originale.txt", System.IO.Path.GetFileName(item.Path));
+    }
+
+    [Fact]
+    public void VirtualPane_SetItemDisplayName_PersistsOverride()
+    {
+        var owner = new MainViewModel(new Logger(Path.Combine(_tempDir, "test.log")));
+        var config = new PaneConfig { Id = Guid.NewGuid().ToString("N"), Name = "Test", Kind = PaneKind.Virtual };
+        var vm = new VirtualPaneViewModel(owner, config);
+
+        vm.AddItems(new[] { "https://example.com" });
+        vm.SetItemDisplayName(vm.Items[0], "Site");
+
+        Assert.Equal("Site", vm.Items[0].Name);
+        Assert.True(config.ItemOverrides.ContainsKey("https://example.com"));
+        Assert.Equal("Site", config.ItemOverrides["https://example.com"].DisplayName);
+    }
+
+    [Fact]
+    public void VirtualPane_IconCustomization_PersistedAndResettable()
+    {
+        var owner = new MainViewModel(new Logger(Path.Combine(_tempDir, "test.log")));
+        var config = new PaneConfig { Id = Guid.NewGuid().ToString("N"), Name = "Test", Kind = PaneKind.Virtual };
+        var vm = new VirtualPaneViewModel(owner, config);
+
+        vm.AddItems(new[] { "https://example.com" });
+        var item = vm.Items[0];
+
+        vm.SetItemIcon(item, @"C:\icone\logo.png");
+        vm.SetItemIconScale(item, 2.0);
+
+        var ov = config.ItemOverrides["https://example.com"];
+        Assert.Equal(@"C:\icone\logo.png", ov.IconPath);
+        Assert.Equal(2.0, ov.IconScale);
+        // The shown size follows the scale (pane 48 px -> 96 px)
+        Assert.Equal(96, item.IconDisplaySize);
+
+        vm.ResetItemIcon(item);
+        Assert.Null(item.CustomIconPath);
+        Assert.Equal(1.0, item.IconScale);
+        // With no customization left the override record disappears
+        Assert.False(config.ItemOverrides.ContainsKey("https://example.com"));
+    }
+
+    [Fact]
+    public void VirtualPane_LoadsPersistedOverrides_AtStartup()
+    {
+        var owner = new MainViewModel(new Logger(Path.Combine(_tempDir, "test.log")));
+        var config = new PaneConfig
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = "Test",
+            Kind = PaneKind.Virtual,
+            Items = new List<string> { "https://example.com" }
+        };
+        config.ItemOverrides["https://example.com"] = new PaneItemOverride
+        {
+            DisplayName = "Persisted",
+            IconPath = @"C:\icone\logo.ico",
+            IconScale = 1.5
+        };
+
+        var vm = new VirtualPaneViewModel(owner, config);
+
+        Assert.Equal("Persisted", vm.Items[0].Name);
+        Assert.Equal(@"C:\icone\logo.ico", vm.Items[0].CustomIconPath);
+        Assert.Equal(1.5, vm.Items[0].IconScale);
+    }
+
+    [Fact]
+    public void PaneConfig_Clone_CopiesOverridesIndependently()
+    {
+        var original = new PaneConfig { Id = "x", Name = "Originale", Items = new List<string> { "https://a" } };
+        original.ItemOverrides["https://a"] = new PaneItemOverride { DisplayName = "Uno" };
+
+        var clone = original.Clone();
+        clone.ItemOverrides["https://a"].DisplayName = "Due";
+
+        Assert.Equal("Uno", original.ItemOverrides["https://a"].DisplayName);
+        Assert.Equal("Due", clone.ItemOverrides["https://a"].DisplayName);
+    }
 }

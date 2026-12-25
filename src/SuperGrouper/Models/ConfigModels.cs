@@ -41,6 +41,13 @@ public class PaneConfig
     /// </summary>
     public List<string> Items { get; set; } = new();
 
+    /// <summary>
+    /// Per-item customizations for virtual panes (key = original path):
+    /// display name, custom icon and icon scale. Optional: missing
+    /// entries keep the default name and the system icon.
+    /// </summary>
+    public Dictionary<string, PaneItemOverride> ItemOverrides { get; set; } = new();
+
     // ---- Visual customization ----
     public string BackgroundColor { get; set; } = "#F0202326";
     public string TitleColor { get; set; } = "#FFFFFFFF";
@@ -72,6 +79,14 @@ public class PaneConfig
     {
         var clone = (PaneConfig)MemberwiseClone();
         clone.Items = new List<string>(Items);
+        clone.ItemOverrides = ItemOverrides.ToDictionary(
+            kv => kv.Key,
+            kv => new PaneItemOverride
+            {
+                DisplayName = kv.Value.DisplayName,
+                IconPath = kv.Value.IconPath,
+                IconScale = kv.Value.IconScale
+            });
         return clone;
     }
 
@@ -95,6 +110,22 @@ public class PaneConfig
         ExpandDelayMs = other.ExpandDelayMs;
         CollapseDelayMs = other.CollapseDelayMs;
     }
+}
+
+/// <summary>
+/// Customization of a single item inside a virtual pane: display name
+/// (without touching the original file), custom icon file and a scale
+/// factor applied to the icon (1.0 = the pane's icon size).
+/// </summary>
+public class PaneItemOverride
+{
+    public string? DisplayName { get; set; }
+
+    /// <summary>Path of a .ico/.png/.jpg file used instead of the system icon.</summary>
+    public string? IconPath { get; set; }
+
+    /// <summary>Icon scale relative to the pane's icon size (0.25 - 4.0).</summary>
+    public double IconScale { get; set; } = 1.0;
 }
 
 /// <summary>

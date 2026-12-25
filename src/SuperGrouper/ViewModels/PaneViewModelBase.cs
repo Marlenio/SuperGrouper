@@ -146,6 +146,10 @@ public abstract class PaneViewModelBase : ViewModelBase
             // The same resource can be referenced multiple times, even from multiple panes:
             // we store only the reference, without duplicating or moving the files.
             var item = new PaneItemViewModel { Path = path, ManualOrder = Items.Count };
+            // Restore the persisted customization (name/icon/scale) before the
+            // first icon load, so the custom icon appears immediately.
+            if (Config.ItemOverrides.TryGetValue(path, out var ov))
+                item.ApplyOverride(ov);
             item.VerifyExists();
             Items.Add(item);
             _ = item.LoadIconAsync(_owner.IconCache, IconSize);
@@ -194,6 +198,57 @@ public abstract class PaneViewModelBase : ViewModelBase
         Items.Move(from, to);
         // Reassigns the manual order based on the new position
         for (int i = 0; i < Items.Count; i++) Items[i].ManualOrder = i;
+        RaiseItemsChanged();
+        RefreshView();
+    }
+
+    // ---- Item customization (virtual panes only): rename, custom icon, scale ----
+
+    /// <summary>Renames the label of a reference (the original file or URL
+    /// is never touched) and persists the override.</summary>
+    public void SetItemDisplayName(PaneItemViewModel? item, string? name)
+    {
+        if (item == null || Config.Kind != PaneKind.Virtual) return;
+        item.DisplayName = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+        SaveItemOverride(item);
+    }
+
+    /// <summary>Sets a custom icon file (.ico or image) for the item.</summary>
+    public void SetItemIcon(PaneItemViewModel? item, string? iconPath)
+    {
+        if (item == null || Config.Kind != PaneKind.Virtual || string.IsNullOrWhiteSpace(iconPath)) return;
+        item.CustomIconPath = iconPath;
+        SaveItemOverride(item);
+        _ = item.LoadIconAsync(_owner.IconCache, IconSize);
+    }
+
+    /// <summary>Scales the icon of the item relative to the pane's icon size.</summary>
+    public void SetItemIconScale(PaneItemViewModel? item, double scale)
+    {
+        if (item == null || Config.Kind != PaneKind.Virtual) return;
+        item.IconScale = Math.Clamp(scale, 0.25, 4.0);
+        SaveItemOverride(item);
+        _ = item.LoadIconAsync(_owner.IconCache, IconSize);
+    }
+
+    /// <summary>Removes icon customization (custom file and scale): the item
+    /// goes back to the system icon at the pane's size.</summary>
+    public void ResetItemIcon(PaneItemViewModel? item)
+    {
+        if (item == null || Config.Kind != PaneKind.Virtual) return;
+        item.CustomIconPath = null;
+        item.IconScale = 1.0;
+        SaveItemOverride(item);
+        _ = item.LoadIconAsync(_owner.IconCache, IconSize);
+    }
+
+    /// <summary>Writes (or removes) the override record of an item in the
+    /// configuration and schedules the save of layout.json.</summary>
+    private void SaveItemOverride(PaneItemViewModel item)
+    {
+        var ov = item.BuildOverride();
+        if (ov == null) Config.ItemOverrides.Remove(item.Path);
+        else Config.ItemOverrides[item.Path] = ov;
         RaiseItemsChanged();
         RefreshView();
     }

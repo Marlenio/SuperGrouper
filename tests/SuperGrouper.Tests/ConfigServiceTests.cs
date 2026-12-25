@@ -83,6 +83,34 @@ public sealed class ConfigServiceTests : IDisposable
         Assert.Equal("0,0,1920,1080", pane.MonitorId);
     }
 
+    [Fact]
+    public void SaveLayout_ThenLoad_PreservesItemOverrides()
+    {
+        var layout = new LayoutConfig();
+        var pane = new PaneConfig
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = "Virtuali",
+            Kind = PaneKind.Virtual,
+            Items = new List<string> { "https://example.com" }
+        };
+        pane.ItemOverrides["https://example.com"] = new PaneItemOverride
+        {
+            DisplayName = "Example",
+            IconPath = @"C:\icone\logo.png",
+            IconScale = 0.5
+        };
+        layout.Panes.Add(pane);
+
+        ConfigService.SaveLayout(layout);
+        var loaded = ConfigService.LoadLayout();
+
+        var reloaded = loaded.Panes[0].ItemOverrides["https://example.com"];
+        Assert.Equal("Example", reloaded.DisplayName);
+        Assert.Equal(@"C:\icone\logo.png", reloaded.IconPath);
+        Assert.Equal(0.5, reloaded.IconScale);
+    }
+
     // ---------- Recovery from failures ----------
 
     [Fact]

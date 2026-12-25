@@ -25,10 +25,10 @@
 
         <!-- Icon template (Small/Medium/Large modes) -->
         <DataTemplate x:Key="IconItemTemplate">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Width="76">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Width="{Binding IconCellWidth}">
                 <Image Source="{Binding Icon}"
-                       Width="{Binding DataContext.IconSize, RelativeSource={RelativeSource AncestorType=Window}}"
-                       Height="{Binding DataContext.IconSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                       Width="{Binding IconDisplaySize}"
+                       Height="{Binding IconDisplaySize}"
                        HorizontalAlignment="Center" SnapsToDevicePixels="True"
                        RenderOptions.BitmapScalingMode="HighQuality"/>
                 <TextBlock Text="{Binding Name}" Margin="0,3,0,0"

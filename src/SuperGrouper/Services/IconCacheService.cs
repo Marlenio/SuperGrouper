@@ -88,6 +88,69 @@ public sealed class IconCacheService : IDisposable
 
     private static string Key(string path, int size) => path.ToLowerInvariant() + "|" + size;
 
+    /// <summary>
+    /// Loads a CUSTOM icon chosen by the user: image files (.png/.jpg/...)
+    /// are loaded directly as bitmaps, .ico/.lnk/.exe go through the shell.
+    /// The result is cached like the system icons.
+    /// </summary>
+    public async Task<BitmapSource?> GetOrLoadCustomAsync(string iconPath, int size, CancellationToken ct = default)
+    {
+        var cached = GetCached("custom|" + iconPath, size);
+        if (cached != null) return cached;
+
+        await _throttle.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            cached = GetCached("custom|" + iconPath, size);
+            if (cached != null) return cached;
+
+            var image = await Task.Run(() => IsImageFile(iconPath)
+                ? LoadImageFile(iconPath)
+                : LoadIcon(iconPath, size), ct).ConfigureAwait(false);
+            if (image != null)
+            {
+                EvictIfNeeded();
+                _cache["custom|" + Key(iconPath, size)] = new CacheEntry { Image = image };
+            }
+            return image;
+        }
+        catch (OperationCanceledException) { return null; }
+        catch (Exception ex)
+        {
+            App.Log?.Warn($"Icona personalizzata non disponibile per {iconPath}: {ex.Message}");
+            return null;
+        }
+        finally
+        {
+            _throttle.Release();
+        }
+    }
+
+    private static bool IsImageFile(string path)
+    {
+        string ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        return ext is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif";
+    }
+
+    private static BitmapSource? LoadImageFile(string path)
+    {
+        try
+        {
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.UriSource = new Uri(path, UriKind.Absolute);
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn($"Immagini non caricabile per {path}: {ex.Message}");
+            return null;
+        }
+    }
+
     private static BitmapSource? LoadIcon(string path, int size)
     {
         try

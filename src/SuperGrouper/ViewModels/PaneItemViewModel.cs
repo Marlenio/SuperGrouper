@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using SuperGrouper.Models;
 using SuperGrouper.Services;
 
@@ -26,10 +27,57 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
     /// <summary>Manual order (virtual panes only).</summary>
     public int ManualOrder { get; set; }
 
+    /// <summary>Custom display name (virtual panes only): the original file
+    /// is never renamed, only the label shown in the pane changes.</summary>
+    public string? DisplayName { get; set; }
+
+    /// <summary>Custom icon file (.ico/.png/.jpg): replaces the system icon.</summary>
+    public string? CustomIconPath { get; set; }
+
+    /// <summary>Icon scale relative to the pane's icon size (0.25 - 4.0).</summary>
+    public double IconScale { get; set; } = 1.0;
+
+    /// <summary>Icon size actually shown (pane size × scale), updated by
+    /// LoadIconAsync; the item template binds the Image to this value.</summary>
+    public int IconDisplaySize
+    {
+        get => _iconDisplaySize;
+        set { if (_iconDisplaySize != value) { _iconDisplaySize = value; OnPropertyChanged(); OnPropertyChanged(nameof(IconCellWidth)); } }
+    }
+    private int _iconDisplaySize = 48;
+
+    /// <summary>Width of the cell in the icon panel: at least the standard
+    /// 76 px, wider when the icon is scaled up.</summary>
+    public int IconCellWidth => Math.Max(76, _iconDisplaySize + 4);
+
+    /// <summary>Applies a persisted override (name/icon/scale) to the item.</summary>
+    public void ApplyOverride(Models.PaneItemOverride ov)
+    {
+        DisplayName = string.IsNullOrWhiteSpace(ov.DisplayName) ? null : ov.DisplayName;
+        CustomIconPath = string.IsNullOrWhiteSpace(ov.IconPath) ? null : ov.IconPath;
+        IconScale = Math.Clamp(ov.IconScale, 0.25, 4.0);
+        OnPropertyChanged(nameof(Name));
+    }
+
+    /// <summary>The override record matching this item, for persistence
+    /// (null when the item has no customization left).</summary>
+    public Models.PaneItemOverride? BuildOverride()
+    {
+        if (DisplayName == null && CustomIconPath == null && Math.Abs(IconScale - 1.0) < 0.01)
+            return null;
+        return new Models.PaneItemOverride
+        {
+            DisplayName = DisplayName,
+            IconPath = CustomIconPath,
+            IconScale = IconScale
+        };
+    }
+
     public string Name
     {
         get
         {
+            if (!string.IsNullOrEmpty(DisplayName)) return DisplayName!;
             if (IsUrl) return Path;
             try { return System.IO.Path.GetFileName(Path.TrimEnd(System.IO.Path.DirectorySeparatorChar)) ; }
             catch { return Path; }
@@ -123,13 +171,26 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(Exists));
     }
 
-    /// <summary>Loads the icon asynchronously from the system cache.</summary>
+    /// <summary>Loads the icon asynchronously: a custom icon file when set
+    /// (image or .ico), otherwise the system icon from the cache. The bitmap
+    /// is scaled by IconScale and the shown size is published in IconDisplaySize.</summary>
     public async Task LoadIconAsync(IconCacheService iconCache, int size)
     {
         try
         {
-            var img = await iconCache.GetOrLoadAsync(Path, size);
-            Icon = img;
+            double scale = Math.Clamp(IconScale, 0.25, 4.0);
+            IconDisplaySize = Math.Max(8, (int)Math.Round(size * scale));
+            ImageSource? img = null;
+            if (!string.IsNullOrEmpty(CustomIconPath))
+                img = await iconCache.GetOrLoadCustomAsync(CustomIconPath!, size);
+            img ??= await iconCache.GetOrLoadAsync(Path, size);
+            if (img is BitmapSource bmp && Math.Abs(scale - 1.0) > 0.01)
+            {
+                var scaled = new TransformedBitmap(bmp, new ScaleTransform(scale, scale));
+                scaled.Freeze();
+                img = scaled;
+            }
+            if (img != null) Icon = img;
         }
         catch { }
     }

@@ -301,6 +301,7 @@ public static class ConfigService
         foreach (var p in l.Panes)
         {
             if (p.Items == null) p.Items = new List<string>();
+            if (p.ItemOverrides == null) p.ItemOverrides = new();
         }
         return l;
     }

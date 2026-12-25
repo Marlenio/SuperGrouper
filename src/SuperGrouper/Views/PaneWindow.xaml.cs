@@ -28,6 +28,10 @@ public partial class PaneWindow : Window
     private double _savedHeight = -1;
     private double _savedWidth = -1;
     private bool _attached;
+    /// <summary>Top of the bar saved when the pane was expanded upward
+    /// (it did not fit below): restored when collapsing.</summary>
+    private double _collapsedTop = double.NaN;
+    private bool _shiftedForExpand;
 
     public PaneWindow(PaneViewModelBase vm, MainViewModel owner)
     {
@@ -132,6 +136,7 @@ public partial class PaneWindow : Window
             var h = _savedHeight > 0 ? _savedHeight : _vm.Config.Height;
             Width = Math.Max(w, 140);
             Height = Math.Max(h, PaneViewModelBase.TitleBarHeight + 60);
+            ExpandUpwardIfItDoesNotFitBelow();
         }
         else
         {
@@ -143,8 +148,45 @@ public partial class PaneWindow : Window
             SearchBar.Visibility = Visibility.Collapsed;
             NavBar.Visibility = Visibility.Collapsed;
             ResizeThumb.Visibility = Visibility.Collapsed;
+            // The pane had been expanded upward (no room below): the bar
+            // goes back to its original position.
+            if (_shiftedForExpand && !double.IsNaN(_collapsedTop))
+            {
+                Top = _collapsedTop;
+                _shiftedForExpand = false;
+            }
         }
         UpdateToggleButton();
+    }
+
+    /// <summary>
+    /// A collapsed pane expands downward from the bar; if the expanded pane
+    /// would go past the bottom of the monitor, it grows upward instead
+    /// (bottom edge aligned with the monitor). If there is no room upward
+    /// either, it is pinned to the top of the monitor.
+    /// </summary>
+    private void ExpandUpwardIfItDoesNotFitBelow()
+    {
+        try
+        {
+            var monitor = _owner.Monitors.FindMonitorContaining(
+                new Point(Left + Width / 2, Top + PaneViewModelBase.TitleBarHeight / 2));
+            var bounds = monitor.Bounds;
+            if (Top + Height <= bounds.Bottom) { _shiftedForExpand = false; return; }
+
+            double newTop = bounds.Bottom - Height;
+            if (newTop < bounds.Top) newTop = bounds.Top; // too tall even upward: pin to top
+            if (newTop < Top)
+            {
+                _collapsedTop = Top;
+                _shiftedForExpand = true;
+                Top = newTop;
+            }
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Espansione riquadro: " + ex.Message);
+        }
     }
 
     private void UpdateToggleButton()
@@ -226,6 +268,9 @@ public partial class PaneWindow : Window
             {
                 ApplySnap();
                 SyncPositionToConfig();
+                // The bar follows the window: after a drag the "original"
+                // position to restore on collapse is the new top.
+                if (_shiftedForExpand) _collapsedTop = Top;
             }
         }
     }
@@ -366,7 +411,8 @@ public partial class PaneWindow : Window
         e.Handled = true;
     }
 
-    /// <summary>Context menu for a single icon: open and delete.</summary>
+    /// <summary>Context menu for a single icon: open, customization (virtual
+    /// panes: rename, custom icon, icon scale) and delete.</summary>
     private void ShowItemContextMenu(PaneItemViewModel item, ListBoxItem target)
     {
         var loc = LocalizationService.Instance;
@@ -374,12 +420,60 @@ public partial class PaneWindow : Window
 
         var open = new MenuItem { Header = loc.Get("Pane_Open") };
         open.Click += (_, _) => _vm.OpenItem(item);
+        menu.Items.Add(open);
+
+        if (_vm.Kind == PaneKind.Virtual)
+        {
+            var rename = new MenuItem { Header = loc.Get("Item_Rename") };
+            rename.Click += (_, _) =>
+            {
+                var dlg = new InputDialog(loc.Get("Item_RenamePrompt"), item.Name) { Owner = this };
+                if (dlg.ShowDialog() == true)
+                    _vm.SetItemDisplayName(item, dlg.Result);
+            };
+            menu.Items.Add(rename);
+
+            var changeIcon = new MenuItem { Header = loc.Get("Item_ChangeIcon") };
+            changeIcon.Click += (_, _) =>
+            {
+                var dialog = new OpenFileDialog
+                {
+                    Filter = loc.Get("Item_IconFilter") + "|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif",
+                    Title = loc.Get("Item_ChangeIcon")
+                };
+                if (dialog.ShowDialog() == true)
+                    _vm.SetItemIcon(item, dialog.FileName);
+            };
+            menu.Items.Add(changeIcon);
+
+            var sizeMenu = new MenuItem { Header = loc.Get("Item_IconSize") };
+            foreach (double factor in new[] { 0.5, 0.75, 1.0, 1.5, 2.0, 3.0 })
+            {
+                var mi = new MenuItem
+                {
+                    Header = (factor * 100).ToString("0") + "%",
+                    IsCheckable = true,
+                    IsChecked = Math.Abs(item.IconScale - factor) < 0.01
+                };
+                double captured = factor;
+                mi.Click += (_, _) => _vm.SetItemIconScale(item, captured);
+                sizeMenu.Items.Add(mi);
+            }
+            menu.Items.Add(sizeMenu);
+
+            if (item.CustomIconPath != null || Math.Abs(item.IconScale - 1.0) > 0.01)
+            {
+                var reset = new MenuItem { Header = loc.Get("Item_ResetIcon") };
+                reset.Click += (_, _) => _vm.ResetItemIcon(item);
+                menu.Items.Add(reset);
+            }
+            menu.Items.Add(new Separator());
+        }
 
         var del = new MenuItem { Header = loc.Get("Item_Delete") };
         del.Click += (_, _) => DeleteItem(item);
-
-        menu.Items.Add(open);
         menu.Items.Add(del);
+
         menu.PlacementTarget = target;
         menu.IsOpen = true;
     }
