@@ -1,4 +1,4 @@
-# Test — SuperGrouper 0.1.0
+# Test — SuperGrouper 0.2.1.0
 
 ## Automated tests
 
@@ -11,7 +11,7 @@ Running them:
 dotnet test SuperGrouper.slnx
 ```
 
-Result of the last run: **63 tests passed, 0 failed, 0 skipped**
+Result of the last run: **76 tests passed, 0 failed, 0 skipped**
 (count per test case, including `[Theory]` variants).
 
 The tests do not use parallelization (the state of `ConfigService` is shared) and
@@ -21,10 +21,10 @@ each test that touches configuration or files uses dedicated temporary folders.
 
 | Area | Test class | What it verifies |
 |------|------------|------------------|
-| Persistence | `ConfigServiceTests` (12) | Settings/layout round-trip; recovery from corrupted files (with and without backup); empty file; backup rotation (max 5); migration (removal of malformed panes, version normalization); export/import with validation (corrupted JSON, newer version, empty folder); atomic save with no leftover temporary files |
+| Persistence | `ConfigServiceTests` (14) | Settings/layout round-trip; recovery from corrupted files (with and without backup); empty file; backup rotation (max 5); migration (removal of malformed panes, version normalization); export/import with validation (corrupted JSON, newer version, empty folder); atomic save with no leftover temporary files; item overrides and search-bar option persistence |
 | Sorting and filtering | `PaneSorterTests` (10) | Sorting by name/type/date/size/manual, ascending and descending; immutability of the original collection; filtering by name or path, case-insensitive, empty query |
 | Hotkeys | `HotkeyParseTests` (17 cases) | Parser for valid combinations (letters, digits, F1–F12, Space, Tab, combined modifiers, upper/lowercase, spaces); invalid combinations (no modifier, unknown key, empty) |
-| Pane items | `PaneItemTests` (17 cases) | Readable size formatting (B/KB/MB/GB, system culture); reference existence checks (file, directory, missing) **without ever modifying the original files**; URL recognition; name and extension; icon size per view mode; independence of the configuration copy |
+| Pane items | `PaneItemTests` (22 cases) | Readable size formatting (B/KB/MB/GB, system culture); reference existence checks (file, directory, missing) **without ever modifying the original files**; URL recognition; name and extension; icon size per view mode; independence of the configuration copy; custom name/icon/scale (persistence, reset, startup restore) |
 | Localization | `LocalizationTests` (7) | Loading IT/EN catalogs; language switching; system language; fallback to English for unknown languages; unknown key → returns the key; key parity between the two catalogs |
 
 ### Reference to the specification criteria (§19)
@@ -76,7 +76,7 @@ manual verification on Windows 10/11 and are accompanied by the procedure:
 | 18  | Closed chest icon     | The EXE and the tray icon show the closed chest; a closed pane returns to the simple title bar (a click on the bar reopens it, dragging it moves it; after restart the pane size is the saved one)                                                     |
 | 19  | Icon deletion         | Right click on an icon → "Delete" (or Del key with icon selected): confirmation required; in the virtual pane only the reference is removed (the file stays on disk); in the directory pane the item goes to the Recycle Bin (recoverable) |
 
-> **Honesty note**: at the time of the 0.1.0 release, the build, the 64 automated
+> **Honesty note**: at the time of the 0.2.1.0 release, the build, the 76 automated
 > tests and a smoke test of the executable (startup, desktop integration active in
 > the log, clean termination) were run with positive results. The manual tests in
 > the table above were **not** all run in an automated environment and remain to

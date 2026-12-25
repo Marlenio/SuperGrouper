@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![AI Assisted](https://img.shields.io/badge/Development-AI_Assisted-purple)
 
-**Version 0.1.0** — A pane-based desktop organizer for Windows.
+**Version 0.2.1.0** — A pane-based desktop organizer for Windows.
 
 SuperGrouper lets you organize the desktop into persistent panes that live
 on the desktop itself (behind windows, above the wallpaper), containing
@@ -12,7 +12,7 @@ directory (local, network, UNC or synced cloud).
 
 ---
 
-## Features (0.1.0)
+## Features (0.2.1.0)
 
 - **Two types of pane**
   - *Virtual*: contains only references to content; the original files are
@@ -30,6 +30,9 @@ directory (local, network, UNC or synced cloud).
   standard Windows behavior.
 - **Internal reordering**: dragging an icon onto another moves it to the new
   position (virtual panes switch to manual ordering).
+- **Item customization (virtual panes)**: rename the label (the original file
+  is never touched), custom icon (.ico or image) and icon scale from 50% to
+  300%, with one-click restore of the default icon.
 - **Navigation** in directory panes: Back/Forward/Up, path,
   "Open in Explorer".
 - **View**: small/medium/large icons/list; sort by name, type, date,
@@ -38,6 +41,11 @@ directory (local, network, UNC or synced cloud).
   font size, rounded corners, show/hide names and borders. Light/dark/auto theme.
 - **Collapsible panes**: compact mode (title bar only), expansion on
   click or hover, auto-collapse when the mouse leaves, configurable delays.
+  A pane near the taskbar expands upward when it does not fit below; the bar
+  returns to its original position when compacting (flush with the taskbar
+  if the pane was resting on it).
+- **Quick search**: optional bottom search bar per pane (filter by name);
+  it can be disabled from the Customize dialog.
 - **Multi-monitor**: detection, per-monitor DPI, associated monitor saved,
   relocation if the monitor is disconnected, off-screen protection.
 - **System tray icon** with a full menu.
@@ -49,7 +57,7 @@ directory (local, network, UNC or synced cloud).
 - **Interface in Italian and English**, selectable from the settings.
 - **No telemetry**, no automatic connections, no unauthorized
   downloads. Deleting a pane or a reference never touches the
-  original files; version 0.1.0 does not include any permanent deletion.
+  original files; this version does not include any permanent deletion.
 
 ## Requirements
 
@@ -60,8 +68,8 @@ Two distribution variants are available:
 
 | Variant | Archive | Runtime |
 |---------|---------|---------|
-| Self-contained | `SuperGrouper_0.1.0_Windows_x64.zip` (~67 MB) | None: the .NET 10 runtime is included |
-| Without runtime | `SuperGrouper_0.1.0_Windows_x64_no_runtime.zip` (~0.2 MB) | Requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) |
+| Self-contained | `SuperGrouper_0.2.1.0_Windows_x64.zip` (~67 MB) | None: the .NET 10 runtime is included |
+| Without runtime | `SuperGrouper_0.2.1.0_Windows_x64_no_runtime.zip` (~0.2 MB) | Requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) |
 
 ## Installation
 

@@ -79,7 +79,7 @@ public partial class PaneWindow : Window
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Aggancio al desktop fallito (resto finestra normale): " + ex.Message);
+            App.Log?.Warn("Desktop attach failed (staying a normal window): " + ex.Message);
         }
     }
 
@@ -192,7 +192,7 @@ public partial class PaneWindow : Window
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Posizionamento barra: " + ex.Message);
+            App.Log?.Warn("Bar positioning: " + ex.Message);
         }
     }
 
@@ -211,7 +211,7 @@ public partial class PaneWindow : Window
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Posizionamento dopo trascinamento: " + ex.Message);
+            App.Log?.Warn("Positioning after drag: " + ex.Message);
         }
     }
 
@@ -241,7 +241,7 @@ public partial class PaneWindow : Window
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Espansione riquadro: " + ex.Message);
+            App.Log?.Warn("Pane expansion: " + ex.Message);
         }
     }
 
@@ -557,7 +557,7 @@ public partial class PaneWindow : Window
 
     /// <summary>Deletes the icon from the pane: in virtual panes it removes
     /// only the reference; in directory panes it moves the file to the
-    /// Recycle Bin (no permanent deletion in 0.1.0). Always with confirmation.</summary>
+    /// Recycle Bin (no permanent deletion). Always with confirmation.</summary>
     private void DeleteItem(PaneItemViewModel item)
     {
         var loc = LocalizationService.Instance;
@@ -726,7 +726,7 @@ public partial class PaneWindow : Window
         {
             // Logged instead of swallowed: a positioning problem must
             // leave a trace in the log.
-            App.Log?.Warn("Sincronizzazione posizione riquadro: " + ex.Message);
+            App.Log?.Warn("Pane position sync: " + ex.Message);
         }
     }
 }

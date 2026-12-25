@@ -68,7 +68,7 @@ public sealed class LocalizationService
             string path = Path.Combine(AppContext.BaseDirectory, "Resources", "Strings", language + ".json");
             if (!File.Exists(path))
             {
-                App.Log?.Warn($"Catalogo di localizzazione mancante: {path}");
+                App.Log?.Warn($"Localization catalog missing: {path}");
                 _catalogs[language] = new Dictionary<string, string>();
                 return;
             }
@@ -77,7 +77,7 @@ public sealed class LocalizationService
         }
         catch (Exception ex)
         {
-            App.Log?.Error($"Caricamento catalogo '{language}' fallito", ex);
+            App.Log?.Error($"Loading catalog '{language}' failed", ex);
             _catalogs[language] = new Dictionary<string, string>();
         }
     }

@@ -59,7 +59,7 @@ public sealed class MonitorService
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("EnumDisplayMonitors fallito: " + ex.Message);
+            App.Log?.Warn("EnumDisplayMonitors failed: " + ex.Message);
         }
 
         // Fallback primary monitor

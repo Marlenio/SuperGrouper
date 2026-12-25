@@ -82,16 +82,16 @@ public static class ConfigService
                 result = TryLoad<T>(backup);
                 if (result != null)
                 {
-                    App.Log?.Warn($"Configurazione {Path.GetFileName(file)} corrotta: ripristinata da {Path.GetFileName(backup)}.");
+                    App.Log?.Warn($"Configuration {Path.GetFileName(file)} corrupted: restored from {Path.GetFileName(backup)}.");
                     return migrate(result);
                 }
             }
         }
 
         if (File.Exists(file))
-            App.Log?.Warn($"Configurazione {Path.GetFileName(file)} corrotta: uso valori predefiniti.");
+            App.Log?.Warn($"Configuration {Path.GetFileName(file)} corrupted: using default values.");
         else
-            App.Log?.Info($"Configurazione {Path.GetFileName(file)} assente (primo avvio): uso valori predefiniti.");
+            App.Log?.Info($"Configuration {Path.GetFileName(file)} missing (first start): using default values.");
         return defaults();
     }
 
@@ -106,7 +106,7 @@ public static class ConfigService
         }
         catch (Exception ex)
         {
-            App.Log?.Warn($"Lettura di {file} fallita: {ex.Message}");
+            App.Log?.Warn($"Reading {file} failed: {ex.Message}");
             return null;
         }
     }
@@ -164,7 +164,7 @@ public static class ConfigService
         }
         catch (Exception ex)
         {
-            App.Log?.Error($"Serializzazione di {file} fallita", ex);
+            App.Log?.Error($"Serialization of {file} failed", ex);
             throw;
         }
 
@@ -200,7 +200,7 @@ public static class ConfigService
                     if (_pendingWrites.TryRemove(key, out var json))
                     {
                         try { WriteToFile(key, json); }
-                        catch (Exception ex) { App.Log?.Error($"Scrittura asincrona di {key} fallita", ex); }
+                        catch (Exception ex) { App.Log?.Error($"Async write of {key} failed", ex); }
                     }
                 }
             }
@@ -243,7 +243,7 @@ public static class ConfigService
         }
         catch (Exception ex)
         {
-            App.Log?.Error($"Salvataggio di {file} fallito", ex);
+            App.Log?.Error($"Saving {file} failed", ex);
             try { if (File.Exists(temp)) File.Delete(temp); } catch { }
             throw;
         }
@@ -271,7 +271,7 @@ public static class ConfigService
         }
         catch (Exception ex)
         {
-            App.Log?.Warn($"Backup di {file} fallito: {ex.Message}");
+            App.Log?.Warn($"Backup of {file} failed: {ex.Message}");
         }
     }
 
@@ -283,7 +283,7 @@ public static class ConfigService
         // Future migrations will be added here based on s.Version.
         if (s.Version > SettingsConfig.CurrentVersion)
         {
-            App.Log?.Warn($"settings.json con versione {s.Version} più recente di {SettingsConfig.CurrentVersion}: uso così com'è.");
+            App.Log?.Warn($"settings.json version {s.Version} is newer than {SettingsConfig.CurrentVersion}: using it as is.");
         }
         s.Version = SettingsConfig.CurrentVersion;
         return s;
@@ -293,7 +293,7 @@ public static class ConfigService
     {
         if (l.Version > LayoutConfig.CurrentVersion)
         {
-            App.Log?.Warn($"layout.json con versione {l.Version} più recente di {LayoutConfig.CurrentVersion}: uso così com'è.");
+            App.Log?.Warn($"layout.json version {l.Version} is newer than {LayoutConfig.CurrentVersion}: using it as is.");
         }
         l.Version = LayoutConfig.CurrentVersion;
         // Defenses: removes malformed panes
@@ -332,7 +332,7 @@ public static class ConfigService
         string srcLayout = Path.Combine(sourceDirectory, "layout.json");
 
         if (!File.Exists(srcSettings) && !File.Exists(srcLayout))
-            return "Nessun file di configurazione trovato nella cartella selezionata.";
+            return "No configuration files found in the selected folder.";
 
         // Full validation BEFORE writing: an invalid layout.json must not
         // leave the settings already applied (import "cancelled"
@@ -341,16 +341,16 @@ public static class ConfigService
         if (File.Exists(srcSettings))
         {
             s = TryLoad<SettingsConfig>(srcSettings);
-            if (s == null) return "settings.json della sorgente non valido (JSON corrotto). Import annullato.";
-            if (s.Version > SettingsConfig.CurrentVersion) return "settings.json della sorgente ha una versione più recente. Import annullato.";
+            if (s == null) return "Source settings.json is invalid (corrupted JSON). Import cancelled.";
+            if (s.Version > SettingsConfig.CurrentVersion) return "Source settings.json has a newer version. Import cancelled.";
         }
 
         LayoutConfig? l = null;
         if (File.Exists(srcLayout))
         {
             l = TryLoad<LayoutConfig>(srcLayout);
-            if (l == null) return "layout.json della sorgente non valido (JSON corrotto). Import annullato.";
-            if (l.Version > LayoutConfig.CurrentVersion) return "layout.json della sorgente ha una versione più recente. Import annullato.";
+            if (l == null) return "Source layout.json is invalid (corrupted JSON). Import cancelled.";
+            if (l.Version > LayoutConfig.CurrentVersion) return "Source layout.json has a newer version. Import cancelled.";
         }
 
         // Wait for the asynchronous writes still queued: a save queued
@@ -367,9 +367,9 @@ public static class ConfigService
         if (l != null)
         {
             SaveLayout(l);
-            messages.Add("Riquadri importati.");
+            messages.Add("Panes imported.");
         }
 
-        return messages.Count > 0 ? string.Join(" ", messages) : "Nessuna modifica apportata.";
+        return messages.Count > 0 ? string.Join(" ", messages) : "No changes made.";
     }
 }

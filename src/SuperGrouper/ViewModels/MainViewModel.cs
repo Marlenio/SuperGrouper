@@ -67,7 +67,7 @@ public sealed class MainViewModel : ViewModelBase
         foreach (var config in Layout.Panes)
         {
             try { CreatePane(config); }
-            catch (Exception ex) { _log.Error("Creazione riquadro fallita", ex); }
+            catch (Exception ex) { _log.Error("Pane creation failed", ex); }
         }
 
         // Global hotkeys
@@ -84,7 +84,7 @@ public sealed class MainViewModel : ViewModelBase
         _hotkeys.TogglePressed += ToggleVisibility;
         _hotkeys.FrontPressed += BringPanesToFront;
         _hotkeys.RegistrationFailed += combo =>
-            _log.Warn($"Hotkey '{combo}' non registrata (conflitto?). Modificarla dalle impostazioni.");
+            _log.Warn($"Hotkey '{combo}' not registered (conflict?). Change it from the settings.");
         _hotkeys.Register(Settings.HotkeyToggleVisibility, Settings.HotkeyBringToFront);
     }
 
@@ -221,7 +221,7 @@ public sealed class MainViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _log.Error("Duplicazione riquadro fallita", ex);
+            _log.Error("Pane duplication failed", ex);
             ShowError(ex.Message);
         }
     }
@@ -304,8 +304,8 @@ public sealed class MainViewModel : ViewModelBase
             // Integrated mode: the panes live on the desktop layer, behind the
             // application windows. Raise them above the app windows so the user
             // can interact with them. They stay on top until the user clicks an
-            // app window (which raises it above the panes) or uses "Mostra tutti
-            // i riquadri" (which re-places them on the desktop layer).
+            // app window (which raises it above the panes) or uses "Show all
+            // panes" (which re-places them on the desktop layer).
             foreach (var window in _windows.Values.ToList())
             {
                 var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
@@ -313,7 +313,7 @@ public sealed class MainViewModel : ViewModelBase
                 ShellInterop.SetWindowPos(handle, ShellInterop.HWND_TOP, 0, 0, 0, 0,
                     ShellInterop.SWP_NOMOVE | ShellInterop.SWP_NOSIZE | ShellInterop.SWP_NOACTIVATE);
             }
-            _log.Info("BringToFront: riquadri sollevati sopra le finestre delle app.");
+            _log.Info("BringToFront: panes raised above the application windows.");
             return;
         }
         foreach (var window in _windows.Values.ToList())
@@ -454,7 +454,7 @@ public sealed class MainViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _log.Error("Salvataggio layout fallito", ex);
+            _log.Error("Layout save failed", ex);
         }
     }
 
@@ -466,7 +466,7 @@ public sealed class MainViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _log.Error("Salvataggio impostazioni fallito", ex);
+            _log.Error("Settings save failed", ex);
         }
     }
 
@@ -496,7 +496,7 @@ public sealed class MainViewModel : ViewModelBase
         foreach (var config in Layout.Panes)
         {
             try { CreatePane(config); }
-            catch (Exception ex) { _log.Error("Ricarica riquadro fallita", ex); }
+            catch (Exception ex) { _log.Error("Pane reload failed", ex); }
         }
     }
 
@@ -509,7 +509,7 @@ public sealed class MainViewModel : ViewModelBase
             var current = Monitors.GetMonitors().Select(m => m.Id).ToList();
             if (current.SequenceEqual(_lastMonitorIds)) return;
             _lastMonitorIds = current;
-            _log.Info("Configurazione monitor modificata: ricollocazione riquadri.");
+            _log.Info("Monitor configuration changed: relocating panes.");
             RepositionAllPanes();
         }
         catch (Exception ex)
@@ -544,7 +544,7 @@ public sealed class MainViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                _log.Warn("Riaggancio finestra fallito: " + ex.Message);
+                _log.Warn("Window re-attach failed: " + ex.Message);
             }
         }
     }

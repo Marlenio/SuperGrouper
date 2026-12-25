@@ -77,7 +77,7 @@ public sealed class IconCacheService : IDisposable
         catch (OperationCanceledException) { return null; }
         catch (Exception ex)
         {
-            App.Log?.Warn($"Icona non disponibile per {path}: {ex.Message}");
+            App.Log?.Warn($"Icon not available for {path}: {ex.Message}");
             return null;
         }
         finally
@@ -117,7 +117,7 @@ public sealed class IconCacheService : IDisposable
         catch (OperationCanceledException) { return null; }
         catch (Exception ex)
         {
-            App.Log?.Warn($"Icona personalizzata non disponibile per {iconPath}: {ex.Message}");
+            App.Log?.Warn($"Custom icon not available for {iconPath}: {ex.Message}");
             return null;
         }
         finally
@@ -146,7 +146,7 @@ public sealed class IconCacheService : IDisposable
         }
         catch (Exception ex)
         {
-            App.Log?.Warn($"Immagini non caricabile per {path}: {ex.Message}");
+            App.Log?.Warn($"Image not loadable for {path}: {ex.Message}");
             return null;
         }
     }
@@ -195,7 +195,7 @@ public sealed class IconCacheService : IDisposable
         }
         catch (Exception ex)
         {
-            App.Log?.Warn($"SHGetFileInfo fallito per {path}: {ex.Message}");
+            App.Log?.Warn($"SHGetFileInfo failed for {path}: {ex.Message}");
             return null;
         }
     }

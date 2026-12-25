@@ -273,7 +273,7 @@ public abstract class PaneViewModelBase : ViewModelBase
         }
         catch (Exception ex)
         {
-            App.Log?.Error($"Apertura di {item.Path} fallita", ex);
+            App.Log?.Error($"Opening {item.Path} failed", ex);
             _owner.ShowError(ex.Message);
         }
     }

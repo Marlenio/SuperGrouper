@@ -87,7 +87,7 @@ public partial class SettingsWindow : Window
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Avvio automatico non configurato: " + ex.Message);
+            App.Log?.Warn("Auto-start not configured: " + ex.Message);
         }
 
         _main.UpdateSettings(settings);

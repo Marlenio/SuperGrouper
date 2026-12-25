@@ -3,11 +3,11 @@
     Publishes SuperGrouper for win-x64 in two variants:
     self-contained (no runtime required) and framework-dependent (requires .NET 10 Desktop Runtime).
 .DESCRIPTION
-    Publish script for SuperGrouper 0.1.0.
+    Publish script for SuperGrouper 0.2.1.0.
     Creates in dist\:
-      - publish\ + SuperGrouper_0.1.0_Windows_x64.zip (self-contained)
-      - publish_no_runtime\ + SuperGrouper_0.1.0_Windows_x64_no_runtime.zip (framework-dependent)
-      - SuperGrouper_0.1.0_Source.zip (sources, excluding dist/bin/obj)
+      - publish\ + SuperGrouper_0.2.1.0_Windows_x64.zip (self-contained)
+      - publish_no_runtime\ + SuperGrouper_0.2.1.0_Windows_x64_no_runtime.zip (framework-dependent)
+      - SuperGrouper_0.2.1.0_Source.zip (sources, excluding dist/bin/obj)
     Usage:  .\publish.ps1
     Requires the .NET 10 SDK installed (C:\Program Files\dotnet).
 #>
@@ -16,10 +16,10 @@ param()
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $dotnet = "C:\Program Files\dotnet\dotnet.exe"
-$version = "0.1.0"
+$version = "0.2.1.0"
 
 if (-not (Test-Path $dotnet)) {
-    Write-Error "SDK .NET 10 non trovato in $dotnet"
+    Write-Error ".NET 10 SDK not found in $dotnet"
     exit 1
 }
 
@@ -36,7 +36,7 @@ if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
     -o $publishDir `
     --nologo
 if ($LASTEXITCODE -ne 0) {
-    Write-Error "Publish fallito."
+    Write-Error "Publish failed."
     exit $LASTEXITCODE
 }
 
@@ -56,7 +56,7 @@ if (Test-Path $publishNoRtDir) { Remove-Item $publishNoRtDir -Recurse -Force }
     -o $publishNoRtDir `
     --nologo
 if ($LASTEXITCODE -ne 0) {
-    Write-Error "Publish (senza runtime) fallito."
+    Write-Error "Publish (without runtime) failed."
     exit $LASTEXITCODE
 }
 
@@ -80,9 +80,9 @@ try {
 }
 
 Write-Host ""
-Write-Host "Publish completato." -ForegroundColor Green
+Write-Host "Publish completed." -ForegroundColor Green
 Write-Host "Self-contained:  $publishDir"
 Write-Host "                 $zipPath"
-Write-Host "Senza runtime:   $publishNoRtDir"
+Write-Host "Without runtime: $publishNoRtDir"
 Write-Host "                 $zipNoRtPath"
-Write-Host "Sorgenti:        $srcZipPath"
+Write-Host "Sources:         $srcZipPath"

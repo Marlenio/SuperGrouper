@@ -128,7 +128,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("NavigateUp fallito: " + ex.Message);
+            App.Log?.Warn("NavigateUp failed: " + ex.Message);
         }
     }
 
@@ -141,7 +141,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
         catch (Exception ex)
         {
-            App.Log?.Error("Apertura in Explorer fallita", ex);
+            App.Log?.Error("Open in Explorer failed", ex);
         }
     }
 
@@ -165,7 +165,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Avvio monitoraggio directory fallito: " + ex.Message);
+            App.Log?.Warn("Directory monitoring start failed: " + ex.Message);
         }
     }
 
@@ -241,7 +241,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
             catch (Exception ex)
             {
                 // Unreachable network directory, access denied, etc.
-                App.Log?.Warn($"Lettura di {capturedPath} fallita: {ex.Message}");
+                App.Log?.Warn($"Reading {capturedPath} failed: {ex.Message}");
                 available = false;
             }
 
@@ -321,12 +321,12 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
             // Copy/move on a background thread: a large file or folder must
             // not freeze the interface.
             await Task.Run(() => PerformCopyOrMove(source, dest, item.IsDirectory, copy));
-            App.Log?.Info($"{(copy ? "Copia" : "Spostamento")} di {source} in {dest} eseguita su conferma utente.");
+            App.Log?.Info($"{(copy ? "Copy" : "Move")} of {source} to {dest} performed upon user confirmation.");
             LoadDirectory(_currentPath, recordHistory: false);
         }
         catch (Exception ex)
         {
-            App.Log?.Error("Operazione su file reale fallita", ex);
+            App.Log?.Error("Real-file operation failed", ex);
             Owner.ShowError(ex.Message);
         }
     }
@@ -362,7 +362,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     }
 
     /// <summary>Moves a directory item to the Recycle Bin (recoverable):
-    /// in 0.1.0 there is no permanent file deletion at all.</summary>
+    /// the application never performs a permanent file deletion.</summary>
     public void DeleteItemToRecycleBin(PaneItemViewModel item)
     {
         string path = item.Path;
@@ -378,12 +378,12 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
                     Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
             else
                 return; // already not present: nothing to do
-            App.Log?.Info($"Elemento {path} spostato nel Cestino su conferma utente.");
+            App.Log?.Info($"Item {path} moved to the Recycle Bin upon user confirmation.");
             LoadDirectory(_currentPath, recordHistory: false);
         }
         catch (Exception ex)
         {
-            App.Log?.Error("Spostamento nel Cestino fallito", ex);
+            App.Log?.Error("Move to Recycle Bin failed", ex);
             Owner.ShowError(string.Format(LocalizationService.Instance.Get("Item_DeleteError"), item.Name));
         }
     }
@@ -476,14 +476,14 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
                     }
                     catch (Exception ex)
                     {
-                        App.Log?.Warn($"Rilascio di {source} fallito: {ex.Message}");
+                        App.Log?.Warn($"Drop of {source} failed: {ex.Message}");
                     }
                 }
             });
         }
         finally
         {
-            App.Log?.Info($"Rilascio completato: {done}/{paths.Count} elementi ({(copy ? "copia" : "spostamento")}) in {target}.");
+            App.Log?.Info($"Drop completed: {done}/{paths.Count} items ({(copy ? "copy" : "move")}) in {target}.");
             LoadDirectory(_currentPath, recordHistory: false);
         }
     }

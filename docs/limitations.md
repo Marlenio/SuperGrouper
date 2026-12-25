@@ -1,4 +1,4 @@
-# Known limitations — SuperGrouper 0.1.0
+# Known limitations — SuperGrouper 0.2.1.0
 
 ## Desktop integration
 
@@ -28,14 +28,14 @@
 
 ## Interface
 
-- Version 0.1.0 does not include: automatic organization rules, multiple
+- This version does not include: automatic organization rules, multiple
   tabs, dynamic panes, multiple profiles, launching app groups,
   authentication-based protection, synchronization across PCs, auto-update,
   enterprise management, or plugins (however, the architecture is designed to support them).
 - Search filters the visible items in the pane; it is not a
   full-text search within file contents.
-- Icons use Windows' native associations with caching: custom
-  icons that are not registered may not appear.
+- Icons use Windows' native associations with caching; per-item custom
+  icons (.ico or image files) can be set from the item's context menu.
 
 ## Hotkeys
 
@@ -51,7 +51,7 @@
 ## Data and security
 
 - Deleting a pane or a reference never touches the original files;
-  version 0.1.0 has **no** internal Recycle Bin and no permanent deletion:
+  this version has **no** internal Recycle Bin and no permanent deletion:
   this is a safety choice, not an omission.
 - Configuration backups are limited to the last 5 saves.
 - The log (`debug.log`) does not contain any private content of the user's files;

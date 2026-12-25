@@ -55,11 +55,11 @@ public sealed class DesktopHostService : IDisposable
 
         if (!IsIntegrated)
         {
-            App.Log?.Warn("Integrazione desktop diretta non disponibile: modalità alternativa (finestre in fondo alla z-order).");
+            App.Log?.Warn("Direct desktop integration not available: alternative mode (windows at the bottom of the z-order).");
         }
         else
         {
-            App.Log?.Info("Integrazione desktop attiva (finestra host 0x" + HostWindow.ToString("X") + ").");
+            App.Log?.Info("Desktop integration active (host window 0x" + HostWindow.ToString("X") + ").");
         }
 
         // Periodic check: detects Explorer restart or loss of the host
@@ -106,7 +106,7 @@ public sealed class DesktopHostService : IDisposable
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Ricerca finestra desktop fallita: " + ex.Message);
+            App.Log?.Warn("Desktop window search failed: " + ex.Message);
             return IntPtr.Zero;
         }
     }
@@ -125,7 +125,7 @@ public sealed class DesktopHostService : IDisposable
 
             if (!valid)
             {
-                App.Log?.Info("Finestra host desktop non più valida: nuovo aggancio in corso.");
+                App.Log?.Info("Desktop host window no longer valid: re-attaching.");
                 _explorerPid = GetExplorerPid();
                 HostWindow = FindDesktopHost();
                 IsIntegrated = HostWindow != IntPtr.Zero;
@@ -134,7 +134,7 @@ public sealed class DesktopHostService : IDisposable
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Verifica finestra host fallita: " + ex.Message);
+            App.Log?.Warn("Host window verification failed: " + ex.Message);
         }
     }
 
@@ -149,7 +149,7 @@ public sealed class DesktopHostService : IDisposable
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Applicazione stile finestra fallita: " + ex.Message);
+            App.Log?.Warn("Applying window style failed: " + ex.Message);
         }
     }
 
@@ -182,7 +182,7 @@ public sealed class DesktopHostService : IDisposable
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Posizionamento sul layer desktop fallito: " + ex.Message);
+            App.Log?.Warn("Placement on the desktop layer failed: " + ex.Message);
         }
     }
 

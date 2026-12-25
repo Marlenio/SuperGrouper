@@ -1,4 +1,4 @@
-# User Manual — SuperGrouper 0.1.0
+# User Manual — SuperGrouper 0.2.1.0
 
 ## Introduction
 
@@ -45,6 +45,29 @@ The new pane appears on the desktop.
   to manual ordering (the choice is saved).
 - Double-click an item: it opens with the standard Windows behavior.
 
+## Customize an icon (virtual panes)
+
+Right-click an icon in a virtual pane:
+
+- **Rename**: changes only the label shown in the pane; the original file
+  or URL is never touched (leave the name empty to restore the original).
+- **Change icon…**: choose a `.ico` or image file (PNG, JPG…) to display
+  instead of the system icon.
+- **Icon size**: scale the icon from 50% to 300% relative to the pane's
+  icon size; **Restore default icon** removes custom icon and scale.
+
+## Quick search
+
+The bottom bar of a pane filters its icons by name as you type. It can be
+hidden per pane from **Customize** ("Show search bar"); hiding it clears
+any active filter.
+
+## Collapsible panes and the taskbar
+
+A pane reduced to its title bar expands downward; if it would not fit
+above the taskbar, it expands **upward** instead, and the bar returns to
+its original position when compacting again.
+
 ## Delete icons inside a pane
 
 Right-click an icon and choose **Delete** (or select the icon and
@@ -53,7 +76,7 @@ press the **Del** key). In both cases a confirmation is requested:
 - in **virtual panes** only the reference is removed from the pane: the
   original file is never touched;
 - in **directory panes** the item is moved to the
-  **Recycle Bin** (so it can be recovered): in 0.1.0 SuperGrouper does not perform
+  **Recycle Bin** (so it can be recovered): SuperGrouper does not perform
   permanent file deletions.
 
 ## Directory panes

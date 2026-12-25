@@ -50,7 +50,7 @@ public sealed class HotkeyService : IDisposable
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Creazione finestra hotkey fallita: " + ex.Message);
+            App.Log?.Warn("Hotkey window creation failed: " + ex.Message);
             return false;
         }
         if (_source == null) return false;
@@ -66,7 +66,7 @@ public sealed class HotkeyService : IDisposable
     {
         if (!TryParseCombo(combo, out uint modifiers, out uint vk))
         {
-            RegistrationFailed?.Invoke(combo + " (formato non valido)");
+            RegistrationFailed?.Invoke(combo + " (invalid format)");
             return false;
         }
 
@@ -77,7 +77,7 @@ public sealed class HotkeyService : IDisposable
         }
 
         int error = Marshal.GetLastWin32Error();
-        App.Log?.Warn($"Registrazione hotkey '{combo}' fallita (errore Win32 {error}): probabilmente già in uso.");
+        App.Log?.Warn($"Hotkey '{combo}' registration failed (Win32 error {error}): probably already in use.");
         RegistrationFailed?.Invoke(combo);
         return false;
     }

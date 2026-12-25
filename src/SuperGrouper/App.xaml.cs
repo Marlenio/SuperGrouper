@@ -38,15 +38,15 @@ public partial class App : System.Windows.Application
         // a minimum of 1): a change takes effect on the next restart.
         int maxLogFiles = Math.Max(1, ConfigService.LoadSettings().MaxLogFiles);
         _log = new Logger(System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log"), maxFiles: maxLogFiles);
-        _log.Info("SuperGrouper " + AppInfo.Version + " avviato");
+        _log.Info("SuperGrouper " + AppInfo.FullVersion + " started");
 
         // Single instance: if another instance is running, notify it and exit.
         _instanceMutex = new Mutex(true, @"Global\SuperGrouper.SingoloInstance", out _mutexOwned);
         if (!_mutexOwned)
         {
-            _log.Info("Altra istanza in esecuzione: chiusura.");
+            _log.Info("Another instance is running: closing.");
             SingleInstanceSignal.SignalExistingInstance();
-            _log.Info("Chiusura (istanza multipla bloccata).");
+            _log.Info("Exit (multiple instance blocked).");
             Shutdown();
             return;
         }
@@ -68,7 +68,7 @@ public partial class App : System.Windows.Application
         {
             _tray?.Dispose();
             _main?.Shutdown();
-            _log?.Info("SuperGrouper terminato.");
+            _log?.Info("SuperGrouper terminated.");
             _log?.Dispose();
             if (_mutexOwned)
             {
@@ -79,25 +79,25 @@ public partial class App : System.Windows.Application
         catch (Exception ex)
         {
             // Last resource: must not prevent shutdown
-            try { File.AppendAllText(System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log"), "Errore in OnExit: " + ex + Environment.NewLine); } catch { }
+            try { File.AppendAllText(System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log"), "Error in OnExit: " + ex + Environment.NewLine); } catch { }
         }
         base.OnExit(e);
     }
 
     private void OnDispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
     {
-        _log.Error("Eccezione non gestita (UI thread)", e.Exception);
+        _log.Error("Unhandled exception (UI thread)", e.Exception);
         e.Handled = true; // the app keeps running
     }
 
     private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
-        _log.Error("Eccezione non gestita (dominio)", e.ExceptionObject as Exception);
+        _log.Error("Unhandled exception (domain)", e.ExceptionObject as Exception);
     }
 
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
-        _log.Error("Eccezione task non osservata", e.Exception);
+        _log.Error("Unobserved task exception", e.Exception);
         e.SetObserved();
     }
 
@@ -106,7 +106,7 @@ public partial class App : System.Windows.Application
 /// <summary>Application version and metadata.</summary>
 public static class AppInfo
 {
-    public const string Version = "0.1.0";
+    public const string Version = "0.2.1";
     public const string Name = "SuperGrouper";
 
     public static string FullVersion

@@ -51,7 +51,7 @@ public sealed class TrayService : IDisposable
         _notifyIcon = new NotifyIcon
         {
             Icon = CreateAppIcon(),
-            Text = "SuperGrouper " + AppInfo.Version,
+            Text = "SuperGrouper " + AppInfo.FullVersion,
             Visible = true,
             ContextMenuStrip = menu
         };
@@ -78,7 +78,7 @@ public sealed class TrayService : IDisposable
             }
             catch (Exception ex)
             {
-                try { App.Log.Error("Errore voce menu tray '" + key + "'", ex); }
+                try { App.Log.Error("Tray menu item error '" + key + "'", ex); }
                 catch { /* the logger must not make the menu fail */ }
             }
         };
@@ -100,7 +100,7 @@ public sealed class TrayService : IDisposable
         }
         catch (Exception ex)
         {
-            App.Log?.Warn("Aggiornamento lingua menu tray: " + ex.Message);
+            App.Log?.Warn("Tray menu language update: " + ex.Message);
         }
     }
 

@@ -75,7 +75,7 @@ public sealed class DirectoryMonitorService : IDisposable
         catch (Exception ex)
         {
             // Unreachable network directory, permissions, etc.
-            App.Log?.Warn($"Watcher non attivo per {_path}: {ex.Message}");
+            App.Log?.Warn($"Watcher not active for {_path}: {ex.Message}");
             MarkUnavailable();
         }
     }
@@ -109,7 +109,7 @@ public sealed class DirectoryMonitorService : IDisposable
 
     private void OnWatcherError(object sender, ErrorEventArgs e)
     {
-        App.Log?.Warn($"Errore watcher per {_path}: {e.GetException().Message}");
+        App.Log?.Warn($"Watcher error for {_path}: {e.GetException().Message}");
         MarkUnavailable();
         // Retry reactivating the watcher at the next periodic refresh
     }
@@ -119,7 +119,7 @@ public sealed class DirectoryMonitorService : IDisposable
         if (!_unavailable)
         {
             _unavailable = true;
-            App.Log?.Warn($"Directory non raggiungibile: {_path}");
+            App.Log?.Warn($"Directory unreachable: {_path}");
             _dispatcher.BeginInvoke(RaiseChanged);
         }
     }
@@ -128,7 +128,7 @@ public sealed class DirectoryMonitorService : IDisposable
     {
         if (_disposed) return;
         try { _onChanged(); }
-        catch (Exception ex) { App.Log?.Error("Aggiornamento riquadro fallito", ex); }
+        catch (Exception ex) { App.Log?.Error("Pane refresh failed", ex); }
     }
 
     /// <summary>Sets the periodic refresh interval (seconds; 0 = disabled).</summary>

@@ -64,7 +64,7 @@ public sealed class ConfigServiceTests : IDisposable
         layout.Panes.Add(new PaneConfig
         {
             Id = Guid.NewGuid().ToString("N"),
-            Name = "Riquadro di test",
+            Name = "Test pane",
             Kind = PaneKind.Directory,
             DirectoryPath = @"C:\Temp",
             X = 10, Y = 20, Width = 300, Height = 250,
@@ -76,7 +76,7 @@ public sealed class ConfigServiceTests : IDisposable
 
         Assert.Single(loaded.Panes);
         var pane = loaded.Panes[0];
-        Assert.Equal("Riquadro di test", pane.Name);
+        Assert.Equal("Test pane", pane.Name);
         Assert.Equal(PaneKind.Directory, pane.Kind);
         Assert.Equal(@"C:\Temp", pane.DirectoryPath);
         Assert.Equal(300, pane.Width);
@@ -118,7 +118,7 @@ public sealed class ConfigServiceTests : IDisposable
         layout.Panes.Add(new PaneConfig
         {
             Id = Guid.NewGuid().ToString("N"),
-            Name = "Senza ricerca",
+            Name = "No search bar",
             ShowSearchBar = false
         });
 
@@ -140,7 +140,7 @@ public sealed class ConfigServiceTests : IDisposable
         // Second version: the first one ends up in the backups
         ConfigService.SaveSettings(new SettingsConfig { Language = "en" });
         // Corruption of the main file
-        File.WriteAllText(ConfigService.SettingsFile, "{ questo non è JSON valido !!!");
+        File.WriteAllText(ConfigService.SettingsFile, "{ this is not valid JSON !!!");
 
         var loaded = ConfigService.LoadSettings();
 
@@ -193,8 +193,8 @@ public sealed class ConfigServiceTests : IDisposable
         {
           "Version": 1,
           "Panes": [
-            { "Id": "", "Name": "senza id" },
-            { "Id": "abc123", "Name": "senza items" },
+            { "Id": "", "Name": "no id" },
+            { "Id": "abc123", "Name": "no items" },
             null
           ]
         }
@@ -229,7 +229,7 @@ public sealed class ConfigServiceTests : IDisposable
         string message = ConfigService.Import(exportDir);
 
         Assert.Contains("Impostazioni importate", message);
-        Assert.Contains("Riquadri importati", message);
+        Assert.Contains("Panes imported", message);
         Assert.Equal("en", ConfigService.LoadSettings().Language);
         Assert.Single(ConfigService.LoadLayout().Panes);
     }
@@ -243,7 +243,7 @@ public sealed class ConfigServiceTests : IDisposable
 
         string message = ConfigService.Import(sourceDir);
 
-        Assert.Contains("non valido", message);
+        Assert.Contains("is invalid", message);
     }
 
     [Fact]
@@ -256,7 +256,7 @@ public sealed class ConfigServiceTests : IDisposable
 
         string message = ConfigService.Import(sourceDir);
 
-        Assert.Contains("versione più recente", message);
+        Assert.Contains("newer version", message);
     }
 
     [Fact]
@@ -267,7 +267,7 @@ public sealed class ConfigServiceTests : IDisposable
 
         string message = ConfigService.Import(sourceDir);
 
-        Assert.Contains("Nessun file", message);
+        Assert.Contains("No configuration files", message);
     }
 
     // ---------- Atomic save ----------
