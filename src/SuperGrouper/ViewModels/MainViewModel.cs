@@ -159,11 +159,14 @@ public sealed class MainViewModel : ViewModelBase
             ScheduleSave();
         };
 
-        // Position the pane on the correct monitor and attach it to the desktop
+        // Position the pane on the correct monitor and attach it to the desktop.
+        // A closed pane is just the bar (34 px): clamping with the expanded
+        // height would drag it far from the screen edge it was resting on.
+        double restoreHeight = config.Open ? config.Height : PaneViewModelBase.TitleBarHeight;
         var monitor = Monitors.ResolveMonitor(config.MonitorId,
-            new Point(config.X + config.Width / 2.0, config.Y + config.Height / 2.0));
+            new Point(config.X + config.Width / 2.0, config.Y + restoreHeight / 2.0));
         var clamped = Monitors.ClampToMonitor(new Point(config.X, config.Y),
-            new Size(config.Width, config.Height), monitor);
+            new Size(config.Width, restoreHeight), monitor);
         window.Left = clamped.X;
         window.Top = clamped.Y;
         window.Width = config.Width;

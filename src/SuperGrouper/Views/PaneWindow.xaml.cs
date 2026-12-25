@@ -190,6 +190,25 @@ public partial class PaneWindow : Window
         }
     }
 
+    /// <summary>After a drag the window never goes below the work area:
+    /// if it passes the taskbar edge it is placed flush with it (0 px).</summary>
+    private void ClampToWorkArea()
+    {
+        try
+        {
+            var monitor = _owner.Monitors.FindMonitorContaining(
+                new Point(Left + Width / 2, Top + Height / 2));
+            var work = WorkAreaOf(monitor);
+            if (Top + Height > work.Bottom)
+                Top = Math.Max(work.Top, work.Bottom - Height);
+            if (Top < work.Top) Top = work.Top;
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Posizionamento dopo trascinamento: " + ex.Message);
+        }
+    }
+
     /// <summary>
     /// A collapsed pane expands downward from the bar; if the expanded pane
     /// would go past the lower edge of the work area (taskbar), it grows
@@ -300,6 +319,7 @@ public partial class PaneWindow : Window
             else
             {
                 ApplySnap();
+                ClampToWorkArea();
                 SyncPositionToConfig();
                 // The bar follows the window: after a drag the "original"
                 // position to restore on collapse is the new top.

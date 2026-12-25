@@ -112,14 +112,16 @@ public sealed class MonitorService
         return monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
     }
 
-    /// <summary>Clamps a position so it stays within a monitor's visible area.</summary>
+    /// <summary>Clamps a position so it stays within a monitor's visible area
+    /// (the work area: the taskbar is excluded, panes never hide behind it).</summary>
     public System.Windows.Point ClampToMonitor(System.Windows.Point point, System.Windows.Size size, MonitorInfo monitor)
     {
-        double x = Math.Max(monitor.Bounds.Left, Math.Min(point.X, monitor.Bounds.Right - size.Width));
-        double y = Math.Max(monitor.Bounds.Top, Math.Min(point.Y, monitor.Bounds.Bottom - size.Height));
+        var area = monitor.WorkArea.IsEmpty ? monitor.Bounds : monitor.WorkArea;
+        double x = Math.Max(area.Left, Math.Min(point.X, area.Right - size.Width));
+        double y = Math.Max(area.Top, Math.Min(point.Y, area.Bottom - size.Height));
         // If the pane is larger than the monitor, center it
-        if (size.Width > monitor.Bounds.Width) x = monitor.Bounds.Left + (monitor.Bounds.Width - size.Width) / 2;
-        if (size.Height > monitor.Bounds.Height) y = monitor.Bounds.Top + (monitor.Bounds.Height - size.Height) / 2;
+        if (size.Width > area.Width) x = area.Left + (area.Width - size.Width) / 2;
+        if (size.Height > area.Height) y = area.Top + (area.Height - size.Height) / 2;
         return new System.Windows.Point(x, y);
     }
 }
