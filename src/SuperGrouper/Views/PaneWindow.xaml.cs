@@ -150,16 +150,22 @@ public partial class PaneWindow : Window
             NavBar.Visibility = Visibility.Collapsed;
             ResizeThumb.Visibility = Visibility.Collapsed;
             // The pane had been expanded upward (no room below): the bar
-            // goes back to its original position.
+            // goes back to its original position, gap from the taskbar
+            // included. The taskbar-edge snap is only for the other cases
+            // (e.g. a pane restored already expanded after a restart),
+            // otherwise it would override the original position.
             if (_shiftedForExpand && !double.IsNaN(_collapsedTop))
             {
                 Top = _collapsedTop;
                 _shiftedForExpand = false;
             }
-            // Pane at the edge of the taskbar: the bar goes flush with it
-            // (0 px). This also fixes the case of a pane restored expanded
-            // after a restart, which otherwise would leave the bar at the top.
-            SnapBarToTaskbarEdge(expandedBottom);
+            else
+            {
+                // Pane at the edge of the taskbar: the bar goes flush with it
+                // (0 px). This also fixes the case of a pane restored expanded
+                // after a restart, which otherwise would leave the bar at the top.
+                SnapBarToTaskbarEdge(expandedBottom);
+            }
         }
         UpdateToggleButton();
     }
