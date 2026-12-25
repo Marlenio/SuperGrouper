@@ -128,7 +128,7 @@ public partial class PaneWindow : Window
         if (_vm.IsOpen)
         {
             ContentArea.Visibility = Visibility.Visible;
-            SearchBar.Visibility = Visibility.Visible;
+            SearchBar.Visibility = _vm.Config.ShowSearchBar ? Visibility.Visible : Visibility.Collapsed;
             ResizeThumb.Visibility = Visibility.Visible;
             if (_vm is DirectoryPaneViewModel) NavBar.Visibility = Visibility.Visible;
             // Valid dimensions: never those of the closed bar (34 px)
@@ -243,6 +243,15 @@ public partial class PaneWindow : Window
     {
         ToggleButton.Content = _vm.IsOpen ? "▾" : "▸";
         ToggleButton.ToolTip = LocalizationService.Instance.Get(_vm.IsOpen ? "Pane_Collapse" : "Pane_Expand");
+    }
+
+    /// <summary>Shows or hides the bottom search bar according to the
+    /// configuration (also used by the real-time preview of the
+    /// customization window).</summary>
+    public void UpdateSearchBarVisibility()
+    {
+        if (_vm.IsOpen)
+            SearchBar.Visibility = _vm.Config.ShowSearchBar ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdatePathText(DirectoryPaneViewModel dvm)
@@ -566,6 +575,7 @@ public partial class PaneWindow : Window
         var ok = dialog.ShowDialog() == true;
         // Always update: if cancelled, the dialog has already restored the original values
         UpdateAppearance();
+        UpdateSearchBarVisibility();
         if (ok)
         {
             ApplyViewMode();

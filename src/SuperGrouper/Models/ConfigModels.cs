@@ -57,6 +57,9 @@ public class PaneConfig
     public bool RoundedCorners { get; set; } = true;
     public bool ShowBorder { get; set; } = true;
     public bool ShowFileNames { get; set; } = true;
+
+    /// <summary>Shows the bottom search bar inside the pane.</summary>
+    public bool ShowSearchBar { get; set; } = true;
     public double FontSize { get; set; } = 12;
 
     // ---- Display and sorting ----
@@ -104,6 +107,7 @@ public class PaneConfig
         RoundedCorners = other.RoundedCorners;
         ShowBorder = other.ShowBorder;
         ShowFileNames = other.ShowFileNames;
+        ShowSearchBar = other.ShowSearchBar;
         FontSize = other.FontSize;
         CollapseMode = other.CollapseMode;
         AutoCollapseOnMouseLeave = other.AutoCollapseOnMouseLeave;

@@ -111,6 +111,25 @@ public sealed class ConfigServiceTests : IDisposable
         Assert.Equal(0.5, reloaded.IconScale);
     }
 
+    [Fact]
+    public void SaveLayout_ThenLoad_PreservesShowSearchBar()
+    {
+        var layout = new LayoutConfig();
+        layout.Panes.Add(new PaneConfig
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = "Senza ricerca",
+            ShowSearchBar = false
+        });
+
+        ConfigService.SaveLayout(layout);
+        var loaded = ConfigService.LoadLayout();
+
+        Assert.False(loaded.Panes[0].ShowSearchBar);
+        // Default for panes saved without the field: bar visible
+        Assert.True(new PaneConfig().ShowSearchBar);
+    }
+
     // ---------- Recovery from failures ----------
 
     [Fact]
