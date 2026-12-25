@@ -154,7 +154,9 @@
                          KeyDown="Items_KeyDown">
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal"/>
+                            <!-- Icons centered in the pane: the panel is sized to
+                                 its content and centered in the available width -->
+                            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
                         </ItemsPanelTemplate>
                     </ListBox.ItemsPanel>
                     <ListBox.ItemContainerStyle>

@@ -232,6 +232,8 @@ public partial class PaneWindow : Window
         {
             factory = new FrameworkElementFactory(typeof(WrapPanel));
             factory.SetValue(WrapPanel.OrientationProperty, Orientation.Horizontal);
+            // Icons centered in the pane (same as the initial XAML template)
+            factory.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
             ItemsList.ItemTemplate = (DataTemplate)FindResource("IconItemTemplate");
         }
         ItemsList.ItemsPanel = new ItemsPanelTemplate { VisualTree = factory };
