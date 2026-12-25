@@ -118,6 +118,8 @@
   "PaneSettings_ShowBorder": "Show border",
   "PaneSettings_ShowNames": "Show names",
   "PaneSettings_ShowSearchBar": "Show search bar",
+  "PaneSettings_SingleClick": "Open items with one click",
+  "PaneSettings_SingleClickTip": "Launch pane items with a single mouse click instead of a double click.",
   "PaneSettings_FontSize": "Font size",
   "PaneSettings_CollapseMode": "Compact mode",
   "Collapse_Manual": "Manual (click)",

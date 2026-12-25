@@ -60,6 +60,9 @@ public class PaneConfig
 
     /// <summary>Shows the bottom search bar inside the pane.</summary>
     public bool ShowSearchBar { get; set; } = true;
+
+    /// <summary>Launches items with a single mouse click instead of a double click.</summary>
+    public bool SingleClickOpen { get; set; }
     public double FontSize { get; set; } = 12;
 
     // ---- Display and sorting ----
@@ -108,6 +111,7 @@ public class PaneConfig
         ShowBorder = other.ShowBorder;
         ShowFileNames = other.ShowFileNames;
         ShowSearchBar = other.ShowSearchBar;
+        SingleClickOpen = other.SingleClickOpen;
         FontSize = other.FontSize;
         CollapseMode = other.CollapseMode;
         AutoCollapseOnMouseLeave = other.AutoCollapseOnMouseLeave;

@@ -17,6 +17,10 @@ Reliability, taskbar-aware collapsible panes and per-item customization.
   and export/import.
 - Per-pane option **"Show search bar"** in the Customize dialog; hiding
   the bar clears any active filter so items never disappear silently.
+- Per-pane option **"Open items with one click"** in the Customize dialog:
+  items launch with a single mouse click instead of a double click
+  (drag-to-reorder is unaffected; a double click never launches the same
+  item twice).
 - Icons are centered in the pane content area.
 - Thin scrollbars (8 px, no arrows) in panes and dialogs.
 - Work-area awareness: panes never rest below the taskbar; a pane close

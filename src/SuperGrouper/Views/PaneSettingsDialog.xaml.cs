@@ -46,6 +46,7 @@ public partial class PaneSettingsDialog : Window
         BorderCheck.IsChecked = config.ShowBorder;
         NamesCheck.IsChecked = config.ShowFileNames;
         SearchBarCheck.IsChecked = config.ShowSearchBar;
+        SingleClickCheck.IsChecked = config.SingleClickOpen;
         AutoCollapseCheck.IsChecked = config.AutoCollapseOnMouseLeave;
         ExpandDelayBox.Text = config.ExpandDelayMs.ToString();
         CollapseDelayBox.Text = config.CollapseDelayMs.ToString();
@@ -81,6 +82,8 @@ public partial class PaneSettingsDialog : Window
         NamesCheck.Unchecked += (s, e) => ApplyLive();
         SearchBarCheck.Checked += (s, e) => ApplyLive();
         SearchBarCheck.Unchecked += (s, e) => ApplyLive();
+        SingleClickCheck.Checked += (s, e) => ApplyLive();
+        SingleClickCheck.Unchecked += (s, e) => ApplyLive();
         AutoCollapseCheck.Checked += (s, e) => ApplyLive();
         AutoCollapseCheck.Unchecked += (s, e) => ApplyLive();
         CollapseModeCombo.SelectionChanged += (s, e) => { UpdateAutoCollapseEnabled(); ApplyLive(); };
@@ -147,6 +150,7 @@ public partial class PaneSettingsDialog : Window
         // filtered: the search is cleared together with the bar.
         if (!config.ShowSearchBar && !string.IsNullOrEmpty(_vm.SearchText))
             _vm.SearchText = "";
+        config.SingleClickOpen = SingleClickCheck.IsChecked == true;
         config.AutoCollapseOnMouseLeave = AutoCollapseCheck.IsChecked == true;
         if (CollapseModeCombo.SelectedItem is ComboBoxItem { Tag: CollapseMode mode })
             config.CollapseMode = mode;

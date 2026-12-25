@@ -130,6 +130,25 @@ public sealed class ConfigServiceTests : IDisposable
         Assert.True(new PaneConfig().ShowSearchBar);
     }
 
+    [Fact]
+    public void SaveLayout_ThenLoad_PreservesSingleClickOpen()
+    {
+        var layout = new LayoutConfig();
+        layout.Panes.Add(new PaneConfig
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = "Single click",
+            SingleClickOpen = true
+        });
+
+        ConfigService.SaveLayout(layout);
+        var loaded = ConfigService.LoadLayout();
+
+        Assert.True(loaded.Panes[0].SingleClickOpen);
+        // Default for panes saved without the field: double click
+        Assert.False(new PaneConfig().SingleClickOpen);
+    }
+
     // ---------- Recovery from failures ----------
 
     [Fact]

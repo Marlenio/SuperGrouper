@@ -118,6 +118,8 @@
   "PaneSettings_ShowBorder": "Mostra bordo",
   "PaneSettings_ShowNames": "Mostra nomi",
   "PaneSettings_ShowSearchBar": "Mostra barra di ricerca",
+  "PaneSettings_SingleClick": "Apri gli elementi con un clic",
+  "PaneSettings_SingleClickTip": "Avvia gli elementi del riquadro con un singolo clic del mouse, invece del doppio clic.",
   "PaneSettings_FontSize": "Dimensione caratteri",
   "PaneSettings_CollapseMode": "Modalità compatta",
   "Collapse_Manual": "Manuale (clic)",

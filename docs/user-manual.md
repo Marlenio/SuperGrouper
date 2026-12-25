@@ -62,6 +62,13 @@ The bottom bar of a pane filters its icons by name as you type. It can be
 hidden per pane from **Customize** ("Show search bar"); hiding it clears
 any active filter.
 
+## Single-click or double-click
+
+By default items open with a **double click**. From **Customize** you can
+enable **"Open items with one click"** per pane: a single click launches
+the item. Dragging icons (reordering) is unaffected, and a double click
+never launches the same item twice.
+
 ## Collapsible panes and the taskbar
 
 A pane reduced to its title bar expands downward; if it would not fit

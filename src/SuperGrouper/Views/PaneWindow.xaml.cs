@@ -589,12 +589,42 @@ public partial class PaneWindow : Window
         }
     }
 
-    // ---- Items: double-click ----
+    // ---- Items: double-click (or single-click with SingleClickOpen) ----
 
     private void Items_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
+        // With single-click mode the item was already launched on mouse-up:
+        // handling the double-click too would open it twice.
+        if (_vm.Config.SingleClickOpen) return;
         if (ItemsList.SelectedItem is PaneItemViewModel item)
             _vm.OpenItem(item);
+    }
+
+    private ListBoxItem? _itemDownContainer;
+    private PaneItemViewModel? _lastSingleClickItem;
+    private DateTime _lastSingleClickTime;
+
+    /// <summary>Single-click launch (when enabled in the Customize dialog):
+    /// the item opens on mouse-up if the press started and ended on the same
+    /// item without a drag. A short debounce prevents a double click from
+    /// launching the same item twice.</summary>
+    private void Item_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_vm.Config.SingleClickOpen || e.ChangedButton != MouseButton.Left) return;
+        if (sender is not ListBoxItem container || container != _itemDownContainer) return;
+        if (container.DataContext is not PaneItemViewModel item) return;
+
+        var pos = e.GetPosition(null);
+        if (Math.Abs(pos.X - _itemDragStart.X) >= SystemParameters.MinimumHorizontalDragDistance ||
+            Math.Abs(pos.Y - _itemDragStart.Y) >= SystemParameters.MinimumVerticalDragDistance)
+            return; // it was a drag (reordering), not a click
+
+        var now = DateTime.UtcNow;
+        if (ReferenceEquals(item, _lastSingleClickItem) && (now - _lastSingleClickTime).TotalMilliseconds < 500)
+            return;
+        _lastSingleClickItem = item;
+        _lastSingleClickTime = now;
+        _vm.OpenItem(item);
     }
 
     // ---- Manual reordering of icons inside the pane (drag & drop) ----
@@ -604,6 +634,7 @@ public partial class PaneWindow : Window
     private void Item_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         _itemDragStart = e.GetPosition(null);
+        _itemDownContainer = sender as ListBoxItem;
     }
 
     private void Item_PreviewMouseMove(object sender, MouseEventArgs e)

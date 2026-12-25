@@ -86,6 +86,9 @@
                       Content="{Binding [PaneSettings_ShowNames], Source={x:Static loc:Loc.Instance}}"/>
             <CheckBox x:Name="SearchBarCheck" Margin="0,6,0,0"
                       Content="{Binding [PaneSettings_ShowSearchBar], Source={x:Static loc:Loc.Instance}}"/>
+            <CheckBox x:Name="SingleClickCheck" Margin="0,6,0,0"
+                      ToolTip="{Binding [PaneSettings_SingleClickTip], Source={x:Static loc:Loc.Instance}}"
+                      Content="{Binding [PaneSettings_SingleClick], Source={x:Static loc:Loc.Instance}}"/>
             <CheckBox x:Name="AutoCollapseCheck" Margin="0,6,0,0"
                       ToolTip="{Binding [PaneSettings_AutoCollapseTip], Source={x:Static loc:Loc.Instance}}"
                       Content="{Binding [PaneSettings_AutoCollapse], Source={x:Static loc:Loc.Instance}}"/>

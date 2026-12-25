@@ -46,6 +46,8 @@ directory (local, network, UNC or synced cloud).
   if the pane was resting on it).
 - **Quick search**: optional bottom search bar per pane (filter by name);
   it can be disabled from the Customize dialog.
+- **Single-click launch**: optional per-pane mode (Customize dialog) that
+  opens items with one mouse click instead of a double click.
 - **Multi-monitor**: detection, per-monitor DPI, associated monitor saved,
   relocation if the monitor is disconnected, off-screen protection.
 - **System tray icon** with a full menu.

@@ -167,6 +167,7 @@
                             <!-- Manual reordering of icons inside the pane -->
                             <Setter Property="AllowDrop" Value="True"/>
                             <EventSetter Event="PreviewMouseLeftButtonDown" Handler="Item_PreviewMouseLeftButtonDown"/>
+                            <EventSetter Event="PreviewMouseLeftButtonUp" Handler="Item_PreviewMouseLeftButtonUp"/>
                             <EventSetter Event="PreviewMouseMove" Handler="Item_PreviewMouseMove"/>
                             <EventSetter Event="DragOver" Handler="Item_DragOver"/>
                             <EventSetter Event="Drop" Handler="Item_Drop"/>
