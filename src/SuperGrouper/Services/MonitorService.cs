@@ -8,6 +8,10 @@ public sealed class MonitorInfo
 {
     public required string Id { get; init; }
     public required System.Windows.Rect Bounds { get; init; }
+
+    /// <summary>Monitor area minus the taskbar/docked bars (rcWork).</summary>
+    public System.Windows.Rect WorkArea { get; init; } = System.Windows.Rect.Empty;
+
     public bool IsPrimary { get; init; }
     public double DpiX { get; init; } = 96;
     public double DpiY { get; init; } = 96;
@@ -44,6 +48,7 @@ public sealed class MonitorService
                     {
                         Id = $"{mi.rcMonitor.Left},{mi.rcMonitor.Top},{mi.rcMonitor.Width},{mi.rcMonitor.Height}",
                         Bounds = new System.Windows.Rect(mi.rcMonitor.Left, mi.rcMonitor.Top, mi.rcMonitor.Width, mi.rcMonitor.Height),
+                        WorkArea = new System.Windows.Rect(mi.rcWork.Left, mi.rcWork.Top, mi.rcWork.Width, mi.rcWork.Height),
                         IsPrimary = (mi.dwFlags & 1) != 0,
                         DpiX = dpiX,
                         DpiY = dpiY

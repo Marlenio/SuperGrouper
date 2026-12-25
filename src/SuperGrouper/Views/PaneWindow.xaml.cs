@@ -143,6 +143,7 @@ public partial class PaneWindow : Window
             // Closed pane: simple bar (title bar only), width unchanged
             _savedWidth = Width;
             _savedHeight = Height;
+            double expandedBottom = Top + Height; // bottom edge before compacting
             Height = PaneViewModelBase.TitleBarHeight;
             ContentArea.Visibility = Visibility.Collapsed;
             SearchBar.Visibility = Visibility.Collapsed;
@@ -155,15 +156,45 @@ public partial class PaneWindow : Window
                 Top = _collapsedTop;
                 _shiftedForExpand = false;
             }
+            // Pane at the edge of the taskbar: the bar goes flush with it
+            // (0 px). This also fixes the case of a pane restored expanded
+            // after a restart, which otherwise would leave the bar at the top.
+            SnapBarToTaskbarEdge(expandedBottom);
         }
         UpdateToggleButton();
     }
 
+    /// <summary>Work area of the monitor (taskbar excluded); falls back to
+    /// the full monitor bounds when it is not available.</summary>
+    private static Rect WorkAreaOf(MonitorInfo monitor)
+        => monitor.WorkArea.IsEmpty ? monitor.Bounds : monitor.WorkArea;
+
+    /// <summary>
+    /// When compacting, if the expanded pane touched the lower edge of the
+    /// work area (taskbar), the bar is placed flush with that edge.
+    /// </summary>
+    private void SnapBarToTaskbarEdge(double expandedBottom)
+    {
+        try
+        {
+            var monitor = _owner.Monitors.FindMonitorContaining(
+                new Point(Left + Width / 2, Top + PaneViewModelBase.TitleBarHeight / 2));
+            var work = WorkAreaOf(monitor);
+            double gap = work.Bottom - expandedBottom;
+            if (gap is >= -24 and <= 24)
+                Top = work.Bottom - PaneViewModelBase.TitleBarHeight;
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Posizionamento barra: " + ex.Message);
+        }
+    }
+
     /// <summary>
     /// A collapsed pane expands downward from the bar; if the expanded pane
-    /// would go past the bottom of the monitor, it grows upward instead
-    /// (bottom edge aligned with the monitor). If there is no room upward
-    /// either, it is pinned to the top of the monitor.
+    /// would go past the lower edge of the work area (taskbar), it grows
+    /// upward instead (bottom edge flush with the work area, 0 px from the
+    /// taskbar). If there is no room upward either, it is pinned to the top.
     /// </summary>
     private void ExpandUpwardIfItDoesNotFitBelow()
     {
@@ -171,11 +202,11 @@ public partial class PaneWindow : Window
         {
             var monitor = _owner.Monitors.FindMonitorContaining(
                 new Point(Left + Width / 2, Top + PaneViewModelBase.TitleBarHeight / 2));
-            var bounds = monitor.Bounds;
-            if (Top + Height <= bounds.Bottom) { _shiftedForExpand = false; return; }
+            var work = WorkAreaOf(monitor);
+            if (Top + Height <= work.Bottom) { _shiftedForExpand = false; return; }
 
-            double newTop = bounds.Bottom - Height;
-            if (newTop < bounds.Top) newTop = bounds.Top; // too tall even upward: pin to top
+            double newTop = work.Bottom - Height;
+            if (newTop < work.Top) newTop = work.Top; // too tall even upward: pin to top
             if (newTop < Top)
             {
                 _collapsedTop = Top;
