@@ -9,7 +9,10 @@ namespace SuperGrouper.Services;
 /// </summary>
 public static class SingleInstanceSignal
 {
-    private const string SignalName = @"Global\SuperGrouper.ShowSignal";
+    // Local (session) namespace: creating objects in the Global namespace requires
+    // SeCreateGlobalPrivilege, which a standard user does not have, and the
+    // instance guard is per user anyway.
+    private const string SignalName = @"Local\SuperGrouper.ShowSignal";
 
     /// <summary>To be called from the already-running instance (background thread).</summary>
     public static void WaitForSignal(Action onSignal)

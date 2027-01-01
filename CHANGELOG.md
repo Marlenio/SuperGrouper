@@ -2,7 +2,53 @@
 
 All notable changes to this project are documented in this file.
 
-## [2.3.0] - 2027-01-01
+## [0.2.4.0] - 2027-01-01
+
+A hardening release: the whole source base was reviewed line by line and every
+finding was fixed. Nothing here changes how the application looks — what changes
+is what happens on a scaled display, a huge directory, a network share or a crash.
+
+### Fixed
+
+- **Configuration safety**: saves are serialized on the UI thread and written on a
+  background worker with per-file locking, `Flush(flushToDisk)`, a last-known-good
+  snapshot and per-file recovery; a file written by a newer version is never
+  overwritten, orphan `.tmp` files are cleaned up, and a reload that would empty
+  the desktop is confirmed first.
+- **Scaled displays (DPI)**: monitor rectangles (physical pixels) are converted to
+  WPF units before being compared, so on a display at 125% or 150% panes stay
+  inside the visible area and the upward expansion triggers correctly.
+- **Drag & drop**: `DoDragDrop` is guarded against COM failures, reordering is
+  offered only between items of the same pane, external drops respect the pane
+  lock, and a drop that skips existing files now reports how many items were
+  processed, skipped or failed.
+- **Modal dialogs**: the pane is raised above the application windows while a
+  dialog is open (otherwise the interface looked frozen behind other windows) and
+  restored afterwards; the rename dialog now really focuses the text box.
+- **Directory panes**: enormous directories are listed up to a limit with a
+  visible notice instead of hanging, enumeration is cancellable, copy/move
+  operations honour cancellation and refuse runaway directory trees and links.
+- **Settings**: numeric fields are validated and reported instead of being
+  silently replaced with defaults; auto-start is applied only after the settings
+  are really accepted; a rejected shortcut no longer leaves the application
+  without any hotkey; theme defaults keep their alpha channel so customized
+  panes keep following theme changes.
+- **Integration and resources**: the desktop-layer placement verifies its own
+  success and retries against Progman, the window frame is refreshed after the
+  style change, `explorer` process handles are released, the file watcher uses a
+  64 KB buffer and rearms itself with backoff after an error, the instance guard
+  uses the session namespace (no privilege required), and the icon cache caches
+  failures too and loads custom images from a stream so paths containing `#`
+  or `%` work.
+
+### Added
+
+- Long path support (`longPathAware`) in the application manifest.
+- 31 new automated tests covering copy/move safety, reparse points, DPI
+  conversion, monitor clamping and color comparison: the Release suite now
+  contains **113 passing tests**.
+
+## [0.2.3.0] - 2027-01-01
 
 ### Fixed and improved
 

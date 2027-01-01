@@ -90,9 +90,10 @@ public sealed class MainViewModel : ViewModelBase
     private bool RegisterHotkeys(SettingsConfig? settings = null)
     {
         var config = settings ?? Settings;
-        _hotkeys?.Dispose();
-        _hotkeys = null;
 
+        // The new service is registered BEFORE the old one is released: disposing
+        // first would leave the application without any shortcut when the new
+        // combination is rejected (already taken by another application).
         var service = new HotkeyService();
         string? failed = null;
         service.TogglePressed += ToggleVisibility;
@@ -106,12 +107,16 @@ public sealed class MainViewModel : ViewModelBase
         if (!ok)
         {
             service.Dispose();
+            // The previous registration is still active: the user keeps working
+            // shortcuts and is told once, by this method, how to fix the conflict.
             if (failed != null)
                 ShowError(string.Format(LocalizationService.Instance.Get("Settings_HotkeyConflict"), failed));
             return false;
         }
 
+        var previous = _hotkeys;
         _hotkeys = service;
+        previous?.Dispose();
         return true;
     }
 
@@ -564,16 +569,16 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
-    public void UpdateSettings(SettingsConfig newSettings)
+    /// <summary>Commits new settings. Returns false when they could not be
+    /// applied (a shortcut already taken by another application): the caller must
+    /// not touch anything else, so the registry and settings.json stay consistent.</summary>
+    public bool UpdateSettings(SettingsConfig newSettings)
     {
         // Register the candidate shortcuts before committing the settings.
-        // If registration fails, restore the previous hotkeys and do not save
-        // a configuration that the application cannot actually use.
-        if (!RegisterHotkeys(newSettings))
-        {
-            RegisterHotkeys();
-            return;
-        }
+        // If registration fails, the previous hotkeys stay active and nothing is
+        // saved: a configuration the application cannot use is never persisted.
+        // RegisterHotkeys already reported the conflict to the user.
+        if (!RegisterHotkeys(newSettings)) return false;
 
         Settings = newSettings;
         SaveSettingsNow();
@@ -590,17 +595,64 @@ public sealed class MainViewModel : ViewModelBase
             string newDefault = dark ? "#FF202326" : "#FFC8C8C8";
             foreach (var vm in Panes)
             {
-                if (!vm.Config.BackgroundColor.Equals(oldDefault, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!SameColorIgnoringAlpha(vm.Config.BackgroundColor, oldDefault)) continue;
                 vm.Config.BackgroundColor = newDefault;
                 vm.Config.BorderColor = newDefault;
                 vm.NotifyConfigChanged();
             }
             _lastThemeDark = dark;
         }
+
+        return true;
+    }
+
+    /// <summary>Compares two hex colors ignoring the alpha channel: older
+    /// configurations store #RRGGBB while the theme defaults are #AARRGGBB, and a
+    /// strict comparison would stop those panes from following theme changes.</summary>
+    internal static bool SameColorIgnoringAlpha(string? a, string? b)
+    {
+        static string Normalize(string? c)
+        {
+            if (string.IsNullOrWhiteSpace(c)) return string.Empty;
+            c = c.Trim();
+            if (c[0] == '#') c = c[1..];
+            return c.Length == 8 ? c[2..] : c;
+        }
+        string na = Normalize(a), nb = Normalize(b);
+        return na.Length == nb.Length && na.Equals(nb, StringComparison.OrdinalIgnoreCase);
     }
 
     private void ReloadAll()
     {
+        SettingsConfig loadedSettings = Settings;
+        LayoutConfig loadedLayout = Layout;
+        try
+        {
+            loadedSettings = ConfigService.LoadSettings();
+            loadedLayout = ConfigService.LoadLayout();
+        }
+        catch (Exception ex)
+        {
+            _log.Error("Reload failed: the current configuration is kept", ex);
+            ShowError(LocalizationService.Instance.Get("Config_ReloadFailed"));
+            return;
+        }
+
+        // A reload that yields no panes while panes are on screen is almost
+        // always a read/recovery failure: the user is asked before the desktop
+        // is emptied, otherwise the next save would confirm the loss.
+        if (loadedLayout.Panes.Count == 0 && Panes.Count > 0)
+        {
+            bool accept = Confirm(
+                LocalizationService.Instance.Get("Config_ReloadTitle"),
+                LocalizationService.Instance.Get("Config_ReloadEmpty"));
+            if (!accept)
+            {
+                _log.Warn("Reload discarded: the imported configuration has no panes.");
+                return;
+            }
+        }
+
         // Closes all pane windows and reloads from file. The flag prevents
         // Closed handlers from treating this reload as user deletion.
         _reloading = true;
@@ -616,8 +668,8 @@ public sealed class MainViewModel : ViewModelBase
             _reloading = false;
         }
 
-        Settings = ConfigService.LoadSettings();
-        Layout = ConfigService.LoadLayout();
+        Settings = loadedSettings;
+        Layout = loadedLayout;
         LocalizationService.Instance.ApplyLanguage(Settings.Language);
         // Re-apply the keyboard shortcuts too: after an import they would
         // stay the old ones until the next restart.
@@ -635,6 +687,10 @@ public sealed class MainViewModel : ViewModelBase
     {
         try
         {
+            // The monitor list is cached for the drag/snap hot paths: this check
+            // must read the real state, otherwise a resolution or monitor change
+            // would never be seen.
+            Monitors.InvalidateCache();
             var current = Monitors.GetMonitors().Select(m => m.Signature).ToList();
             if (current.SequenceEqual(_lastMonitorIds)) return;
             _lastMonitorIds = current;
@@ -652,10 +708,16 @@ public sealed class MainViewModel : ViewModelBase
         foreach (var vm in Panes.ToList())
         {
             if (!_windows.TryGetValue(vm.Id, out var window)) continue;
+            // A collapsed pane occupies only the title bar: clamping it with the
+            // height of the expanded area would push the bar away from the edge
+            // it is resting on (for example the taskbar).
+            double height = vm.IsOpen
+                ? Math.Max(vm.Config.Height, window.ActualHeight)
+                : PaneViewModelBase.TitleBarHeight;
             var monitor = Monitors.ResolveMonitor(vm.Config.MonitorId,
-                new Point(vm.Config.X + vm.Config.Width / 2.0, vm.Config.Y + vm.Config.Height / 2.0));
+                new Point(vm.Config.X + vm.Config.Width / 2.0, vm.Config.Y + height / 2.0));
             var clamped = Monitors.ClampToMonitor(new Point(vm.Config.X, vm.Config.Y),
-                new Size(vm.Config.Width, vm.Config.Height), monitor);
+                new Size(Math.Max(vm.Config.Width, window.ActualWidth), height), monitor);
             window.Left = clamped.X;
             window.Top = clamped.Y;
         }

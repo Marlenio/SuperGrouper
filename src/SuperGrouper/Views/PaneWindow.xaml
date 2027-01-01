@@ -220,8 +220,10 @@
             </Grid>
 
             <!-- ===== Search ===== -->
-            <!-- Background set in code-behind (UpdateAppearance): shade of the pane background -->
-            <Border x:Name="SearchBar" Grid.Row="3" Margin="4,0,4,4" CornerRadius="4">
+            <!-- Background set in code-behind (UpdateAppearance): shade of the pane background.
+                 The right margin leaves room for the resize handle: sharing the same corner
+                 made the end of the search box unreachable. -->
+            <Border x:Name="SearchBar" Grid.Row="3" Margin="4,0,20,4" CornerRadius="4">
                 <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0"
                          FontSize="11.5" Padding="6,3" Foreground="{Binding TitleColor, Converter={StaticResource BrushConv}}"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"

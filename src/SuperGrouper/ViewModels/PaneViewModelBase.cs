@@ -171,9 +171,16 @@ public abstract class PaneViewModelBase : ViewModelBase
     public virtual void MoveItem(PaneItemViewModel? item, int delta)
     {
         if (item == null || Config.Kind != PaneKind.Virtual) return;
+        // The move follows the VISIBLE order: with an active search filter,
+        // "down" must reach the next item the user can see, not the next entry
+        // of the unfiltered list.
+        int visible = ItemsView.IndexOf(item);
+        if (visible < 0) return;
+        int targetVisible = visible + delta;
+        if (targetVisible < 0 || targetVisible >= ItemsView.Count) return;
         int index = Items.IndexOf(item);
-        int target = index + delta;
-        if (index < 0 || target < 0 || target >= Items.Count) return;
+        int target = Items.IndexOf(ItemsView[targetVisible]);
+        if (index < 0 || target < 0) return;
         // With a different sorting the manual move would not be visible:
         // switch to manual (same behavior as MoveItemTo).
         if (Config.SortField != SortField.Manual) SortField = SortField.Manual;

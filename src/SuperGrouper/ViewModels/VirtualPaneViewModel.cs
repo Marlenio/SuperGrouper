@@ -28,6 +28,10 @@ public sealed class VirtualPaneViewModel : PaneViewModelBase
         base.RemoveItem(item);
         // Persists the removal of the reference (otherwise it would reappear on restart)
         Config.Items = Items.Select(i => i.Path).ToList();
+        // The customization belongs to the reference: without this the override
+        // record would stay in layout.json forever, and re-adding the same path
+        // would silently resurrect an icon or label the user deleted long ago.
+        if (item != null) Config.ItemOverrides.Remove(item.Path);
     }
 
     public override void MoveItem(PaneItemViewModel? item, int delta)

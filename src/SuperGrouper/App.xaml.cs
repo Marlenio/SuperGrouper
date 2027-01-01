@@ -48,7 +48,10 @@ public partial class App : System.Windows.Application
         _log.Info("SuperGrouper " + AppInfo.FullVersion + " started");
 
         // Single instance: if another instance is running, notify it and exit.
-        _instanceMutex = new Mutex(true, @"Global\SuperGrouper.SingoloInstance", out _mutexOwned);
+        // The Local (session) namespace is used on purpose: the Global namespace
+        // requires SeCreateGlobalPrivilege, which a standard user does not have,
+        // and the guard is per user anyway.
+        _instanceMutex = new Mutex(true, @"Local\SuperGrouper.SingleInstance", out _mutexOwned);
         if (!_mutexOwned)
         {
             _log.Info("Another instance is running: closing.");
@@ -114,7 +117,7 @@ public partial class App : System.Windows.Application
 /// <summary>Application version and metadata.</summary>
 public static class AppInfo
 {
-    public const string Version = "2.3.0.0";
+    public const string Version = "0.2.4.0";
     public const string Name = "SuperGrouper";
 
     public static string FullVersion
@@ -122,7 +125,7 @@ public static class AppInfo
         get
         {
             // The assembly version is already the full 4-part version
-            // (2.3.0.0): note that Version.Build is the THIRD field, so
+            // (0.2.4.0): note that Version.Build is the THIRD field, so
             // concatenating Version + Build would produce a wrong number.
             var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             return v != null ? v.ToString() : Version;

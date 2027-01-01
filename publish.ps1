@@ -3,11 +3,11 @@
     Publishes SuperGrouper for win-x64 in two variants:
     self-contained (no runtime required) and framework-dependent (requires .NET 10 Desktop Runtime).
 .DESCRIPTION
-    Publish script for SuperGrouper 2.3.0.
+    Publish script for SuperGrouper 0.2.4.0.
     Creates in dist\:
-      - publish\ + SuperGrouper_2.3.0_Windows_x64.zip (self-contained)
-      - publish_no_runtime\ + SuperGrouper_2.3.0_Windows_x64_no_runtime.zip (framework-dependent)
-      - SuperGrouper_2.3.0_Source.zip (sources, excluding dist/bin/obj)
+      - publish\ + SuperGrouper_0.2.4.0_Windows_x64.zip (self-contained)
+      - publish_no_runtime\ + SuperGrouper_0.2.4.0_Windows_x64_no_runtime.zip (framework-dependent)
+      - SuperGrouper_0.2.4.0_Source.zip (sources, excluding dist/bin/obj)
     Usage:  .\publish.ps1
     Requires the .NET 10 SDK installed (C:\Program Files\dotnet).
 #>

@@ -1,4 +1,4 @@
-# Known limitations — SuperGrouper 2.3.0
+# Known limitations — SuperGrouper 0.2.4.0
 
 ## Desktop integration
 
@@ -25,6 +25,15 @@
   retries; there is no offline queue of contents.
 - Synchronized cloud directories (e.g. OneDrive): "online-only" files may
   need to be downloaded before being listed with their real size.
+- A directory pane lists at most **10,000 entries**: beyond that the listing is
+  truncated and the pane shows a notice, instead of spending minutes and memory
+  on a collection nobody can scroll through.
+- Deleting from a directory pane always goes through the **Recycle Bin**. Where
+  the Recycle Bin does not exist (network shares, UNC paths, some cloud or
+  removable locations) the deletion is **refused** rather than performed
+  permanently: copy the item to a local drive first, then delete it there.
+- Recursive copy refuses links/reparse points and directory trees deeper than
+  64 levels, to avoid copying a folder into itself.
 
 ## Interface
 

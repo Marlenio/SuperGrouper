@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![AI Assisted](https://img.shields.io/badge/Development-AI_Assisted-purple)
 
-**Version 2.3.0** — A pane-based desktop organizer for Windows.
+**Version 0.2.4.0** — A pane-based desktop organizer for Windows.
 
 SuperGrouper lets you organize the desktop into persistent panes that live
 on the desktop itself (behind windows, above the wallpaper), containing
@@ -12,7 +12,7 @@ directory (local, network, UNC or synced cloud).
 
 ---
 
-## Features (2.3.0)
+## Features (0.2.4.0)
 
 - **Two types of pane**
   - *Virtual*: contains only references to content; the original files are
@@ -21,9 +21,11 @@ directory (local, network, UNC or synced cloud).
   - *Directory pane*: shows the real content of a local, network, UNC or cloud
     directory, with automatic updates (FileSystemWatcher +
     periodic updates + manual). It does not hang if the network is unreachable.
-- **Desktop integration**: panes are child windows of the desktop
-  (Progman/WorkerW), absent from the taskbar and Alt+Tab, and usable with Win+D.
-  Alternative fallback mode if direct integration is not available.
+    Enormous directories are listed up to a bounded number of entries, with a
+    notice, so the interface always stays responsive.
+- **Desktop integration**: panes live on the desktop layer (just above the
+  Progman/WorkerW host window), absent from the taskbar and Alt+Tab, and usable
+  with Win+D. Alternative fallback mode if direct integration is not available.
 - **Pane management**: create, rename, delete, duplicate, move, resize,
   lock; title bar, context menu, scrollbar, optional snap.
 - **Drag & drop**: files, folders, shortcuts, URLs. Double-click opens with the
@@ -70,8 +72,8 @@ Two distribution variants are available:
 
 | Variant | Archive | Runtime |
 |---------|---------|---------|
-| Self-contained | `SuperGrouper_2.3.0_Windows_x64.zip` (~67 MB) | None: the .NET 10 runtime is included |
-| Without runtime | `SuperGrouper_2.3.0_Windows_x64_no_runtime.zip` (~0.2 MB) | Requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) |
+| Self-contained | `SuperGrouper_0.2.4.0_Windows_x64.zip` (~67 MB) | None: the .NET 10 runtime is included |
+| Without runtime | `SuperGrouper_0.2.4.0_Windows_x64_no_runtime.zip` (~0.2 MB) | Requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) |
 
 ## Installation
 

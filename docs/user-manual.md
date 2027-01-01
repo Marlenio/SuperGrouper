@@ -1,4 +1,4 @@
-# User Manual — SuperGrouper 2.3.0
+# User Manual — SuperGrouper 0.2.4.0
 
 ## Introduction
 
@@ -84,7 +84,9 @@ press the **Del** key). In both cases a confirmation is requested:
   original file is never touched;
 - in **directory panes** the item is moved to the
   **Recycle Bin** (so it can be recovered): SuperGrouper does not perform
-  permanent file deletions.
+  permanent file deletions. On locations without a Recycle Bin (network shares,
+  UNC paths, some cloud or removable drives) the deletion is **refused** with a
+  message: copy the item to a local drive first, then delete it there.
 
 ## Directory panes
 
@@ -94,6 +96,13 @@ press the **Del** key). In both cases a confirmation is requested:
   from the context menu.
 - If the directory is on an unreachable network, the pane reports that it is
   unavailable and retries without freezing.
+- Very large directories are listed up to a limit (10,000 entries) and the pane
+  shows a notice: this keeps the interface responsive. Use Explorer for a full
+  browse of a folder that big.
+- Dropping files from Explorer asks once whether to **copy** (Yes) or **move**
+  (No). Items whose name already exists in the folder are never overwritten:
+  after the operation a summary reports how many were processed, skipped and
+  failed.
 
 ## View and sorting
 

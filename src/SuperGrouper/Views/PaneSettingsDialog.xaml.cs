@@ -135,7 +135,10 @@ public partial class PaneSettingsDialog : Window
         // Build a draft first. The live pane is only a preview of this draft;
         // no other component can persist a half-edited configuration.
         var config = _draft;
-        config.BackgroundColor = ColorUtils.ToRgbHex(
+        // ToHex (not ToRgbHex): dropping the alpha channel stored #RRGGBB while
+        // the theme defaults are #AARRGGBB, so a customized pane stopped
+        // following theme changes forever.
+        config.BackgroundColor = ColorUtils.ToHex(
             ColorUtils.Parse(BackgroundBox.Text, ColorUtils.Parse(_original.BackgroundColor, Colors.Black)));
         config.TitleColor = ColorUtils.ToHex(
             ColorUtils.Parse(TitleColorBox.Text, ColorUtils.Parse(_original.TitleColor, Colors.Black)));

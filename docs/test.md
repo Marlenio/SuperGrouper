@@ -1,4 +1,4 @@
-# Test — SuperGrouper 2.3.0
+# Test — SuperGrouper 0.2.4.0
 
 ## Automated tests
 
@@ -11,7 +11,7 @@ Running them:
 dotnet test SuperGrouper.slnx
 ```
 
-Result of the last run: **82 tests passed, 0 failed, 0 skipped**
+Result of the last run: **113 tests passed, 0 failed, 0 skipped**
 (count per test case, including `[Theory]` variants).
 
 The tests do not use parallelization (the state of `ConfigService` is shared) and
@@ -26,6 +26,9 @@ each test that touches configuration or files uses dedicated temporary folders.
 | Hotkeys | `HotkeyParseTests` (17 cases) | Parser for valid combinations (letters, digits, F1–F12, Space, Tab, combined modifiers, upper/lowercase, spaces); invalid combinations (no modifier, unknown key, empty) |
 | Pane items | `PaneItemTests` (22 cases) | Readable size formatting (B/KB/MB/GB, system culture); reference existence checks (file, directory, missing) **without ever modifying the original files**; URL recognition; name and extension; icon size per view mode; independence of the configuration copy; custom name/icon/scale (persistence, reset, startup restore) |
 | Localization | `LocalizationTests` (7) | Loading IT/EN catalogs; language switching; system language; fallback to English for unknown languages; unknown key → returns the key; key parity between the two catalogs |
+| File operations | `FileOperationTests` (16 cases) | Copy leaves the source intact, move removes it, directory trees are copied recursively; refusals: same source/destination, a directory inside itself, an existing destination (both files survive); a failed copy leaves no temporary remnants; a cancelled token touches nothing; links/reparse points are refused; the depth limit stops runaway trees; `IsSubPath` containment (case-insensitive, prefix is not containment) |
+| Monitors and DPI | `MonitorDipTests` (6) | Physical pixels → WPF DIP conversion at 125%/150% and at 96 dpi; work area excludes the taskbar (in DIP); fallback to bounds when the work area is missing; clamping keeps a window inside the work area, on scaled monitors and for windows larger than the monitor |
+| Colors | `ColorComparisonTests` (8 cases) | Theme-default comparison ignores the alpha channel (`#AARRGGBB` vs `#RRGGBB`), distinguishes different colors, handles empty/null |
 
 ### Reference to the specification criteria (§19)
 
@@ -47,6 +50,12 @@ The automatically verifiable criteria covered by these tests:
 14. Localization (catalogs, fallback, key parity) ✔
 15. Independence of configuration duplication ✔
 16. No permanent deletion in the tested paths ✔
+17. Copy/move on real files never damages the source, leaves no remnants on
+    failure and refuses dangerous destinations ✔
+18. Multi-monitor / DPI: pixel↔DIP conversion and clamping inside the work area ✔
+    (the physical placement on a scaled display still requires manual checking)
+19. Directory panes with thousands of entries: the listing is bounded and
+    cancellable (the limit itself is verified by inspection, not by a test)
 
 ## Manual tests (not automatable in this environment)
 
@@ -76,7 +85,12 @@ manual verification on Windows 10/11 and are accompanied by the procedure:
 | 18  | Closed chest icon     | The EXE and the tray icon show the closed chest; a closed pane returns to the simple title bar (a click on the bar reopens it, dragging it moves it; after restart the pane size is the saved one)                                                     |
 | 19  | Icon deletion         | Right click on an icon → "Delete" (or Del key with icon selected): confirmation required; in the virtual pane only the reference is removed (the file stays on disk); in the directory pane the item goes to the Recycle Bin (recoverable) |
 
-> **Honesty note**: for version 2.3.0, the Release build and the 82 automated
+| 20  | Scaled display        | On a monitor at 125% or 150%: panes must stay inside the visible area, never below the taskbar, and a pane near the bottom edge must expand upwards                                                                                                   |
+| 21  | Very large directory  | Point a directory pane at a folder with tens of thousands of entries: the pane stays responsive, lists the first items and shows the "very large directory" notice                                                                                      |
+| 22  | Modal dialogs         | From a pane on the desktop layer open Rename/Add files/Customize: the dialog must appear above the application windows and the pane must be interactive again after closing it                                                                        |
+| 23  | Drop feedback         | Drop files from Explorer onto a directory pane where some names already exist: the summary (processed / skipped / failed) must be shown                                                                                                                 |
+
+> **Honesty note**: for version 0.2.4.0, the Release build and the 113 automated
 > tests were run with positive results. The manual tests in the table above were
 > **not** all run in an automated environment and remain to be verified on a
 > Windows machine with an interactive desktop.
