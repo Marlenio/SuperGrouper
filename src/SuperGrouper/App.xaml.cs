@@ -106,7 +106,7 @@ public partial class App : System.Windows.Application
 /// <summary>Application version and metadata.</summary>
 public static class AppInfo
 {
-    public const string Version = "0.2.1.1";
+    public const string Version = "0.2.2.0";
     public const string Name = "SuperGrouper";
 
     public static string FullVersion
@@ -114,7 +114,7 @@ public static class AppInfo
         get
         {
             // The assembly version is already the full 4-part version
-            // (0.2.1.1): note that Version.Build is the THIRD field, so
+            // (0.2.2.0): note that Version.Build is the THIRD field, so
             // concatenating Version + Build would produce a wrong number.
             var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             return v != null ? v.ToString() : Version;

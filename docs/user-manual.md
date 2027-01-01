@@ -1,4 +1,4 @@
-# User Manual — SuperGrouper 0.2.1.1
+# User Manual — SuperGrouper 0.2.2.0
 
 ## Introduction
 

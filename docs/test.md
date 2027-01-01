@@ -1,4 +1,4 @@
-# Test — SuperGrouper 0.2.1.1
+# Test — SuperGrouper 0.2.2.0
 
 ## Automated tests
 
