@@ -5,16 +5,19 @@ All notable changes to this project are documented in this file.
 ## [0.2.4.0] - 2027-01-01
 
 A hardening release: the whole source base was reviewed line by line and every
-finding was fixed. Nothing here changes how the application looks — what changes
-is what happens on a scaled display, a huge directory, a network share or a crash.
+finding was fixed. It also absorbs the work that was briefly numbered **2.3.0**
+— a wrong version number, and that release was never published. What changes is
+not how the application looks, but what happens on a scaled display, a huge
+directory, a network share or a crash.
 
 ### Fixed
 
 - **Configuration safety**: saves are serialized on the UI thread and written on a
-  background worker with per-file locking, `Flush(flushToDisk)`, a last-known-good
-  snapshot and per-file recovery; a file written by a newer version is never
-  overwritten, orphan `.tmp` files are cleaned up, and a reload that would empty
-  the desktop is confirmed first.
+  background worker with per-file locking, `Flush(flushToDisk)`, timestamped
+  backups, a last-known-good snapshot and per-file recovery; a file written by a
+  newer version is never overwritten, orphan `.tmp` files are cleaned up, imports
+  are validated before anything is written, shutdown waits for the last write, and
+  a reload that would empty the desktop is confirmed first.
 - **Scaled displays (DPI)**: monitor rectangles (physical pixels) are converted to
   WPF units before being compared, so on a display at 125% or 150% panes stay
   inside the visible area and the upward expansion triggers correctly.
@@ -26,42 +29,35 @@ is what happens on a scaled display, a huge directory, a network share or a cras
   dialog is open (otherwise the interface looked frozen behind other windows) and
   restored afterwards; the rename dialog now really focuses the text box.
 - **Directory panes**: enormous directories are listed up to a limit with a
-  visible notice instead of hanging, enumeration is cancellable, copy/move
-  operations honour cancellation and refuse runaway directory trees and links.
+  visible notice instead of hanging, enumeration is cancellable, directory
+  loading is generation-based so a navigation during a load is never lost, and
+  copy/move operations are asynchronous, honour cancellation and refuse runaway
+  directory trees and links.
 - **Settings**: numeric fields are validated and reported instead of being
   silently replaced with defaults; auto-start is applied only after the settings
   are really accepted; a rejected shortcut no longer leaves the application
   without any hotkey; theme defaults keep their alpha channel so customized
   panes keep following theme changes.
+- **Pane behavior**: positioning and off-screen protection, context-menu
+  behavior, exclusive selection in the menus (only one entry checked at a time),
+  the customization dialog restoring the original values on Cancel/Esc, and
+  icon scaling updates.
 - **Integration and resources**: the desktop-layer placement verifies its own
   success and retries against Progman, the window frame is refreshed after the
   style change, `explorer` process handles are released, the file watcher uses a
   64 KB buffer and rearms itself with backoff after an error, the instance guard
-  uses the session namespace (no privilege required), and the icon cache caches
-  failures too and loads custom images from a stream so paths containing `#`
-  or `%` work.
+  uses the session namespace (no privilege required) and survives a failing
+  callback, the icon cache uses correct keys, caches failures too and loads
+  custom images from a stream so paths containing `#` or `%` work, and the logger
+  reports inner exceptions and recovers from a failed rotation.
 
 ### Added
 
 - Long path support (`longPathAware`) in the application manifest.
-- 31 new automated tests covering copy/move safety, reparse points, DPI
-  conversion, monitor clamping and color comparison: the Release suite now
+- Regression tests for configuration validation, asynchronous flushing and WPF
+  window creation, plus 31 new tests covering copy/move safety, reparse points,
+  DPI conversion, monitor clamping and color comparison: the Release suite now
   contains **113 passing tests**.
-
-## [0.2.3.0] - 2027-01-01
-
-### Fixed and improved
-
-- Hardened atomic configuration persistence, import validation, backup naming,
-  asynchronous writes and shutdown flushing.
-- Made directory file operations cancellable and asynchronous, with generation-based
-  loading and safer handling of reparse points and unreachable network folders.
-- Corrected pane positioning, context-menu behavior, exclusive menu selection,
-  customization cancel/rollback and icon scaling updates.
-- Fixed icon-cache keys, Win32 handle cleanup, hotkey registration rollback,
-  single-instance signal handling and logger recovery.
-- Added regression tests for configuration validation, asynchronous flushing and
-  WPF window creation; the Release suite now contains 82 passing tests.
 
 ## [0.2.2.0] - 2027-01-01
 
