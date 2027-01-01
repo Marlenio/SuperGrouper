@@ -115,7 +115,7 @@ public sealed class TrayService : IDisposable
             if (res != null)
             {
                 using var chest = new Bitmap(res.Stream);
-                return Icon.FromHandle(chest.GetHicon());
+                return CreateIconFromBitmap(chest);
             }
         }
         catch
@@ -137,7 +137,7 @@ public sealed class TrayService : IDisposable
                 g.FillRectangle(brush2, 3, 17, 12, 12);
                 g.FillRectangle(brush, 17, 17, 12, 12);
             }
-            return Icon.FromHandle(bmp.GetHicon());
+            return CreateIconFromBitmap(bmp);
         }
         catch
         {
@@ -145,9 +145,27 @@ public sealed class TrayService : IDisposable
         }
     }
 
+    private static Icon CreateIconFromBitmap(Bitmap bitmap)
+    {
+        IntPtr handle = bitmap.GetHicon();
+        try
+        {
+            // Icon.FromHandle does not take ownership of the GDI handle.
+            // Clone the icon and destroy the original handle explicitly.
+            using var icon = Icon.FromHandle(handle);
+            return (Icon)icon.Clone();
+        }
+        finally
+        {
+            ShellInterop.DestroyIcon(handle);
+        }
+    }
+
     public void Dispose()
     {
         LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
+        _menu?.Dispose();
+        _menu = null;
         if (_notifyIcon != null)
         {
             _notifyIcon.Visible = false;

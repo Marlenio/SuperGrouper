@@ -88,6 +88,9 @@ public partial class SettingsWindow : Window
         catch (Exception ex)
         {
             App.Log?.Warn("Auto-start not configured: " + ex.Message);
+            MessageBox.Show(this, ex.Message, loc.Get("Dialog_Error"),
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
         }
 
         _main.UpdateSettings(settings);

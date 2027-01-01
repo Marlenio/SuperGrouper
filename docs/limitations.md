@@ -1,4 +1,4 @@
-# Known limitations — SuperGrouper 0.2.2.0
+# Known limitations — SuperGrouper 2.3.0
 
 ## Desktop integration
 

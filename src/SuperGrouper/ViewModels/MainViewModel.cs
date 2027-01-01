@@ -34,6 +34,9 @@ public sealed class MainViewModel : ViewModelBase
     private SettingsWindow? _settingsWindow;
     private AboutWindow? _aboutWindow;
     private bool _shuttingDown;
+    private bool _reloading;
+    private bool _lastThemeDark;
+    private readonly HashSet<string> _deletingPanes = new(StringComparer.OrdinalIgnoreCase);
 
     public MainViewModel(Logger log)
     {
@@ -47,6 +50,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         Settings = ConfigService.LoadSettings();
         Layout = ConfigService.LoadLayout();
+        _lastThemeDark = ThemeService.IsDarkEffective(Settings.Theme);
 
         LocalizationService.Instance.ApplyLanguage(Settings.Language);
 
@@ -61,7 +65,7 @@ public sealed class MainViewModel : ViewModelBase
         _displayTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _displayTimer.Tick += (s, e) => CheckDisplayChanges();
         _displayTimer.Start();
-        _lastMonitorIds = Monitors.GetMonitors().Select(m => m.Id).ToList();
+        _lastMonitorIds = Monitors.GetMonitors().Select(m => m.Signature).ToList();
 
         // Create the persisted panes
         foreach (var config in Layout.Panes)
@@ -77,15 +81,32 @@ public sealed class MainViewModel : ViewModelBase
         SingleInstanceSignal.WaitForSignal(BringPanesToFront);
     }
 
-    private void RegisterHotkeys()
+    private bool RegisterHotkeys(SettingsConfig? settings = null)
     {
+        var config = settings ?? Settings;
         _hotkeys?.Dispose();
-        _hotkeys = new HotkeyService();
-        _hotkeys.TogglePressed += ToggleVisibility;
-        _hotkeys.FrontPressed += BringPanesToFront;
-        _hotkeys.RegistrationFailed += combo =>
+        _hotkeys = null;
+
+        var service = new HotkeyService();
+        string? failed = null;
+        service.TogglePressed += ToggleVisibility;
+        service.FrontPressed += BringPanesToFront;
+        service.RegistrationFailed += combo =>
+        {
+            failed = combo;
             _log.Warn($"Hotkey '{combo}' not registered (conflict?). Change it from the settings.");
-        _hotkeys.Register(Settings.HotkeyToggleVisibility, Settings.HotkeyBringToFront);
+        };
+        bool ok = service.Register(config.HotkeyToggleVisibility, config.HotkeyBringToFront);
+        if (!ok)
+        {
+            service.Dispose();
+            if (failed != null)
+                ShowError(string.Format(LocalizationService.Instance.Get("Settings_HotkeyConflict"), failed));
+            return false;
+        }
+
+        _hotkeys = service;
+        return true;
     }
 
     // ---------- Pane creation/management ----------
@@ -155,13 +176,23 @@ public sealed class MainViewModel : ViewModelBase
 
         var window = new PaneWindow(vm, this);
         _windows[config.Id] = window;
+        window.Closing += (s, e) =>
+        {
+            // Alt+F4 or another external close must not silently delete a
+            // pane. Hide it instead; only an explicit deletion or reload may
+            // close the window permanently.
+            if (!_shuttingDown && !_reloading && !_deletingPanes.Contains(config.Id))
+            {
+                e.Cancel = true;
+                window.Hide();
+            }
+        };
         window.Closed += (s, e) =>
         {
-            // During application shutdown WPF closes all windows:
-            // in that case do NOT remove the pane from Panes and do NOT save,
-            // otherwise the final save would overwrite the layout with
-            // an empty version (the panes were not deleted by the user).
-            if (_shuttingDown) return;
+            // During application shutdown/reload WPF closes all windows:
+            // do NOT remove the pane from Panes or save an empty layout.
+            if (_shuttingDown || _reloading) return;
+            if (!_deletingPanes.Remove(config.Id)) return;
             _windows.Remove(config.Id);
             if (vm is DirectoryPaneViewModel dvm) dvm.Dispose();
             Panes.Remove(vm);
@@ -245,8 +276,13 @@ public sealed class MainViewModel : ViewModelBase
         // the original files and the associated directory are NOT touched.
         if (_windows.TryGetValue(vm.Id, out var window))
         {
+            _deletingPanes.Add(vm.Id);
             window.Close();
         }
+        _deletingPanes.Remove(vm.Id);
+        Panes.Remove(vm);
+        if (vm is DirectoryPaneViewModel dvm) dvm.Dispose();
+        _windows.Remove(vm.Id);
         Layout.Panes.RemoveAll(p => p.Id == vm.Id);
         SaveLayoutNow();
     }
@@ -369,6 +405,9 @@ public sealed class MainViewModel : ViewModelBase
         if (dialog.ShowDialog() != true) return;
         try
         {
+            // Capture the current state and wait for queued writes before
+            // copying the files into the export folder.
+            SaveLayoutNow();
             ConfigService.Export(dialog.FolderName);
             ShowInfo(string.Format(LocalizationService.Instance.Get("Dialog_ExportDone"), dialog.FolderName));
         }
@@ -387,10 +426,11 @@ public sealed class MainViewModel : ViewModelBase
         if (dialog.ShowDialog() != true) return;
         try
         {
-            string result = ConfigService.Import(dialog.FolderName);
+            bool imported = ConfigService.Import(dialog.FolderName, out string result);
             ShowInfo(result);
-            // Reload everything: settings and layout
-            ReloadAll();
+            // Reload only after a successful import; a cancelled or invalid
+            // import must leave the current configuration untouched.
+            if (imported) ReloadAll();
         }
         catch (Exception ex)
         {
@@ -481,20 +521,55 @@ public sealed class MainViewModel : ViewModelBase
 
     public void UpdateSettings(SettingsConfig newSettings)
     {
+        // Register the candidate shortcuts before committing the settings.
+        // If registration fails, restore the previous hotkeys and do not save
+        // a configuration that the application cannot actually use.
+        if (!RegisterHotkeys(newSettings))
+        {
+            RegisterHotkeys();
+            return;
+        }
+
         Settings = newSettings;
         SaveSettingsNow();
         LocalizationService.Instance.ApplyLanguage(Settings.Language);
-        RegisterHotkeys();
         foreach (var vm in Panes.OfType<DirectoryPaneViewModel>())
             vm.UpdateRefreshInterval(Settings.DirectoryRefreshSeconds);
+
+        // Apply a theme change only to panes that still use the previous
+        // theme defaults; user-customized colors are never overwritten.
+        bool dark = ThemeService.IsDarkEffective(Settings.Theme);
+        if (dark != _lastThemeDark)
+        {
+            string oldDefault = _lastThemeDark ? "#FF202326" : "#FFC8C8C8";
+            string newDefault = dark ? "#FF202326" : "#FFC8C8C8";
+            foreach (var vm in Panes)
+            {
+                if (!vm.Config.BackgroundColor.Equals(oldDefault, StringComparison.OrdinalIgnoreCase)) continue;
+                vm.Config.BackgroundColor = newDefault;
+                vm.Config.BorderColor = newDefault;
+                vm.NotifyConfigChanged();
+            }
+            _lastThemeDark = dark;
+        }
     }
 
     private void ReloadAll()
     {
-        // Closes all pane windows and reloads from file
-        foreach (var window in _windows.Values.ToList()) window.Close();
-        _windows.Clear();
-        Panes.Clear();
+        // Closes all pane windows and reloads from file. The flag prevents
+        // Closed handlers from treating this reload as user deletion.
+        _reloading = true;
+        try
+        {
+            foreach (var window in _windows.Values.ToList()) window.Close();
+            foreach (var vm in Panes.OfType<DirectoryPaneViewModel>()) vm.Dispose();
+            _windows.Clear();
+            Panes.Clear();
+        }
+        finally
+        {
+            _reloading = false;
+        }
 
         Settings = ConfigService.LoadSettings();
         Layout = ConfigService.LoadLayout();
@@ -515,7 +590,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         try
         {
-            var current = Monitors.GetMonitors().Select(m => m.Id).ToList();
+            var current = Monitors.GetMonitors().Select(m => m.Signature).ToList();
             if (current.SequenceEqual(_lastMonitorIds)) return;
             _lastMonitorIds = current;
             _log.Info("Monitor configuration changed: relocating panes.");
@@ -582,7 +657,8 @@ public sealed class MainViewModel : ViewModelBase
         SaveLayoutNow();
         // The save is asynchronous: wait for it to complete before the process
         // exits, otherwise the last layout would be lost.
-        ConfigService.FlushWrites();
+        if (!ConfigService.FlushWrites())
+            _log.Error("Layout save did not complete before shutdown.");
         _displayTimer?.Stop();
         _saveTimer?.Stop();
         _hotkeys?.Dispose();

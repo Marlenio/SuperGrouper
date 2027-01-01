@@ -44,7 +44,11 @@ public sealed class IconCacheService : IDisposable
     /// </summary>
     public BitmapSource? GetCached(string path, int size)
     {
-        var key = Key(path, size);
+        return GetCachedByKey(Key(path, size));
+    }
+
+    private BitmapSource? GetCachedByKey(string key)
+    {
         if (_cache.TryGetValue(key, out var entry))
         {
             entry.LastUsed = DateTime.UtcNow;
@@ -87,6 +91,7 @@ public sealed class IconCacheService : IDisposable
     }
 
     private static string Key(string path, int size) => path.ToLowerInvariant() + "|" + size;
+    private static string CustomKey(string path, int size) => "custom|" + Key(path, size);
 
     /// <summary>
     /// Loads a CUSTOM icon chosen by the user: image files (.png/.jpg/...)
@@ -95,22 +100,22 @@ public sealed class IconCacheService : IDisposable
     /// </summary>
     public async Task<BitmapSource?> GetOrLoadCustomAsync(string iconPath, int size, CancellationToken ct = default)
     {
-        var cached = GetCached("custom|" + iconPath, size);
+        var cached = GetCachedByKey(CustomKey(iconPath, size));
         if (cached != null) return cached;
 
         await _throttle.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            cached = GetCached("custom|" + iconPath, size);
+            cached = GetCachedByKey(CustomKey(iconPath, size));
             if (cached != null) return cached;
 
             var image = await Task.Run(() => IsImageFile(iconPath)
-                ? LoadImageFile(iconPath)
+                ? LoadImageFile(iconPath, size)
                 : LoadIcon(iconPath, size), ct).ConfigureAwait(false);
             if (image != null)
             {
                 EvictIfNeeded();
-                _cache["custom|" + Key(iconPath, size)] = new CacheEntry { Image = image };
+                _cache[CustomKey(iconPath, size)] = new CacheEntry { Image = image };
             }
             return image;
         }
@@ -132,13 +137,16 @@ public sealed class IconCacheService : IDisposable
         return ext is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif";
     }
 
-    private static BitmapSource? LoadImageFile(string path)
+    private static BitmapSource? LoadImageFile(string path, int size)
     {
         try
         {
             var bmp = new BitmapImage();
             bmp.BeginInit();
             bmp.CacheOption = BitmapCacheOption.OnLoad;
+            // Decode at the requested size instead of loading a potentially
+            // huge image at full resolution into memory.
+            bmp.DecodePixelWidth = Math.Max(1, size);
             bmp.UriSource = new Uri(path, UriKind.Absolute);
             bmp.EndInit();
             bmp.Freeze();

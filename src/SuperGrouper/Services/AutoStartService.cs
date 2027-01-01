@@ -31,7 +31,7 @@ public static class AutoStartService
         try
         {
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (key == null) return;
+            if (key == null) throw new InvalidOperationException("Unable to open the AutoStart registry key.");
 
             if (enabled)
             {

@@ -150,7 +150,7 @@ public abstract class PaneViewModelBase : ViewModelBase
             // first icon load, so the custom icon appears immediately.
             if (Config.ItemOverrides.TryGetValue(path, out var ov))
                 item.ApplyOverride(ov);
-            item.VerifyExists();
+            _ = item.VerifyExistsAsync();
             Items.Add(item);
             _ = item.LoadIconAsync(_owner.IconCache, IconSize);
         }
@@ -227,6 +227,7 @@ public abstract class PaneViewModelBase : ViewModelBase
     {
         if (item == null || Config.Kind != PaneKind.Virtual) return;
         item.IconScale = Math.Clamp(scale, 0.25, 4.0);
+        item.IconDisplaySize = Math.Max(8, (int)Math.Round(IconSize * item.IconScale));
         SaveItemOverride(item);
         _ = item.LoadIconAsync(_owner.IconCache, IconSize);
     }
@@ -238,6 +239,7 @@ public abstract class PaneViewModelBase : ViewModelBase
         if (item == null || Config.Kind != PaneKind.Virtual) return;
         item.CustomIconPath = null;
         item.IconScale = 1.0;
+        item.IconDisplaySize = IconSize;
         SaveItemOverride(item);
         _ = item.LoadIconAsync(_owner.IconCache, IconSize);
     }
@@ -259,7 +261,7 @@ public abstract class PaneViewModelBase : ViewModelBase
         if (item == null) return;
         try
         {
-            if (item.IsUrl && !item.Path.EndsWith(".url", StringComparison.OrdinalIgnoreCase))
+            if (item.IsWebUrl)
             {
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(item.Path) { UseShellExecute = true });
                 return;
@@ -281,15 +283,18 @@ public abstract class PaneViewModelBase : ViewModelBase
     /// <summary>Rebuilds the view by applying search and sorting.</summary>
     public void RefreshView()
     {
+        // Items and ItemsView are UI-owned collections. Marshal before
+        // enumerating them when a background operation requests a refresh.
+        if (!_owner.Dispatcher.CheckAccess())
+        {
+            _owner.Dispatcher.Invoke(RefreshView);
+            return;
+        }
+
         var filtered = PaneSorter.Filter(Items, SearchText);
         var sorted = PaneSorter.Sort(filtered, Config.SortField, Config.SortDirection);
-
-        // Updates the collection while preserving existing items
-        _owner.Dispatcher.BeginInvoke(() =>
-        {
-            ItemsView.Clear();
-            foreach (var item in sorted) ItemsView.Add(item);
-        });
+        ItemsView.Clear();
+        foreach (var item in sorted) ItemsView.Add(item);
     }
 
     /// <summary>Displayed collection (filtered and sorted).</summary>
@@ -312,7 +317,7 @@ public abstract class PaneViewModelBase : ViewModelBase
     /// <summary>Refreshes the content (override in subclasses).</summary>
     public virtual void RefreshContent()
     {
-        foreach (var item in Items) item.VerifyExists();
+        foreach (var item in Items) _ = item.VerifyExistsAsync();
         RefreshView();
     }
 

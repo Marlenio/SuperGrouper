@@ -32,12 +32,19 @@ public partial class App : System.Windows.Application
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
-        // Application data directory
+        // Initialize a fallback logger before any configuration I/O. The
+        // Logger creates its own directory, so startup errors can be logged.
+        string logPath = System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log");
+        _log = new Logger(logPath, maxFiles: 5);
         ConfigService.EnsureDataDirectory();
         // The maximum number of log files comes from the settings (clamped to
         // a minimum of 1): a change takes effect on the next restart.
         int maxLogFiles = Math.Max(1, ConfigService.LoadSettings().MaxLogFiles);
-        _log = new Logger(System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log"), maxFiles: maxLogFiles);
+        if (maxLogFiles != 5)
+        {
+            _log.Dispose();
+            _log = new Logger(logPath, maxFiles: maxLogFiles);
+        }
         _log.Info("SuperGrouper " + AppInfo.FullVersion + " started");
 
         // Single instance: if another instance is running, notify it and exit.
@@ -78,26 +85,27 @@ public partial class App : System.Windows.Application
         }
         catch (Exception ex)
         {
-            // Last resource: must not prevent shutdown
-            try { File.AppendAllText(System.IO.Path.Combine(ConfigService.DataDirectory, "debug.log"), "Error in OnExit: " + ex + Environment.NewLine); } catch { }
+            // Last resource: must not prevent shutdown. Use the logger when
+            // available instead of bypassing its lock and rotation.
+            try { _log?.Error("Error in OnExit", ex); } catch { }
         }
         base.OnExit(e);
     }
 
     private void OnDispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
     {
-        _log.Error("Unhandled exception (UI thread)", e.Exception);
+        _log?.Error("Unhandled exception (UI thread)", e.Exception);
         e.Handled = true; // the app keeps running
     }
 
     private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
-        _log.Error("Unhandled exception (domain)", e.ExceptionObject as Exception);
+        _log?.Error("Unhandled exception (domain)", e.ExceptionObject as Exception);
     }
 
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
-        _log.Error("Unobserved task exception", e.Exception);
+        _log?.Error("Unobserved task exception", e.Exception);
         e.SetObserved();
     }
 
@@ -106,7 +114,7 @@ public partial class App : System.Windows.Application
 /// <summary>Application version and metadata.</summary>
 public static class AppInfo
 {
-    public const string Version = "0.2.2.0";
+    public const string Version = "2.3.0.0";
     public const string Name = "SuperGrouper";
 
     public static string FullVersion
@@ -114,7 +122,7 @@ public static class AppInfo
         get
         {
             // The assembly version is already the full 4-part version
-            // (0.2.2.0): note that Version.Build is the THIRD field, so
+            // (2.3.0.0): note that Version.Build is the THIRD field, so
             // concatenating Version + Build would produce a wrong number.
             var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             return v != null ? v.ToString() : Version;

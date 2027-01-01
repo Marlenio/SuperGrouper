@@ -26,6 +26,7 @@ public sealed class ConfigServiceTests : IDisposable
 
     public void Dispose()
     {
+        ConfigService.FlushWrites();
         ConfigService.Configure(_originalDataDir);
         try { Directory.Delete(_tempDir, recursive: true); } catch { }
     }
@@ -232,8 +233,8 @@ public sealed class ConfigServiceTests : IDisposable
         for (int i = 0; i < 8; i++)
         {
             ConfigService.SaveSettings(new SettingsConfig { Language = i % 2 == 0 ? "it" : "en" });
-            // BackupFile uses a per-second timestamp: wait to distinguish the backups
-            Thread.Sleep(1100);
+            // Backup names include milliseconds and a GUID, so rapid saves
+            // still produce distinct backups.
         }
 
         var backups = Directory.GetFiles(ConfigService.BackupDirectory, "settings.json.*.bak");
@@ -285,7 +286,7 @@ public sealed class ConfigServiceTests : IDisposable
 
         string message = ConfigService.Import(exportDir);
 
-        Assert.Contains("Impostazioni importate", message);
+        Assert.Contains("Settings imported", message);
         Assert.Contains("Panes imported", message);
         Assert.Equal("en", ConfigService.LoadSettings().Language);
         Assert.Single(ConfigService.LoadLayout().Panes);
@@ -327,6 +328,51 @@ public sealed class ConfigServiceTests : IDisposable
         Assert.Contains("No configuration files", message);
     }
 
+    [Fact]
+    public void LoadLayout_RepairsNullCollectionsAndDuplicateIds()
+    {
+        File.WriteAllText(ConfigService.LayoutFile, """
+        {
+          "Version": 1,
+          "Panes": [
+            { "Id": "duplicate", "Name": "one", "Items": null, "ItemOverrides": null },
+            { "Id": "duplicate", "Name": "two" }
+          ]
+        }
+        """);
+
+        var loaded = ConfigService.LoadLayout();
+        Assert.Equal(2, loaded.Panes.Count);
+        Assert.NotEqual(loaded.Panes[0].Id, loaded.Panes[1].Id);
+        Assert.NotNull(loaded.Panes[0].Items);
+        Assert.NotNull(loaded.Panes[0].ItemOverrides);
+    }
+
+    [Fact]
+    public void SaveLayoutAsync_FlushWritesCompletes()
+    {
+        var layout = new LayoutConfig();
+        layout.Panes.Add(new PaneConfig { Id = "async-pane", Name = "Async" });
+        ConfigService.SaveLayoutAsync(layout);
+
+        Assert.True(ConfigService.FlushWrites());
+        Assert.Equal("Async", ConfigService.LoadLayout().Panes.Single().Name);
+    }
+
+    [Fact]
+    public void Import_InvalidLayout_DoesNotChangeSettings()
+    {
+        ConfigService.SaveSettings(new SettingsConfig { Language = "en" });
+        string sourceDir = Path.Combine(_tempDir, "partial-source");
+        Directory.CreateDirectory(sourceDir);
+        File.WriteAllText(Path.Combine(sourceDir, "settings.json"), "{ \"Version\": 1, \"Language\": \"it\" }");
+        File.WriteAllText(Path.Combine(sourceDir, "layout.json"), "not valid json");
+
+        bool imported = ConfigService.Import(sourceDir, out _);
+        Assert.False(imported);
+        Assert.Equal("en", ConfigService.LoadSettings().Language);
+    }
+
     // ---------- Atomic save ----------
 
     [Fact]
@@ -334,7 +380,7 @@ public sealed class ConfigServiceTests : IDisposable
     {
         ConfigService.SaveSettings(new SettingsConfig());
 
-        Assert.False(File.Exists(ConfigService.SettingsFile + ".tmp"));
+        Assert.Empty(Directory.GetFiles(_tempDir, "settings.json.*.tmp"));
         Assert.True(File.Exists(ConfigService.SettingsFile));
     }
 }

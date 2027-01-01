@@ -21,6 +21,8 @@ public partial class PaneSettingsDialog : Window
     private readonly PaneViewModelBase _vm;
     private readonly PaneWindow _window;
     private readonly PaneConfig _original;
+    private readonly PaneConfig _draft;
+    private readonly string _originalSearchText;
 
     /// <summary>Color swatches shown in the palette below each color field.</summary>
     private static readonly string[] PaletteColors =
@@ -35,6 +37,8 @@ public partial class PaneSettingsDialog : Window
         _vm = vm;
         _window = window;
         _original = vm.Config.Clone();
+        _draft = vm.Config.Clone();
+        _originalSearchText = vm.SearchText;
         var config = vm.Config;
 
         BackgroundBox.Text = config.BackgroundColor;
@@ -128,7 +132,9 @@ public partial class PaneSettingsDialog : Window
     /// Saving to disk happens only when confirmed with OK.</summary>
     private void ApplyLive()
     {
-        var config = _vm.Config;
+        // Build a draft first. The live pane is only a preview of this draft;
+        // no other component can persist a half-edited configuration.
+        var config = _draft;
         config.BackgroundColor = ColorUtils.ToRgbHex(
             ColorUtils.Parse(BackgroundBox.Text, ColorUtils.Parse(_original.BackgroundColor, Colors.Black)));
         config.TitleColor = ColorUtils.ToHex(
@@ -141,15 +147,18 @@ public partial class PaneSettingsDialog : Window
         config.ShowBorder = BorderCheck.IsChecked == true;
         config.ShowFileNames = NamesCheck.IsChecked == true;
         config.ShowSearchBar = SearchBarCheck.IsChecked == true;
-        // Hiding the bar with an active filter would leave the items invisibly
-        // filtered: the search is cleared together with the bar.
-        if (!config.ShowSearchBar && !string.IsNullOrEmpty(_vm.SearchText))
-            _vm.SearchText = "";
         config.SingleClickOpen = SingleClickCheck.IsChecked == true;
         if (CollapseModeCombo.SelectedItem is ComboBoxItem { Tag: CollapseMode mode })
             config.CollapseMode = mode;
         if (StartupStateCombo.SelectedItem is ComboBoxItem { Tag: PaneStartupState state })
             config.StartupState = state;
+
+        _vm.Config.CopyAppearanceFrom(config);
+        // Hiding the bar with an active filter would leave the items invisibly
+        // filtered: the search is cleared together with the bar. Annulla
+        // restores the original filter from _originalSearchText.
+        if (!config.ShowSearchBar && !string.IsNullOrEmpty(_vm.SearchText))
+            _vm.SearchText = "";
 
         _window.UpdateAppearance();
         _window.UpdateSearchBarVisibility();
@@ -159,8 +168,6 @@ public partial class PaneSettingsDialog : Window
     private void OkClick(object sender, RoutedEventArgs e)
     {
         ApplyLive();
-        var config = _vm.Config;
-
         _vm.NotifyConfigChanged();
         DialogResult = true;
     }
@@ -174,6 +181,7 @@ public partial class PaneSettingsDialog : Window
             _vm.Config.CopyAppearanceFrom(_original);
             _window.UpdateAppearance();
             _window.UpdateSearchBarVisibility();
+            _vm.SearchText = _originalSearchText;
             _vm.RaiseAppearanceChanged();
         }
         base.OnClosed(e);

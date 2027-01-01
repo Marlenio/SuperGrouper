@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![AI Assisted](https://img.shields.io/badge/Development-AI_Assisted-purple)
 
-**Version 0.2.2.0** — A pane-based desktop organizer for Windows.
+**Version 2.3.0** — A pane-based desktop organizer for Windows.
 
 SuperGrouper lets you organize the desktop into persistent panes that live
 on the desktop itself (behind windows, above the wallpaper), containing
@@ -12,7 +12,7 @@ directory (local, network, UNC or synced cloud).
 
 ---
 
-## Features (0.2.2.0)
+## Features (2.3.0)
 
 - **Two types of pane**
   - *Virtual*: contains only references to content; the original files are
@@ -70,8 +70,8 @@ Two distribution variants are available:
 
 | Variant | Archive | Runtime |
 |---------|---------|---------|
-| Self-contained | `SuperGrouper_0.2.2.0_Windows_x64.zip` (~67 MB) | None: the .NET 10 runtime is included |
-| Without runtime | `SuperGrouper_0.2.2.0_Windows_x64_no_runtime.zip` (~0.2 MB) | Requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) |
+| Self-contained | `SuperGrouper_2.3.0_Windows_x64.zip` (~67 MB) | None: the .NET 10 runtime is included |
+| Without runtime | `SuperGrouper_2.3.0_Windows_x64_no_runtime.zip` (~0.2 MB) | Requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) |
 
 ## Installation
 

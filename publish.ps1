@@ -3,11 +3,11 @@
     Publishes SuperGrouper for win-x64 in two variants:
     self-contained (no runtime required) and framework-dependent (requires .NET 10 Desktop Runtime).
 .DESCRIPTION
-    Publish script for SuperGrouper 0.2.2.0.
+    Publish script for SuperGrouper 2.3.0.
     Creates in dist\:
-      - publish\ + SuperGrouper_0.2.2.0_Windows_x64.zip (self-contained)
-      - publish_no_runtime\ + SuperGrouper_0.2.2.0_Windows_x64_no_runtime.zip (framework-dependent)
-      - SuperGrouper_0.2.2.0_Source.zip (sources, excluding dist/bin/obj)
+      - publish\ + SuperGrouper_2.3.0_Windows_x64.zip (self-contained)
+      - publish_no_runtime\ + SuperGrouper_2.3.0_Windows_x64_no_runtime.zip (framework-dependent)
+      - SuperGrouper_2.3.0_Source.zip (sources, excluding dist/bin/obj)
     Usage:  .\publish.ps1
     Requires the .NET 10 SDK installed (C:\Program Files\dotnet).
 #>
@@ -16,14 +16,26 @@ param()
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $dotnet = "C:\Program Files\dotnet\dotnet.exe"
-$version = "0.2.2.0"
+if (-not (Test-Path $dotnet)) { $dotnet = "dotnet" }
+if (-not (Get-Command $dotnet -ErrorAction SilentlyContinue)) {
+    Write-Error ".NET 10 SDK not found. Install .NET 10 or add dotnet to PATH."
+    exit 1
+}
 
-if (-not (Test-Path $dotnet)) {
-    Write-Error ".NET 10 SDK not found in $dotnet"
+# Read the version from the project file so the script cannot drift from the assembly metadata.
+[xml]$projectXml = Get-Content (Join-Path $root "src\SuperGrouper\SuperGrouper.csproj") -Raw
+$version = $projectXml.Project.PropertyGroup.Version
+if ([string]::IsNullOrWhiteSpace($version)) {
+    Write-Error "Unable to read Version from SuperGrouper.csproj."
     exit 1
 }
 
 Write-Host "=== Publish SuperGrouper $version (win-x64, self-contained) ===" -ForegroundColor Cyan
+
+if (Get-Process SuperGrouper -ErrorAction SilentlyContinue) {
+    Write-Error "SuperGrouper is running. Close the application before publishing."
+    exit 1
+}
 
 $publishDir = Join-Path $root "dist\publish"
 if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }

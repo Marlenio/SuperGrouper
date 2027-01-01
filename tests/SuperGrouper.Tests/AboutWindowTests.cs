@@ -42,7 +42,7 @@ public sealed class AboutWindowTests
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        thread.Join(TimeSpan.FromSeconds(30));
+        Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "The About window thread did not terminate.");
 
         Assert.Null(error);
     }

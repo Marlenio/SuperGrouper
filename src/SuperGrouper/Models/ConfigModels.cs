@@ -85,15 +85,17 @@ public class PaneConfig
     public PaneConfig Clone()
     {
         var clone = (PaneConfig)MemberwiseClone();
-        clone.Items = new List<string>(Items);
-        clone.ItemOverrides = ItemOverrides.ToDictionary(
-            kv => kv.Key,
-            kv => new PaneItemOverride
-            {
-                DisplayName = kv.Value.DisplayName,
-                IconPath = kv.Value.IconPath,
-                IconScale = kv.Value.IconScale
-            });
+        clone.Items = Items != null ? new List<string>(Items) : new List<string>();
+        clone.ItemOverrides = ItemOverrides != null
+            ? ItemOverrides.Where(kv => kv.Value != null).ToDictionary(
+                kv => kv.Key,
+                kv => new PaneItemOverride
+                {
+                    DisplayName = kv.Value.DisplayName,
+                    IconPath = kv.Value.IconPath,
+                    IconScale = kv.Value.IconScale
+                })
+            : new Dictionary<string, PaneItemOverride>();
         return clone;
     }
 

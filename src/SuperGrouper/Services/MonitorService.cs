@@ -16,6 +16,9 @@ public sealed class MonitorInfo
     public double DpiX { get; init; } = 96;
     public double DpiY { get; init; } = 96;
 
+    /// <summary>Complete display signature used to detect DPI/work-area changes.</summary>
+    public string Signature => $"{Id}|{WorkArea.X},{WorkArea.Y},{WorkArea.Width},{WorkArea.Height}|{DpiX},{DpiY}";
+
     public System.Windows.Point Center => new(Bounds.X + Bounds.Width / 2, Bounds.Y + Bounds.Height / 2);
 }
 
@@ -26,7 +29,7 @@ public sealed class MonitorInfo
 public sealed class MonitorService
 {
     [DllImport("shcore.dll")]
-    private static extern int GetDpiForMonitor(IntPtr hMonitor, int dpiType, out double dpiX, out double dpiY);
+    private static extern int GetDpiForMonitor(IntPtr hMonitor, int dpiType, out uint dpiX, out uint dpiY);
 
     private const int MDT_EFFECTIVE_DPI = 0;
 
@@ -41,8 +44,13 @@ public sealed class MonitorService
                 var mi = new ShellInterop.MONITORINFO { cbSize = (uint)Marshal.SizeOf<ShellInterop.MONITORINFO>() };
                 if (ShellInterop.GetMonitorInfo(hMon, ref mi))
                 {
-                    double dpiX = 96, dpiY = 96;
-                    try { GetDpiForMonitor(hMon, MDT_EFFECTIVE_DPI, out dpiX, out dpiY); } catch { }
+                    uint dpiX = 96, dpiY = 96;
+                    try
+                    {
+                        int hr = GetDpiForMonitor(hMon, MDT_EFFECTIVE_DPI, out dpiX, out dpiY);
+                        if (hr != 0) { dpiX = 96; dpiY = 96; }
+                    }
+                    catch { dpiX = 96; dpiY = 96; }
 
                     list.Add(new MonitorInfo
                     {

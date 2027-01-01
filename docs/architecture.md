@@ -1,4 +1,4 @@
-# Architecture — SuperGrouper 0.2.2.0
+# Architecture — SuperGrouper 2.3.0
 
 ## Overview
 

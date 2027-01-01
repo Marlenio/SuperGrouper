@@ -53,8 +53,9 @@ public sealed class Logger : IDisposable
         for (Exception? cur = ex; cur != null && depth < 6; cur = cur.InnerException, depth++)
         {
             if (depth > 0) sb.AppendLine(" ---> (" + new string('-', 3) + ")");
+            // Log the exception type and message, not full stack traces:
+            // stack traces can contain user paths and other sensitive data.
             sb.Append(cur.GetType().FullName).Append(": ").AppendLine(cur.Message);
-            if (!string.IsNullOrEmpty(cur.StackTrace)) sb.AppendLine(cur.StackTrace);
         }
         return sb.ToString();
     }
@@ -66,6 +67,7 @@ public sealed class Logger : IDisposable
             lock (_lock)
             {
                 RotateIfNeeded();
+                EnsureWriter();
                 _writer?.WriteLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [{level}] {message}");
             }
         }
@@ -103,8 +105,20 @@ public sealed class Logger : IDisposable
         }
         catch
         {
-            // Best-effort
+            // Best-effort: recreate the writer even if rotation failed, so a
+            // single I/O error does not disable logging for the process lifetime.
+            try { EnsureWriter(); } catch { }
         }
+    }
+
+    private void EnsureWriter()
+    {
+        if (_writer != null) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
+        _writer = new StreamWriter(_filePath, append: true, new UTF8Encoding(false))
+        {
+            AutoFlush = true
+        };
     }
 
     public void Dispose()

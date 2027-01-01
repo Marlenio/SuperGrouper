@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## [2.3.0] - 2027-01-01
+
+### Fixed and improved
+
+- Hardened atomic configuration persistence, import validation, backup naming,
+  asynchronous writes and shutdown flushing.
+- Made directory file operations cancellable and asynchronous, with generation-based
+  loading and safer handling of reparse points and unreachable network folders.
+- Corrected pane positioning, context-menu behavior, exclusive menu selection,
+  customization cancel/rollback and icon scaling updates.
+- Fixed icon-cache keys, Win32 handle cleanup, hotkey registration rollback,
+  single-instance signal handling and logger recovery.
+- Added regression tests for configuration validation, asynchronous flushing and
+  WPF window creation; the Release suite now contains 82 passing tests.
+
 ## [0.2.2.0] - 2027-01-01
 
 ### Added

@@ -37,6 +37,23 @@ public sealed class HotkeyService : IDisposable
     /// </summary>
     public bool Register(string toggleCombo, string frontCombo)
     {
+        _source?.Dispose();
+        _source = null;
+        _toggleRegistered = false;
+        _frontRegistered = false;
+
+        if (!TryParseCombo(toggleCombo, out uint toggleModifiers, out uint toggleKey) ||
+            !TryParseCombo(frontCombo, out uint frontModifiers, out uint frontKey))
+        {
+            RegistrationFailed?.Invoke(toggleCombo);
+            return false;
+        }
+        if (toggleModifiers == frontModifiers && toggleKey == frontKey)
+        {
+            RegistrationFailed?.Invoke(toggleCombo);
+            return false;
+        }
+
         try
         {
             var parameters = new HwndSourceParameters("SuperGrouper.HotkeyHost")
@@ -58,8 +75,21 @@ public sealed class HotkeyService : IDisposable
         _source.AddHook(WndProc);
 
         bool okToggle = TryRegister(IdToggle, toggleCombo);
-        bool okFront = TryRegister(IdFront, frontCombo);
-        return okToggle && okFront;
+        bool okFront = okToggle && TryRegister(IdFront, frontCombo);
+        if (!okToggle || !okFront)
+        {
+            // Do not leave one shortcut active when registration is partial.
+            if (_toggleRegistered && _source != null)
+                ShellInterop.UnregisterHotKey(_source.Handle, IdToggle);
+            if (_frontRegistered && _source != null)
+                ShellInterop.UnregisterHotKey(_source.Handle, IdFront);
+            _toggleRegistered = false;
+            _frontRegistered = false;
+            _source?.Dispose();
+            _source = null;
+            return false;
+        }
+        return true;
     }
 
     private bool TryRegister(int id, string combo)

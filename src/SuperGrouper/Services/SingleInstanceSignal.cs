@@ -1,4 +1,3 @@
-using System.IO;
 using System.Threading;
 
 namespace SuperGrouper.Services;
@@ -15,37 +14,42 @@ public static class SingleInstanceSignal
     /// <summary>To be called from the already-running instance (background thread).</summary>
     public static void WaitForSignal(Action onSignal)
     {
-        Thread thread = new(() =>
+        try
         {
-            try
+            // Create the handle before starting the thread: a second instance
+            // can signal immediately after detecting the mutex, without a race
+            // with listener initialization.
+            var signal = new EventWaitHandle(false, EventResetMode.AutoReset, SignalName);
+            Thread thread = new(() =>
             {
-                using var signal = new EventWaitHandle(false, EventResetMode.AutoReset, SignalName);
-                while (true)
+                using (signal)
                 {
-                    signal.WaitOne();
-                    try
+                    while (true)
                     {
-                        onSignal();
-                    }
-                    catch (Exception ex)
-                    {
-                        // A callback error must not kill the listener:
-                        // the next signal must still be received.
-                        App.Log?.Warn("Gestore segnale: " + ex.Message);
+                        signal.WaitOne();
+                        try
+                        {
+                            onSignal();
+                        }
+                        catch (Exception ex)
+                        {
+                            // A callback error must not kill the listener:
+                            // the next signal must still be received.
+                            App.Log?.Warn("Signal callback failed: " + ex.Message);
+                        }
                     }
                 }
-            }
-            catch (ObjectDisposedException) { /* application shutdown */ }
-            catch (Exception ex)
+            })
             {
-                App.Log?.Warn("WaitForSignal: " + ex.Message);
-            }
-        })
+                IsBackground = true,
+                Name = "SuperGrouper.SignalListener"
+            };
+            thread.Start();
+        }
+        catch (Exception ex)
         {
-            IsBackground = true,
-            Name = "SuperGrouper.SignalListener"
-        };
-        thread.Start();
+            App.Log?.Warn("WaitForSignal: " + ex.Message);
+        }
     }
 
     /// <summary>To be called from an instance that detects another active instance.</summary>
@@ -58,8 +62,8 @@ public static class SingleInstanceSignal
         }
         catch (Exception ex)
         {
-            // Not critical: at worst the panes are not brought to the foreground
-            try { File.AppendAllText(Path.Combine(ConfigService.DataDirectory, "debug.log"), "SignalExistingInstance: " + ex.Message + Environment.NewLine); } catch { }
+            // Not critical: at worst the panes are not brought to the foreground.
+            App.Log?.Warn("SignalExistingInstance: " + ex.Message);
         }
     }
 }

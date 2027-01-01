@@ -48,6 +48,7 @@ public partial class PaneWindow : Window
         }
 
         vm.PropertyChanged += Vm_PropertyChanged;
+        ContentArea.MouseRightButtonUp += (s, e) => ShowContextMenu(ContentArea);
         Loaded += PaneWindow_Loaded;
         LocationChanged += (s, e) => SyncPositionToConfig();
         SizeChanged += (s, e) => { if (_vm.IsOpen) SyncPositionToConfig(); };
@@ -91,7 +92,10 @@ public partial class PaneWindow : Window
             var handle = new WindowInteropHelper(this).Handle;
             if (handle != IntPtr.Zero) _owner.DesktopHost.PlaceAtDesktopLayer(handle);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Desktop layer placement failed: " + ex.Message);
+        }
     }
 
     // ---- Appearance ----
@@ -201,10 +205,10 @@ public partial class PaneWindow : Window
         {
             var monitor = _owner.Monitors.FindMonitorContaining(
                 new Point(Left + Width / 2, Top + Height / 2));
-            var work = WorkAreaOf(monitor);
-            if (Top + Height > work.Bottom)
-                Top = Math.Max(work.Top, work.Bottom - Height);
-            if (Top < work.Top) Top = work.Top;
+            var clamped = _owner.Monitors.ClampToMonitor(
+                new Point(Left, Top), new Size(Width, Height), monitor);
+            Left = clamped.X;
+            Top = clamped.Y;
         }
         catch (Exception ex)
         {
@@ -254,7 +258,13 @@ public partial class PaneWindow : Window
     public void UpdateSearchBarVisibility()
     {
         if (_vm.IsOpen)
+        {
             SearchBar.Visibility = _vm.Config.ShowSearchBar ? Visibility.Visible : Visibility.Collapsed;
+            // Hiding the only visible filter would make items appear to have
+            // disappeared without an explanation; clear the filter instead.
+            if (!_vm.Config.ShowSearchBar && !string.IsNullOrEmpty(_vm.SearchText))
+                _vm.SearchText = "";
+        }
     }
 
     private void UpdatePathText(DirectoryPaneViewModel dvm)
@@ -347,7 +357,7 @@ public partial class PaneWindow : Window
         ShowContextMenu();
     }
 
-    private void ShowContextMenu()
+    private void ShowContextMenu(FrameworkElement? placementTarget = null)
     {
         var loc = LocalizationService.Instance;
         var menu = new ContextMenu();
@@ -375,6 +385,7 @@ public partial class PaneWindow : Window
             item.Click += (s, e) =>
             {
                 _vm.ViewMode = mode;
+                item.IsChecked = true;
                 foreach (var other in viewItems) other.IsChecked = ReferenceEquals(other, item);
             };
             viewItems.Add(item);
@@ -387,10 +398,14 @@ public partial class PaneWindow : Window
         var fieldItems = new List<MenuItem>();
         foreach (SortField field in Enum.GetValues<SortField>())
         {
+            // Directory panes mirror the real folder and do not support a
+            // persisted manual order.
+            if (_vm.Kind == PaneKind.Directory && field == SortField.Manual) continue;
             var item = new MenuItem { Header = loc.Get("Sort_" + field), IsCheckable = true, IsChecked = _vm.SortField == field };
             item.Click += (s, e) =>
             {
                 _vm.SortField = field;
+                item.IsChecked = true;
                 foreach (var other in fieldItems) other.IsChecked = ReferenceEquals(other, item);
             };
             fieldItems.Add(item);
@@ -431,8 +446,7 @@ public partial class PaneWindow : Window
         Add("Pane_Delete", () => _owner.DeletePane(_vm));
 
         // Menu also on the content (right-click)
-        ContentArea.ContextMenu = menu;
-        menu.PlacementTarget = TitleBar;
+        menu.PlacementTarget = placementTarget ?? TitleBar;
         menu.IsOpen = true;
     }
 
@@ -538,7 +552,7 @@ public partial class PaneWindow : Window
         {
             string msg = string.Format(loc.Get("Item_DeleteConfirmDirectory"), item.Name);
             if (_owner.Confirm(loc.Get("Item_Delete"), msg))
-                dvm.DeleteItemToRecycleBin(item);
+                _ = dvm.DeleteItemToRecycleBin(item);
         }
     }
 
@@ -666,7 +680,7 @@ public partial class PaneWindow : Window
         if (paths.Count == 0) return;
 
         if (_vm is DirectoryPaneViewModel dvm)
-            dvm.AddDroppedFiles(paths);
+            _ = dvm.AddDroppedFiles(paths);
         else
             _vm.AddItems(paths);
 
@@ -680,6 +694,8 @@ public partial class PaneWindow : Window
         if (_vm.IsLocked) return;
         Width = Math.Max(140, Width + e.HorizontalChange);
         Height = Math.Max(PaneViewModelBase.TitleBarHeight + 60, Height + e.VerticalChange);
+        ClampToWorkArea();
+        SyncPositionToConfig();
     }
 
     // ---- Snap and position ----

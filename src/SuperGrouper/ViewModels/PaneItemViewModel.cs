@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SuperGrouper.Models;
@@ -20,6 +22,7 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
 
     private ImageSource? _icon;
     private bool _exists = true;
+    private int _iconGeneration;
 
     /// <summary>Path of the original item (or URL for links).</summary>
     public required string Path { get; init; }
@@ -78,15 +81,19 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
         get
         {
             if (!string.IsNullOrEmpty(DisplayName)) return DisplayName!;
-            if (IsUrl) return Path;
-            try { return System.IO.Path.GetFileName(Path.TrimEnd(System.IO.Path.DirectorySeparatorChar)) ; }
+            if (IsWebUrl) return Path;
+            try { return System.IO.Path.GetFileName(Path.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar)); }
             catch { return Path; }
         }
     }
 
-    public bool IsUrl => Path.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-                      || Path.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-                      || Path.EndsWith(".url", StringComparison.OrdinalIgnoreCase);
+    public bool IsWebUrl => Path.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                         || Path.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+
+    // Kept for compatibility with existing callers/tests: a .url shortcut is
+    // a link, but it is still a file that must exist on disk.
+    public bool IsUrl => IsWebUrl || Path.EndsWith(".url", StringComparison.OrdinalIgnoreCase);
+    public bool IsUrlShortcut => Path.EndsWith(".url", StringComparison.OrdinalIgnoreCase);
 
     public bool IsDirectory { get; set; }
 
@@ -141,57 +148,81 @@ public sealed class PaneItemViewModel : INotifyPropertyChanged
         set { if (_icon != value) { _icon = value; OnPropertyChanged(); } }
     }
 
-    /// <summary>Verifies that the original item exists (never modifies it).</summary>
+    /// <summary>Verifies that the original item exists (never modifies it).
+    /// Kept synchronous for pure-logic tests; application code uses
+    /// <see cref="VerifyExistsAsync"/> so network paths do not block the UI.</summary>
     public void VerifyExists()
     {
-        if (IsUrl) { Exists = true; return; }
+        if (IsWebUrl) { Exists = true; return; }
+        var metadata = ReadMetadata();
+        ApplyMetadata(metadata);
+    }
+
+    /// <summary>Asynchronous existence/metadata check for UI callers.</summary>
+    public async Task VerifyExistsAsync(CancellationToken ct = default)
+    {
+        if (IsWebUrl) { Exists = true; return; }
+        var metadata = await Task.Run(ReadMetadata, ct);
+        if (ct.IsCancellationRequested) return;
+        ApplyMetadata(metadata);
+    }
+
+    private (bool Exists, bool IsDirectory, long Size, DateTime Modified) ReadMetadata()
+    {
         try
         {
-            Exists = System.IO.Directory.Exists(Path) || System.IO.File.Exists(Path);
-            if (Exists)
-            {
-                IsDirectory = System.IO.Directory.Exists(Path);
-                if (!IsDirectory)
-                {
-                    var fi = new FileInfo(Path);
-                    Size = fi.Length;
-                    Modified = fi.LastWriteTime;
-                }
-                else
-                {
-                    Modified = System.IO.Directory.GetLastWriteTime(Path);
-                }
-            }
+            bool isDirectory = System.IO.Directory.Exists(Path);
+            bool exists = isDirectory || System.IO.File.Exists(Path);
+            if (!exists) return (false, false, 0, default);
+            if (isDirectory)
+                return (true, true, 0, System.IO.Directory.GetLastWriteTime(Path));
+            var fi = new FileInfo(Path);
+            return (true, false, fi.Length, fi.LastWriteTime);
         }
         catch
         {
-            // Unreachable network resources: don't block, mark as unverified
-            Exists = false;
+            // Unreachable network resources: don't block, mark as unverified.
+            return (false, false, 0, default);
         }
+    }
+
+    private void ApplyMetadata((bool Exists, bool IsDirectory, long Size, DateTime Modified) metadata)
+    {
+        Exists = metadata.Exists;
+        IsDirectory = metadata.IsDirectory;
+        Size = metadata.Size;
+        Modified = metadata.Modified;
         OnPropertyChanged(nameof(Exists));
+        OnPropertyChanged(nameof(IsDirectory));
+        OnPropertyChanged(nameof(Size));
+        OnPropertyChanged(nameof(Modified));
     }
 
     /// <summary>Loads the icon asynchronously: a custom icon file when set
     /// (image or .ico), otherwise the system icon from the cache. The bitmap
     /// is scaled by IconScale and the shown size is published in IconDisplaySize.</summary>
-    public async Task LoadIconAsync(IconCacheService iconCache, int size)
+    public async Task LoadIconAsync(IconCacheService iconCache, int size, CancellationToken ct = default)
     {
+        int generation = ++_iconGeneration;
         try
         {
             double scale = Math.Clamp(IconScale, 0.25, 4.0);
-            IconDisplaySize = Math.Max(8, (int)Math.Round(size * scale));
             ImageSource? img = null;
             if (!string.IsNullOrEmpty(CustomIconPath))
-                img = await iconCache.GetOrLoadCustomAsync(CustomIconPath!, size);
-            img ??= await iconCache.GetOrLoadAsync(Path, size);
+                img = await iconCache.GetOrLoadCustomAsync(CustomIconPath!, size, ct);
+            img ??= await iconCache.GetOrLoadAsync(Path, size, ct);
+            if (generation != _iconGeneration || ct.IsCancellationRequested) return;
+
             if (img is BitmapSource bmp && Math.Abs(scale - 1.0) > 0.01)
             {
                 var scaled = new TransformedBitmap(bmp, new ScaleTransform(scale, scale));
                 scaled.Freeze();
                 img = scaled;
             }
+            IconDisplaySize = Math.Max(8, (int)Math.Round(size * scale));
             if (img != null) Icon = img;
         }
+        catch (OperationCanceledException) { }
         catch { }
     }
 
