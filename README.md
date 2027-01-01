@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![AI Assisted](https://img.shields.io/badge/Development-AI_Assisted-purple)
 
-**Version 2.3.0** — A pane-based desktop organizer for Windows.
+**Version 0.2.3.0** — A pane-based desktop organizer for Windows.
 
 SuperGrouper lets you organize the desktop into persistent panes that live
 on the desktop itself (behind windows, above the wallpaper), containing
@@ -12,7 +12,7 @@ directory (local, network, UNC or synced cloud).
 
 ---
 
-## Features (2.3.0)
+## Features (0.2.3.0)
 
 - **Two types of pane**
   - *Virtual*: contains only references to content; the original files are
