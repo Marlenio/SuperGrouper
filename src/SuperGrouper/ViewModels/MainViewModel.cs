@@ -470,14 +470,31 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>Blocks the automatic saves while a dialog is editing a pane
     /// configuration: the live preview writes into the same object that gets
     /// serialized, so a tray action (or an exit) during the dialog would
-    /// persist values the user never confirmed.</summary>
-    public bool SuspendSaves { get; set; }
+    /// persist values the user never confirmed. Changes requested meanwhile are
+    /// not lost: they are saved when the suspension ends.</summary>
+    private int _suspendDepth;
+    private bool _saveDeferredWhileSuspended;
+
+    public void BeginSuspendedSaves() => _suspendDepth++;
+
+    public void EndSuspendedSaves()
+    {
+        if (_suspendDepth > 0) _suspendDepth--;
+        if (_suspendDepth == 0 && _saveDeferredWhileSuspended)
+        {
+            _saveDeferredWhileSuspended = false;
+            SaveLayoutNow();
+        }
+    }
+
+    private bool SavesSuspended => _suspendDepth > 0;
 
     private bool _saveErrorShown;
 
     private void ScheduleSave()
     {
-        if (_shuttingDown || SuspendSaves) return;
+        if (_shuttingDown) return;
+        if (SavesSuspended) { _saveDeferredWhileSuspended = true; return; }
         _saveTimer?.Stop();
         _saveTimer?.Start();
     }
@@ -503,7 +520,7 @@ public sealed class MainViewModel : ViewModelBase
         // saved on disk with an empty version. The panes were not
         // deleted by the user, so the existing file must be preserved.
         if (_shuttingDown && Panes.Count == 0) return;
-        if (SuspendSaves && !_shuttingDown) return;
+        if (SavesSuspended && !_shuttingDown) { _saveDeferredWhileSuspended = true; return; }
 
         try
         {

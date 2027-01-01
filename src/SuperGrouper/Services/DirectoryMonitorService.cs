@@ -23,6 +23,8 @@ public sealed class DirectoryMonitorService : IDisposable
     private FileSystemWatcher? _watcher;
     private DispatcherTimer? _periodicTimer;
     private DispatcherTimer? _debounceTimer;
+    private DispatcherTimer? _rearmTimer;
+    private TimeSpan _rearmDelay = TimeSpan.FromSeconds(5);
     private int _watcherGeneration;
     private bool _disposed;
     private bool _unavailable;
@@ -36,7 +38,10 @@ public sealed class DirectoryMonitorService : IDisposable
     {
         _path = path;
         _onChanged = onChanged;
-        _dispatcher = dispatcher ?? Dispatcher.CurrentDispatcher;
+        // The fallback must be the application dispatcher: Dispatcher.CurrentDispatcher
+        // on a worker thread would create a dispatcher that never runs, and every
+        // queued callback would be silently lost.
+        _dispatcher = dispatcher ?? System.Windows.Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
         SetRefreshInterval(refreshIntervalSeconds);
         StartWatcher();
     }
@@ -81,7 +86,10 @@ public sealed class DirectoryMonitorService : IDisposable
                     NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite |
                                    NotifyFilters.DirectoryName | NotifyFilters.Size,
                     IncludeSubdirectories = false,
-                    InternalBufferSize = 4096
+                    // The default (and the previous 4 KB) overflows on busy
+                    // directories - extractions, sync clients, builds - and the
+                    // watcher then stops delivering events.
+                    InternalBufferSize = 65536
                 };
                 watcher.Created += OnFileSystemEvent;
                 watcher.Deleted += OnFileSystemEvent;
@@ -101,6 +109,7 @@ public sealed class DirectoryMonitorService : IDisposable
                         }
                         _watcher = watcher;
                         _unavailable = false;
+                        _rearmDelay = TimeSpan.FromSeconds(5);
                     }
                 });
             }
@@ -154,15 +163,46 @@ public sealed class DirectoryMonitorService : IDisposable
     private void OnWatcherError(object sender, ErrorEventArgs e)
     {
         App.Log?.Warn($"Watcher error for {_path}: {e.GetException().Message}");
-        MarkUnavailable();
-        // Retry reactivating the watcher at the next periodic refresh.
+        // A buffer overflow or a disconnected share kills the watcher: it has to
+        // be re-armed on its own, because the periodic refresh does not exist
+        // when it is disabled (DirectoryRefreshSeconds = 0).
+        ScheduleRearm();
+    }
+
+    /// <summary>Re-arms the watcher after a growing delay (5 s up to 60 s),
+    /// independently of the periodic refresh.</summary>
+    private void ScheduleRearm()
+    {
+        void Create()
+        {
+            if (_disposed) return;
+            _rearmTimer?.Stop();
+            _rearmTimer = new DispatcherTimer { Interval = _rearmDelay };
+            _rearmDelay = TimeSpan.FromSeconds(Math.Min(60, _rearmDelay.TotalSeconds * 2));
+            _rearmTimer.Tick += (s, e) =>
+            {
+                _rearmTimer?.Stop();
+                _rearmTimer = null;
+                if (_disposed) return;
+                StartWatcher();
+            };
+            _rearmTimer.Start();
+        }
+
+        if (_dispatcher.CheckAccess()) Create();
+        else { try { _dispatcher.BeginInvoke(Create); } catch { } }
     }
 
     private void MarkUnavailable()
     {
-        if (!_unavailable)
+        bool changed;
+        lock (_sync)
         {
-            _unavailable = true;
+            changed = !_unavailable && !_disposed;
+            if (changed) _unavailable = true;
+        }
+        if (changed)
+        {
             App.Log?.Warn($"Directory unreachable: {_path}");
             _dispatcher.BeginInvoke(RaiseChanged);
         }
@@ -231,6 +271,8 @@ public sealed class DirectoryMonitorService : IDisposable
         {
             _periodicTimer?.Stop();
             _debounceTimer?.Stop();
+            _rearmTimer?.Stop();
+            _rearmTimer = null;
         }
         if (_dispatcher.CheckAccess()) StopTimers();
         else

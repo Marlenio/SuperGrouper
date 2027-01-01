@@ -210,6 +210,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         {
             List<PaneItemViewModel> loaded = new();
             bool available = false;
+            bool truncated = false;
             try
             {
                 if (Directory.Exists(capturedPath))
@@ -217,6 +218,10 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
                     available = true;
                     foreach (var entry in Directory.EnumerateFileSystemEntries(capturedPath))
                     {
+                        // A huge directory must not pin the worker forever, and a
+                        // closed pane must stop reading immediately.
+                        if (_disposeCts.IsCancellationRequested) return;
+                        if (loaded.Count >= MaxDirectoryEntries) { truncated = true; break; }
                         try
                         {
                             bool isDir = Directory.Exists(entry);
@@ -243,6 +248,8 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
                             // Single item not readable: skip it, don't block everything
                         }
                     }
+                    if (truncated)
+                        App.Log?.Warn($"Directory {capturedPath} lists more than {MaxDirectoryEntries} entries: the pane shows only the first {MaxDirectoryEntries}.");
                 }
             }
             catch (Exception ex)
@@ -267,6 +274,18 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
 
                 IsDirectoryAvailable = available;
                 OnPropertyChanged(nameof(CanOpenInExplorer));
+                IsTruncated = truncated;
+
+                // The periodic refresh fires even when nothing changed: rebuilding
+                // the whole item list (and re-requesting every icon) on a directory
+                // with thousands of entries is the most visible cost of a tick.
+                string signature = SignatureOf(loaded);
+                if (signature == _lastSignature && Items.Count > 0)
+                {
+                    RefreshView();
+                    return;
+                }
+                _lastSignature = signature;
 
                 Items.Clear();
                 foreach (var item in loaded) Items.Add(item);
@@ -279,6 +298,30 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
             });
         }, _disposeCts.Token);
     }
+
+    /// <summary>Upper bound of the entries a directory pane lists: protects the UI
+    /// and the icon cache on enormous directories.</summary>
+    internal const int MaxDirectoryEntries = 10000;
+
+    private string _lastSignature = string.Empty;
+
+    private static string SignatureOf(List<PaneItemViewModel> items)
+    {
+        var sb = new System.Text.StringBuilder(items.Count * 24);
+        foreach (var i in items)
+            sb.Append(i.Path).Append('|').Append(i.Modified.Ticks).Append(';');
+        return sb.ToString();
+    }
+
+    private bool _isTruncated;
+    /// <summary>true when the directory holds more entries than the pane lists.</summary>
+    public bool IsTruncated
+    {
+        get => _isTruncated;
+        set { if (SetProperty(ref _isTruncated, value)) OnPropertyChanged(nameof(ShowTruncatedNotice)); }
+    }
+
+    public bool ShowTruncatedNotice => IsTruncated && IsDirectoryAvailable;
 
     private bool _isDirectoryAvailable = true;
     /// <summary>false if the directory is temporarily unreachable.</summary>
@@ -334,7 +377,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         {
             // Copy/move on a background thread: a large file or folder must
             // not freeze the interface. The operation is cancellable on dispose.
-            await Task.Run(() => PerformCopyOrMove(source, dest, item.IsDirectory, copy), _disposeCts.Token);
+            await Task.Run(() => PerformCopyOrMove(source, dest, item.IsDirectory, copy, _disposeCts.Token), _disposeCts.Token);
             if (_disposed) return;
             App.Log?.Info($"{(copy ? "Copy" : "Move")} of {source} to {dest} performed upon user confirmation.");
             LoadDirectory(_currentPath, recordHistory: false);
@@ -350,8 +393,9 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
     /// <summary>Performs the real copy/move (called on a background thread).
     /// Copies use a unique temporary destination and are moved into place only
     /// after success; cleanup is limited to that temporary destination.</summary>
-    private static void PerformCopyOrMove(string source, string dest, bool isDirectory, bool copy)
+    internal static void PerformCopyOrMove(string source, string dest, bool isDirectory, bool copy, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         string fullSource = Path.GetFullPath(source);
         string fullDest = Path.GetFullPath(dest);
         if (fullSource.Equals(fullDest, StringComparison.OrdinalIgnoreCase))
@@ -373,7 +417,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         {
             if (isDirectory)
             {
-                CopyDirectoryRecursive(source, temp);
+                CopyDirectoryRecursive(source, temp, token);
                 Directory.Move(temp, dest);
             }
             else
@@ -395,7 +439,7 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
     }
 
-    private static bool IsSubPath(string parent, string candidate)
+    internal static bool IsSubPath(string parent, string candidate)
     {
         string parentWithSeparator = parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
             + Path.DirectorySeparatorChar;
@@ -464,21 +508,36 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         }
     }
 
-    private static void CopyDirectoryRecursive(string source, string dest)
+    /// <summary>Maximum directory nesting copied (protection against runaway trees).</summary>
+    internal const int MaxCopyDepth = 64;
+
+    internal static void CopyDirectoryRecursive(string source, string dest, CancellationToken token = default, int depth = 0)
     {
+        token.ThrowIfCancellationRequested();
+        if (depth > MaxCopyDepth)
+            throw new IOException($"Directory nesting deeper than {MaxCopyDepth} is not copied: " + source);
+
         var sourceInfo = new DirectoryInfo(source);
         if ((sourceInfo.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Reparse points/junctions are not followed during copy: " + source);
 
         Directory.CreateDirectory(dest);
         foreach (var file in Directory.GetFiles(source))
+        {
+            token.ThrowIfCancellationRequested();
+            // Links are treated like directories: copying them would follow the
+            // target and duplicate content the user never selected.
+            if ((new FileInfo(file).Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Reparse points/junctions are not followed during copy: " + file);
             File.Copy(file, Path.Combine(dest, Path.GetFileName(file)), overwrite: false);
+        }
         foreach (var dir in Directory.GetDirectories(source))
         {
+            token.ThrowIfCancellationRequested();
             var dirInfo = new DirectoryInfo(dir);
             if ((dirInfo.Attributes & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Reparse points/junctions are not followed during copy: " + dir);
-            CopyDirectoryRecursive(dir, Path.Combine(dest, Path.GetFileName(dir)));
+            CopyDirectoryRecursive(dir, Path.Combine(dest, Path.GetFileName(dir)), token, depth + 1);
         }
     }
 
@@ -549,31 +608,41 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         string target = _currentPath;
         try
         {
-            int done = await Task.Run(() =>
+            int[] counts = await Task.Run(() =>
             {
-                int count = 0;
+                int count = 0, skipped = 0, failed = 0;
                 foreach (var source in paths)
                 {
                     try
                     {
                         string name = Path.GetFileName(source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-                        if (string.IsNullOrEmpty(name)) continue;
+                        if (string.IsNullOrEmpty(name)) { failed++; continue; }
                         string dest = Path.Combine(target, name);
-                        if (File.Exists(dest) || Directory.Exists(dest)) continue; // don't touch existing files
+                        // Existing files are never touched: they are counted and
+                        // reported, otherwise the drop looks like it did nothing.
+                        if (File.Exists(dest) || Directory.Exists(dest)) { skipped++; continue; }
 
-                        PerformCopyOrMove(source, dest, Directory.Exists(source), copy);
+                        PerformCopyOrMove(source, dest, Directory.Exists(source), copy, _disposeCts.Token);
                         count++;
                     }
+                    catch (OperationCanceledException) { throw; }
                     catch (Exception ex)
                     {
+                        failed++;
                         App.Log?.Warn($"Drop of {source} failed: {ex.Message}");
                     }
                 }
-                return count;
+                return new[] { count, skipped, failed };
             }, _disposeCts.Token);
 
             if (!_disposed)
-                App.Log?.Info($"Drop completed: {done}/{paths.Count} items ({(copy ? "copy" : "move")}) in {target}.");
+            {
+                App.Log?.Info($"Drop completed: {counts[0]}/{paths.Count} items ({(copy ? "copy" : "move")}) in {target}.");
+                if (counts[1] > 0 || counts[2] > 0)
+                    Owner.ShowInfo(string.Format(
+                        LocalizationService.Instance.Get("Pane_DropSummary"),
+                        counts[0], counts[1], counts[2]));
+            }
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)

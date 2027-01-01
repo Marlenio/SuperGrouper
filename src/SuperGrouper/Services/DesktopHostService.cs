@@ -146,6 +146,10 @@ public sealed class DesktopHostService : IDisposable
             IntPtr exStyle = ShellInterop.GetWindowLongPtr(hwnd, ShellInterop.GWL_EXSTYLE);
             exStyle = new IntPtr(exStyle.ToInt64() | ShellInterop.WS_EX_TOOLWINDOW);
             ShellInterop.SetWindowLongPtr(hwnd, ShellInterop.GWL_EXSTYLE, exStyle);
+            // The style change only takes effect after the frame is refreshed.
+            ShellInterop.SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0,
+                ShellInterop.SWP_NOMOVE | ShellInterop.SWP_NOSIZE |
+                ShellInterop.SWP_NOZORDER | ShellInterop.SWP_NOACTIVATE | ShellInterop.SWP_FRAMECHANGED);
         }
         catch (Exception ex)
         {
@@ -177,8 +181,18 @@ public sealed class DesktopHostService : IDisposable
                 : ShellInterop.FindWindow("Progman", null);
             if (after == IntPtr.Zero) after = ShellInterop.HWND_BOTTOM;
 
-            ShellInterop.SetWindowPos(hwnd, after, 0, 0, 0, 0,
-                ShellInterop.SWP_NOMOVE | ShellInterop.SWP_NOSIZE | ShellInterop.SWP_NOACTIVATE);
+            // A stale host handle (Explorer restarted between the check and this
+            // call) makes the placement fail: the pane would stay above the
+            // application windows until the next watch tick.
+            if (!ShellInterop.SetWindowPos(hwnd, after, 0, 0, 0, 0,
+                    ShellInterop.SWP_NOMOVE | ShellInterop.SWP_NOSIZE | ShellInterop.SWP_NOACTIVATE))
+            {
+                App.Log?.Warn("Desktop layer placement rejected: retrying against Progman.");
+                IntPtr progman = ShellInterop.FindWindow("Progman", null);
+                if (progman != IntPtr.Zero)
+                    ShellInterop.SetWindowPos(hwnd, progman, 0, 0, 0, 0,
+                        ShellInterop.SWP_NOMOVE | ShellInterop.SWP_NOSIZE | ShellInterop.SWP_NOACTIVATE);
+            }
         }
         catch (Exception ex)
         {
@@ -199,12 +213,19 @@ public sealed class DesktopHostService : IDisposable
 
     private static uint GetExplorerPid()
     {
+        System.Diagnostics.Process[] processes = Array.Empty<System.Diagnostics.Process>();
         try
         {
-            var process = System.Diagnostics.Process.GetProcessesByName("explorer");
-            if (process.Length > 0) return (uint)process[0].Id;
+            processes = System.Diagnostics.Process.GetProcessesByName("explorer");
+            if (processes.Length > 0) return (uint)processes[0].Id;
         }
         catch { }
+        finally
+        {
+            // The Process objects hold kernel handles: this runs on every watch
+            // tick, so they must not accumulate.
+            foreach (var p in processes) p.Dispose();
+        }
         return 0;
     }
 

@@ -77,6 +77,15 @@ public class PaneConfig
     /// (open, closed, or the last recorded state).</summary>
     public PaneStartupState StartupState { get; set; } = PaneStartupState.Last;
 
+    /// <summary>The pane is currently expanded upward because it did not fit
+    /// below the work area. Persisted so that after a restart collapsing the pane
+    /// puts the bar back where it started instead of snapping it to the taskbar.</summary>
+    public bool ExpandedUpward { get; set; }
+
+    /// <summary>Top of the bar before the upward expansion (WPF DIP), used with
+    /// <see cref="ExpandedUpward"/>. Null when the pane never expanded upward.</summary>
+    public int? ExpandedUpwardFromY { get; set; }
+
     /// <summary>
     /// Copy of the configuration (for "duplicate pane"). The list of
     /// references is copied: the duplicate shares only the values,

@@ -19,6 +19,25 @@ public sealed class IconCacheService : IDisposable
     private readonly ConcurrentDictionary<string, CacheEntry> _cache = new();
     private readonly SemaphoreSlim _throttle = new(4, 4); // max 4 concurrent requests
 
+    /// <summary>Paths whose icon could not be loaded. Without this, every refresh
+    /// of a directory asks the shell again for the same missing icon.</summary>
+    private readonly ConcurrentDictionary<string, DateTime> _negative = new();
+    private static readonly TimeSpan NegativeTtl = TimeSpan.FromMinutes(5);
+
+    private bool IsNegativelyCached(string key)
+    {
+        if (!_negative.TryGetValue(key, out var when)) return false;
+        if (DateTime.UtcNow - when < NegativeTtl) return true;
+        _negative.TryRemove(key, out _);
+        return false;
+    }
+
+    private void MarkNegative(string key)
+    {
+        if (_negative.Count > MaxCacheEntries) _negative.Clear();
+        _negative[key] = DateTime.UtcNow;
+    }
+
     private sealed class CacheEntry
     {
         public required BitmapSource Image { get; init; }
@@ -63,18 +82,25 @@ public sealed class IconCacheService : IDisposable
         var cached = GetCached(path, size);
         if (cached != null) return cached;
 
+        string key = Key(path, size);
+        if (IsNegativelyCached(key)) return null;
+
         await _throttle.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             // Double-check: another request may have loaded it
-            cached = GetCached(path, size);
+            cached = GetCachedByKey(key);
             if (cached != null) return cached;
 
             var image = await Task.Run(() => LoadIcon(path, size), ct).ConfigureAwait(false);
             if (image != null)
             {
                 EvictIfNeeded();
-                _cache[Key(path, size)] = new CacheEntry { Image = image };
+                _cache[key] = new CacheEntry { Image = image };
+            }
+            else
+            {
+                MarkNegative(key);
             }
             return image;
         }
@@ -100,13 +126,15 @@ public sealed class IconCacheService : IDisposable
     /// </summary>
     public async Task<BitmapSource?> GetOrLoadCustomAsync(string iconPath, int size, CancellationToken ct = default)
     {
-        var cached = GetCachedByKey(CustomKey(iconPath, size));
+        string key = CustomKey(iconPath, size);
+        var cached = GetCachedByKey(key);
         if (cached != null) return cached;
+        if (IsNegativelyCached(key)) return null;
 
         await _throttle.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            cached = GetCachedByKey(CustomKey(iconPath, size));
+            cached = GetCachedByKey(key);
             if (cached != null) return cached;
 
             var image = await Task.Run(() => IsImageFile(iconPath)
@@ -115,7 +143,11 @@ public sealed class IconCacheService : IDisposable
             if (image != null)
             {
                 EvictIfNeeded();
-                _cache[CustomKey(iconPath, size)] = new CacheEntry { Image = image };
+                _cache[key] = new CacheEntry { Image = image };
+            }
+            else
+            {
+                MarkNegative(key);
             }
             return image;
         }
@@ -147,8 +179,13 @@ public sealed class IconCacheService : IDisposable
             // Decode at the requested size instead of loading a potentially
             // huge image at full resolution into memory.
             bmp.DecodePixelWidth = Math.Max(1, size);
-            bmp.UriSource = new Uri(path, UriKind.Absolute);
-            bmp.EndInit();
+            // A stream, not a Uri: file names containing '#' or '%' would be
+            // parsed as a URI fragment/escape and the icon would silently fail.
+            using (var stream = File.OpenRead(path))
+            {
+                bmp.StreamSource = stream;
+                bmp.EndInit();
+            }
             bmp.Freeze();
             return bmp;
         }
@@ -219,7 +256,11 @@ public sealed class IconCacheService : IDisposable
         }
     }
 
-    public void Clear() => _cache.Clear();
+    public void Clear()
+    {
+        _cache.Clear();
+        _negative.Clear();
+    }
 
-    public void Dispose() => _cache.Clear();
+    public void Dispose() => Clear();
 }

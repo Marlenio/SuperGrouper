@@ -33,16 +33,36 @@ public sealed class MonitorService
 
     private const int MDT_EFFECTIVE_DPI = 0;
 
-    /// <summary>List of the current monitors, ordered by position.</summary>
+    // The monitor list is queried very often (every step of a pane drag, for
+    // every pane). EnumDisplayMonitors + GetMonitorInfo + GetDpiForMonitor are
+    // not free, so the list is cached briefly and explicitly invalidated when a
+    // display change is detected.
+    private List<MonitorInfo>? _cache;
+    private DateTime _cacheStamp;
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>List of the current monitors, ordered by position (cached).</summary>
     public List<MonitorInfo> GetMonitors()
+    {
+        var now = DateTime.UtcNow;
+        if (_cache != null && now - _cacheStamp < CacheTtl) return _cache;
+        _cache = ReadMonitors();
+        _cacheStamp = now;
+        return _cache;
+    }
+
+    /// <summary>Drops the cached monitor list (resolution, DPI or work-area change).</summary>
+    public void InvalidateCache() => _cache = null;
+
+    private static List<MonitorInfo> ReadMonitors()
     {
         var list = new List<MonitorInfo>();
         try
         {
             ShellInterop.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (hMon, hdc, ref rect, lParam) =>
             {
-                var mi = new ShellInterop.MONITORINFO { cbSize = (uint)Marshal.SizeOf<ShellInterop.MONITORINFO>() };
-                if (ShellInterop.GetMonitorInfo(hMon, ref mi))
+                var mi = new ShellInterop.MONITORINFOEX { cbSize = (uint)Marshal.SizeOf<ShellInterop.MONITORINFOEX>() };
+                if (ShellInterop.GetMonitorInfoEx(hMon, ref mi))
                 {
                     uint dpiX = 96, dpiY = 96;
                     try
@@ -52,9 +72,15 @@ public sealed class MonitorService
                     }
                     catch { dpiX = 96; dpiY = 96; }
 
+                    // The device name is stable across resolution and DPI changes;
+                    // an id built from the bounds was not.
+                    string id = string.IsNullOrWhiteSpace(mi.szDevice)
+                        ? $"{mi.rcMonitor.Left},{mi.rcMonitor.Top},{mi.rcMonitor.Width},{mi.rcMonitor.Height}"
+                        : mi.szDevice.ToUpperInvariant();
+
                     list.Add(new MonitorInfo
                     {
-                        Id = $"{mi.rcMonitor.Left},{mi.rcMonitor.Top},{mi.rcMonitor.Width},{mi.rcMonitor.Height}",
+                        Id = id,
                         Bounds = new System.Windows.Rect(mi.rcMonitor.Left, mi.rcMonitor.Top, mi.rcMonitor.Width, mi.rcMonitor.Height),
                         WorkArea = new System.Windows.Rect(mi.rcWork.Left, mi.rcWork.Top, mi.rcWork.Width, mi.rcWork.Height),
                         IsPrimary = (mi.dwFlags & 1) != 0,
@@ -85,20 +111,32 @@ public sealed class MonitorService
     }
 
     /// <summary>Primary monitor.</summary>
-    public MonitorInfo GetPrimary() => GetMonitors().FirstOrDefault(m => m.IsPrimary) ?? GetMonitors().First();
-
-    /// <summary>
-    /// Finds the monitor containing the given point; if none, the primary one.
-    /// Used to restore the monitor associated with a pane.
-    /// </summary>
-    public MonitorInfo FindMonitorContaining(System.Windows.Point point)
+    public MonitorInfo GetPrimary()
     {
         var monitors = GetMonitors();
         // Exception-free fallback: First(m => m.IsPrimary) would throw if
         // no monitor were flagged as primary (rare configurations).
+        return monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
+    }
+
+    /// <summary>
+    /// Finds the monitor containing the given point (physical pixels); if none,
+    /// the primary one. Used to restore the monitor associated with a pane.
+    /// </summary>
+    public MonitorInfo FindMonitorContaining(System.Windows.Point point)
+    {
+        var monitors = GetMonitors();
         return monitors.FirstOrDefault(m => m.Bounds.Contains(point))
                ?? monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
     }
+
+    /// <summary>
+    /// Finds the monitor hosting a WPF window: the window geometry is in
+    /// device-independent units, the monitor bounds in physical pixels, so the
+    /// point is converted before the search.
+    /// </summary>
+    public MonitorInfo FindMonitorContainingDip(System.Windows.Point dipPoint, double dpiScaleX, double dpiScaleY)
+        => FindMonitorContaining(new System.Windows.Point(dipPoint.X * dpiScaleX, dipPoint.Y * dpiScaleY));
 
     /// <summary>
     /// Finds the monitor associated with a saved ID; if it is no longer present,
@@ -120,11 +158,33 @@ public sealed class MonitorService
         return monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
     }
 
+    /// <summary>Work area of the monitor in physical pixels (taskbar excluded);
+    /// falls back to the full bounds when it is not available.</summary>
+    public static System.Windows.Rect WorkAreaPixels(MonitorInfo monitor)
+        => monitor.WorkArea.IsEmpty ? monitor.Bounds : monitor.WorkArea;
+
+    /// <summary>Converts a rectangle expressed in physical pixels into WPF
+    /// device-independent units for this monitor.</summary>
+    public static System.Windows.Rect ToDip(System.Windows.Rect rect, MonitorInfo monitor)
+    {
+        double sx = monitor.DpiX > 0 ? monitor.DpiX / 96.0 : 1.0;
+        double sy = monitor.DpiY > 0 ? monitor.DpiY / 96.0 : 1.0;
+        if (Math.Abs(sx - 1.0) < 0.001 && Math.Abs(sy - 1.0) < 0.001) return rect;
+        return new System.Windows.Rect(rect.X / sx, rect.Y / sy, rect.Width / sx, rect.Height / sy);
+    }
+
+    /// <summary>Work area converted to DIP: the unit WPF window geometry uses.</summary>
+    public static System.Windows.Rect WorkAreaDip(MonitorInfo monitor)
+        => ToDip(WorkAreaPixels(monitor), monitor);
+
     /// <summary>Clamps a position so it stays within a monitor's visible area
-    /// (the work area: the taskbar is excluded, panes never hide behind it).</summary>
+    /// (the work area: the taskbar is excluded, panes never hide behind it).
+    /// The position and the size are WPF DIP, the monitor rectangle is physical
+    /// pixels: both are compared in DIP, otherwise on a display scaled to
+    /// 125% or 150% the pane is placed outside the visible area.</summary>
     public System.Windows.Point ClampToMonitor(System.Windows.Point point, System.Windows.Size size, MonitorInfo monitor)
     {
-        var area = monitor.WorkArea.IsEmpty ? monitor.Bounds : monitor.WorkArea;
+        var area = WorkAreaDip(monitor);
         double x = Math.Max(area.Left, Math.Min(point.X, area.Right - size.Width));
         double y = Math.Max(area.Top, Math.Min(point.Y, area.Bottom - size.Height));
         // If the pane is larger than the monitor, center it

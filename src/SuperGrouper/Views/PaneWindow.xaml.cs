@@ -1,10 +1,12 @@
 using System.IO;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using SuperGrouper.Models;
 using SuperGrouper.Services;
@@ -29,6 +31,12 @@ public partial class PaneWindow : Window
     /// (it did not fit below): restored when collapsing.</summary>
     private double _collapsedTop = double.NaN;
     private bool _shiftedForExpand;
+    // Handlers kept as fields so they can be detached when the window closes:
+    // the view model outlives the window, so a re-created window would otherwise
+    // accumulate subscriptions and update dead windows.
+    private PropertyChangedEventHandler? _vmChanged;
+    private Action? _navigationChanged;
+    private DispatcherTimer? _positionSyncTimer;
 
     public PaneWindow(PaneViewModelBase vm, MainViewModel owner)
     {
@@ -39,19 +47,48 @@ public partial class PaneWindow : Window
 
         UpdateToggleButton();
         UpdateAppearance();
+        // The view mode must be applied from the start: the XAML declares the
+        // icon template and the wrapping panel, so a pane saved in list mode
+        // would restart as a grid of icons.
+        ApplyViewMode();
 
         if (vm is DirectoryPaneViewModel dvm)
         {
             NavBar.Visibility = Visibility.Visible;
             UpdatePathText(dvm);
-            dvm.NavigationChanged += () => UpdatePathText(dvm);
+            _navigationChanged = () => UpdatePathText(dvm);
+            dvm.NavigationChanged += _navigationChanged;
         }
 
-        vm.PropertyChanged += Vm_PropertyChanged;
+        _vmChanged = Vm_PropertyChanged;
+        vm.PropertyChanged += _vmChanged;
         ContentArea.MouseRightButtonUp += (s, e) => ShowContextMenu(ContentArea);
         Loaded += PaneWindow_Loaded;
-        LocationChanged += (s, e) => SyncPositionToConfig();
-        SizeChanged += (s, e) => { if (_vm.IsOpen) SyncPositionToConfig(); };
+        LocationChanged += (s, e) => SchedulePositionSync();
+        SizeChanged += (s, e) => { if (_vm.IsOpen) SchedulePositionSync(); };
+    }
+
+    /// <summary>Position synchronization is debounced: LocationChanged fires at
+    /// every step of a drag and each sync enumerates the monitors.</summary>
+    private void SchedulePositionSync()
+    {
+        if (!_attached) return;
+        if (_positionSyncTimer == null)
+        {
+            _positionSyncTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+            _positionSyncTimer.Tick += (s, e) => { _positionSyncTimer!.Stop(); SyncPositionToConfig(); };
+        }
+        _positionSyncTimer.Stop();
+        _positionSyncTimer.Start();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _positionSyncTimer?.Stop();
+        if (_vmChanged != null) _vm.PropertyChanged -= _vmChanged;
+        if (_navigationChanged != null && _vm is DirectoryPaneViewModel dvm)
+            dvm.NavigationChanged -= _navigationChanged;
+        base.OnClosed(e);
     }
 
     // ---- Initialization ----
@@ -138,6 +175,14 @@ public partial class PaneWindow : Window
             Width = Math.Max(w, 140);
             Height = Math.Max(h, PaneViewModelBase.TitleBarHeight + 60);
             ExpandUpwardIfItDoesNotFitBelow();
+            // A pane restored already expanded upward (it had been saved that
+            // way): remember where its bar was, so collapsing puts it back there
+            // instead of snapping the bar to the taskbar edge.
+            if (_vm.Config.ExpandedUpward && _vm.Config.ExpandedUpwardFromY.HasValue && !_shiftedForExpand)
+            {
+                _collapsedTop = _vm.Config.ExpandedUpwardFromY.Value;
+                _shiftedForExpand = true;
+            }
         }
         else
         {
@@ -159,6 +204,8 @@ public partial class PaneWindow : Window
             {
                 Top = _collapsedTop;
                 _shiftedForExpand = false;
+                _vm.Config.ExpandedUpward = false;
+                _vm.Config.ExpandedUpwardFromY = null;
             }
             else
             {
@@ -171,10 +218,29 @@ public partial class PaneWindow : Window
         UpdateToggleButton();
     }
 
-    /// <summary>Work area of the monitor (taskbar excluded); falls back to
-    /// the full monitor bounds when it is not available.</summary>
-    private static Rect WorkAreaOf(MonitorInfo monitor)
-        => monitor.WorkArea.IsEmpty ? monitor.Bounds : monitor.WorkArea;
+    /// <summary>DPI scale of this window (the app is PerMonitorV2 aware): the
+    /// factor between the WPF DIP geometry of the window and the physical pixels
+    /// reported by the Win32 monitor APIs. Comparing the two directly places the
+    /// panes outside the visible area on displays scaled to 125% or 150%.</summary>
+    private (double X, double Y) DpiScale()
+    {
+        try
+        {
+            var dpi = VisualTreeHelper.GetDpi(this);
+            return (dpi.DpiScaleX > 0 ? dpi.DpiScaleX : 1.0,
+                    dpi.DpiScaleY > 0 ? dpi.DpiScaleY : 1.0);
+        }
+        catch { return (1.0, 1.0); }
+    }
+
+    /// <summary>Monitor hosting the window: the window center is converted to
+    /// physical pixels before the search.</summary>
+    private MonitorInfo MonitorHosting(double top, double height)
+    {
+        var (sx, sy) = DpiScale();
+        return _owner.Monitors.FindMonitorContaining(
+            new Point((Left + Width / 2) * sx, (top + height / 2) * sy));
+    }
 
     /// <summary>
     /// When compacting, if the expanded pane touched the lower edge of the
@@ -184,9 +250,8 @@ public partial class PaneWindow : Window
     {
         try
         {
-            var monitor = _owner.Monitors.FindMonitorContaining(
-                new Point(Left + Width / 2, Top + PaneViewModelBase.TitleBarHeight / 2));
-            var work = WorkAreaOf(monitor);
+            var monitor = MonitorHosting(Top, PaneViewModelBase.TitleBarHeight);
+            var work = MonitorService.WorkAreaDip(monitor);
             double gap = work.Bottom - expandedBottom;
             if (gap is >= -24 and <= 24)
                 Top = work.Bottom - PaneViewModelBase.TitleBarHeight;
@@ -203,8 +268,7 @@ public partial class PaneWindow : Window
     {
         try
         {
-            var monitor = _owner.Monitors.FindMonitorContaining(
-                new Point(Left + Width / 2, Top + Height / 2));
+            var monitor = MonitorHosting(Top, Height);
             var clamped = _owner.Monitors.ClampToMonitor(
                 new Point(Left, Top), new Size(Width, Height), monitor);
             Left = clamped.X;
@@ -226,10 +290,15 @@ public partial class PaneWindow : Window
     {
         try
         {
-            var monitor = _owner.Monitors.FindMonitorContaining(
-                new Point(Left + Width / 2, Top + PaneViewModelBase.TitleBarHeight / 2));
-            var work = WorkAreaOf(monitor);
-            if (Top + Height <= work.Bottom) { _shiftedForExpand = false; return; }
+            var monitor = MonitorHosting(Top, PaneViewModelBase.TitleBarHeight);
+            var work = MonitorService.WorkAreaDip(monitor);
+            if (Top + Height <= work.Bottom)
+            {
+                _shiftedForExpand = false;
+                _vm.Config.ExpandedUpward = false;
+                _vm.Config.ExpandedUpwardFromY = null;
+                return;
+            }
 
             double newTop = work.Bottom - Height;
             if (newTop < work.Top) newTop = work.Top; // too tall even upward: pin to top
@@ -238,6 +307,10 @@ public partial class PaneWindow : Window
                 _collapsedTop = Top;
                 _shiftedForExpand = true;
                 Top = newTop;
+                // Persisted: after a restart the bar must go back here, not to
+                // the taskbar edge.
+                _vm.Config.ExpandedUpward = true;
+                _vm.Config.ExpandedUpwardFromY = (int)_collapsedTop;
             }
         }
         catch (Exception ex)
@@ -319,7 +392,10 @@ public partial class PaneWindow : Window
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (!_vm.IsLocked && e.ButtonState == MouseButtonState.Pressed)
+        if (e.ButtonState != MouseButtonState.Pressed) return;
+
+        bool moved = false;
+        if (!_vm.IsLocked)
         {
             // During DragMove the window follows the cursor, so positions
             // relative to the window stay constant and do not detect the
@@ -330,15 +406,9 @@ public partial class PaneWindow : Window
             catch { /* window already closed */ }
             ShellInterop.GetCursorPos(out var after);
 
-            _dragMoved = Math.Abs(after.X - before.X) > 4 || Math.Abs(after.Y - before.Y) > 4;
+            moved = Math.Abs(after.X - before.X) > 4 || Math.Abs(after.Y - before.Y) > 4;
 
-            if (!_dragMoved)
-            {
-                // Click without dragging: expand/collapse (if Click mode)
-                if (_vm.Config.CollapseMode == CollapseMode.Click)
-                    _vm.IsOpen = !_vm.IsOpen;
-            }
-            else
+            if (moved)
             {
                 ApplySnap();
                 ClampToWorkArea();
@@ -348,6 +418,12 @@ public partial class PaneWindow : Window
                 if (_shiftedForExpand) _collapsedTop = Top;
             }
         }
+        _dragMoved = moved;
+
+        // A locked pane cannot be moved, but it must still open and close:
+        // the lock is about position and size, not about the pane itself.
+        if (!moved && _vm.Config.CollapseMode == CollapseMode.Click)
+            _vm.IsOpen = !_vm.IsOpen;
     }
 
     // ---- Context menu ----
@@ -431,7 +507,11 @@ public partial class PaneWindow : Window
                     Multiselect = true,
                     Title = loc.Get("Pane_AddFiles")
                 };
-                if (dialog.ShowDialog() == true)
+                RaiseForDialog();
+                bool accepted;
+                try { accepted = dialog.ShowDialog(this) == true; }
+                finally { RestoreDesktopLayer(); }
+                if (accepted)
                     _vm.AddItems(dialog.FileNames);
             });
         }
@@ -477,7 +557,11 @@ public partial class PaneWindow : Window
             rename.Click += (_, _) =>
             {
                 var dlg = new InputDialog(loc.Get("Item_RenamePrompt"), item.Name) { Owner = this };
-                if (dlg.ShowDialog() == true)
+                bool accepted;
+                RaiseForDialog();
+                try { accepted = dlg.ShowDialog() == true; }
+                finally { RestoreDesktopLayer(); }
+                if (accepted)
                     _vm.SetItemDisplayName(item, dlg.Result);
             };
             menu.Items.Add(rename);
@@ -490,7 +574,11 @@ public partial class PaneWindow : Window
                     Filter = loc.Get("Item_IconFilter") + "|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif",
                     Title = loc.Get("Item_ChangeIcon")
                 };
-                if (dialog.ShowDialog() == true)
+                bool accepted;
+                RaiseForDialog();
+                try { accepted = dialog.ShowDialog(this) == true; }
+                finally { RestoreDesktopLayer(); }
+                if (accepted)
                     _vm.SetItemIcon(item, dialog.FileName);
             };
             menu.Items.Add(changeIcon);
@@ -558,8 +646,23 @@ public partial class PaneWindow : Window
 
     private void OpenPersonalize()
     {
-        var dialog = new PaneSettingsDialog(_vm, this) { Owner = this };
-        var ok = dialog.ShowDialog() == true;
+        // The dialog previews the changes into the live configuration: saves are
+        // suspended for its duration so a tray action or an exit cannot persist
+        // a draft the user has not confirmed.
+        _owner.BeginSuspendedSaves();
+        RaiseForDialog();
+        bool ok;
+        try
+        {
+            var dialog = new PaneSettingsDialog(_vm, this) { Owner = this };
+            ok = dialog.ShowDialog() == true;
+        }
+        finally
+        {
+            RestoreDesktopLayer();
+            _owner.EndSuspendedSaves();
+        }
+
         // Always update: if cancelled, the dialog has already restored the original values
         UpdateAppearance();
         UpdateSearchBarVisibility();
@@ -570,6 +673,31 @@ public partial class PaneWindow : Window
         }
     }
 
+    /// <summary>Raises the pane above the application windows for the duration of
+    /// a modal dialog. The pane lives on the desktop layer: a dialog owned by it
+    /// would stay behind the application windows while disabling them, making the
+    /// application look frozen.</summary>
+    private void RaiseForDialog()
+    {
+        try
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            if (handle != IntPtr.Zero)
+                ShellInterop.SetWindowPos(handle, ShellInterop.HWND_TOP, 0, 0, 0, 0,
+                    ShellInterop.SWP_NOMOVE | ShellInterop.SWP_NOSIZE | ShellInterop.SWP_NOACTIVATE);
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Dialog raise failed: " + ex.Message);
+        }
+    }
+
+    /// <summary>Puts the pane back on the desktop layer after a dialog.</summary>
+    private void RestoreDesktopLayer()
+    {
+        if (_attached) PlaceAtDesktopLayer();
+    }
+
     // ---- Items: double-click (or single-click with SingleClickOpen) ----
 
     private void Items_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -577,8 +705,18 @@ public partial class PaneWindow : Window
         // With single-click mode the item was already launched on mouse-up:
         // handling the double-click too would open it twice.
         if (_vm.Config.SingleClickOpen) return;
-        if (ItemsList.SelectedItem is PaneItemViewModel item)
-            _vm.OpenItem(item);
+        // The click must land on an item: a double-click in the empty area of the
+        // pane would otherwise re-open whatever is still selected.
+        if (FindAncestor<ListBoxItem>(e.OriginalSource as DependencyObject) is not ListBoxItem container) return;
+        if (container.DataContext is not PaneItemViewModel item) return;
+        _vm.OpenItem(item);
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? current) where T : DependencyObject
+    {
+        while (current != null && current is not T)
+            current = VisualTreeHelper.GetParent(current);
+        return current as T;
     }
 
     private ListBoxItem? _itemDownContainer;
@@ -611,6 +749,7 @@ public partial class PaneWindow : Window
     // ---- Manual reordering of icons inside the pane (drag & drop) ----
 
     private Point _itemDragStart;
+    private bool _dragInProgress;
 
     private void Item_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -621,12 +760,28 @@ public partial class PaneWindow : Window
     private void Item_PreviewMouseMove(object sender, MouseEventArgs e)
     {
         if (e.LeftButton != MouseButtonState.Pressed) return;
+        if (_dragInProgress) return; // DoDragDrop is modal: no nested drag
         if (sender is not DependencyObject source) return;
         var pos = e.GetPosition(null);
         if (Math.Abs(pos.X - _itemDragStart.X) < SystemParameters.MinimumHorizontalDragDistance &&
             Math.Abs(pos.Y - _itemDragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
         if ((sender as FrameworkElement)?.DataContext is not PaneItemViewModel item) return;
-        DragDrop.DoDragDrop(source, new DataObject(typeof(PaneItemViewModel), item), DragDropEffects.Move);
+
+        // DoDragDrop enters an OLE modal loop and can throw (COMException, or an
+        // invalid data object): an unhandled exception here would crash the app.
+        _dragInProgress = true;
+        try
+        {
+            DragDrop.DoDragDrop(source, new DataObject(typeof(PaneItemViewModel), item), DragDropEffects.Move);
+        }
+        catch (Exception ex)
+        {
+            App.Log?.Warn("Item drag failed: " + ex.Message);
+        }
+        finally
+        {
+            _dragInProgress = false;
+        }
     }
 
     private void Item_DragOver(object sender, DragEventArgs e)
@@ -635,7 +790,10 @@ public partial class PaneWindow : Window
         if (!e.Data.GetDataPresent(typeof(PaneItemViewModel))) return;
         var src = e.Data.GetData(typeof(PaneItemViewModel)) as PaneItemViewModel;
         var tgt = (sender as FrameworkElement)?.DataContext as PaneItemViewModel;
-        e.Effects = src != null && tgt != null && !ReferenceEquals(src, tgt)
+        // Reordering only makes sense between two items of the same pane:
+        // advertising Move for another pane (or another pane type) would promise
+        // an operation the drop then silently ignores.
+        e.Effects = src != null && tgt != null && !ReferenceEquals(src, tgt) && _vm.Items.Contains(src)
             ? DragDropEffects.Move
             : DragDropEffects.None;
         e.Handled = true;
@@ -646,17 +804,27 @@ public partial class PaneWindow : Window
         if (!e.Data.GetDataPresent(typeof(PaneItemViewModel))) return;
         var src = e.Data.GetData(typeof(PaneItemViewModel)) as PaneItemViewModel;
         var tgt = (sender as FrameworkElement)?.DataContext as PaneItemViewModel;
-        if (src != null && tgt != null) _vm.MoveItemTo(src, tgt);
+        if (src != null && tgt != null && _vm.Items.Contains(src)) _vm.MoveItemTo(src, tgt);
         e.Handled = true;
     }
 
     // ---- Dragging files/folders/URLs ----
 
+    /// <summary>True when the dragged data is something this pane can accept.
+    /// DragOver and Drop must agree: offering Copy for data the drop then
+    /// discards is misleading.</summary>
+    private static bool IsAcceptedDragData(IDataObject data)
+    {
+        if (data.GetDataPresent(DataFormats.FileDrop)) return true;
+        if (!data.GetDataPresent(DataFormats.UnicodeText)) return false;
+        var text = (data.GetData(DataFormats.UnicodeText) as string)?.Trim() ?? string.Empty;
+        return text.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+               text.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+    }
+
     private void Content_DragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ||
-                   e.Data.GetDataPresent(DataFormats.UnicodeText) ||
-                   e.Data.GetDataPresent(DataFormats.Text)
+        e.Effects = !_vm.IsLocked && IsAcceptedDragData(e.Data)
             ? DragDropEffects.Copy
             : DragDropEffects.None;
         e.Handled = true;
@@ -664,26 +832,38 @@ public partial class PaneWindow : Window
 
     private void Content_Drop(object sender, DragEventArgs e)
     {
-        var paths = new List<string>();
-        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (_vm.IsLocked) { e.Handled = true; return; }
+
+        try
         {
-            paths.AddRange((string[])e.Data.GetData(DataFormats.FileDrop)!);
+            var paths = new List<string>();
+            if (e.Data.GetDataPresent(DataFormats.FileDrop) &&
+                e.Data.GetData(DataFormats.FileDrop) is string[] dropped)
+            {
+                paths.AddRange(dropped);
+            }
+            else if (e.Data.GetDataPresent(DataFormats.UnicodeText) &&
+                     e.Data.GetData(DataFormats.UnicodeText) is string text)
+            {
+                text = text.Trim();
+                if (text.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                    text.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                    paths.Add(text);
+            }
+
+            if (paths.Count == 0) return;
+
+            if (_vm is DirectoryPaneViewModel dvm)
+                _ = dvm.AddDroppedFiles(paths);
+            else
+                _vm.AddItems(paths);
         }
-        else if (e.Data.GetDataPresent(DataFormats.UnicodeText))
+        catch (Exception ex)
         {
-            var text = ((string)e.Data.GetData(DataFormats.UnicodeText)!).Trim();
-            if (text.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                text.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                paths.Add(text);
+            // The drop runs inside the OLE message pump: an exception here would
+            // surface as an unexplained crash of the whole application.
+            App.Log?.Error("Drop handling failed", ex);
         }
-
-        if (paths.Count == 0) return;
-
-        if (_vm is DirectoryPaneViewModel dvm)
-            _ = dvm.AddDroppedFiles(paths);
-        else
-            _vm.AddItems(paths);
-
         e.Handled = true;
     }
 
