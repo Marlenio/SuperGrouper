@@ -74,6 +74,12 @@ public sealed class MainViewModel : ViewModelBase
             catch (Exception ex) { _log.Error("Pane creation failed", ex); }
         }
 
+        // A configuration written by a newer version is left untouched and
+        // cannot be overwritten: the user must know the panes they expect were
+        // not loaded, instead of silently starting from an empty desktop.
+        if (ConfigService.ConfigurationVersionBlocked)
+            ShowError(LocalizationService.Instance.Get("Config_NewerVersionBlocked"));
+
         // Global hotkeys
         RegisterHotkeys();
 
@@ -461,11 +467,32 @@ public sealed class MainViewModel : ViewModelBase
 
     // ---------- Persistence ----------
 
+    /// <summary>Blocks the automatic saves while a dialog is editing a pane
+    /// configuration: the live preview writes into the same object that gets
+    /// serialized, so a tray action (or an exit) during the dialog would
+    /// persist values the user never confirmed.</summary>
+    public bool SuspendSaves { get; set; }
+
+    private bool _saveErrorShown;
+
     private void ScheduleSave()
     {
-        if (_shuttingDown) return;
+        if (_shuttingDown || SuspendSaves) return;
         _saveTimer?.Stop();
         _saveTimer?.Start();
+    }
+
+    /// <summary>Reports a persistence failure once: a save that silently fails
+    /// means the user is working without their changes being kept.</summary>
+    private void ReportSaveFailure(Exception ex, string what)
+    {
+        _log.Error(what + " failed", ex);
+        if (_saveErrorShown) return;
+        _saveErrorShown = true;
+        string reason = ex is InvalidDataException
+            ? LocalizationService.Instance.Get("Save_ErrorNewerVersion")
+            : LocalizationService.Instance.Get("Save_Error");
+        ShowError(reason + Environment.NewLine + ex.Message);
     }
 
     public void SaveLayoutNow()
@@ -476,6 +503,7 @@ public sealed class MainViewModel : ViewModelBase
         // saved on disk with an empty version. The panes were not
         // deleted by the user, so the existing file must be preserved.
         if (_shuttingDown && Panes.Count == 0) return;
+        if (SuspendSaves && !_shuttingDown) return;
 
         try
         {
@@ -503,7 +531,7 @@ public sealed class MainViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _log.Error("Layout save failed", ex);
+            ReportSaveFailure(ex, "Layout save");
         }
     }
 
@@ -515,7 +543,7 @@ public sealed class MainViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _log.Error("Settings save failed", ex);
+            ReportSaveFailure(ex, "Settings save");
         }
     }
 

@@ -402,6 +402,25 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
         return candidate.StartsWith(parentWithSeparator, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>The shell only honors the "undo" request on volumes that own a
+    /// Recycle Bin: network shares, UNC paths and some cloud/removable locations
+    /// are deleted permanently. Since this application never performs a
+    /// permanent deletion, those locations are refused instead of attempted.</summary>
+    internal static bool RecycleBinSupported(string path)
+    {
+        try
+        {
+            if (path.StartsWith(@"\\", StringComparison.Ordinal)) return false; // UNC
+            string? root = Path.GetPathRoot(path);
+            if (string.IsNullOrWhiteSpace(root)) return false;
+            return new DriveInfo(root).DriveType != DriveType.Network;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     /// <summary>Moves a directory item to the Recycle Bin (recoverable):
     /// the application never performs a permanent file deletion.</summary>
     public async Task DeleteItemToRecycleBin(PaneItemViewModel item)
@@ -412,6 +431,14 @@ public sealed class DirectoryPaneViewModel : PaneViewModelBase
             bool exists = await Task.Run(
                 () => Directory.Exists(path) || File.Exists(path), _disposeCts.Token);
             if (!exists) return;
+
+            if (!RecycleBinSupported(path))
+            {
+                App.Log?.Warn($"Refusing to delete {path}: the location has no Recycle Bin.");
+                if (!_disposed)
+                    Owner.ShowError(string.Format(LocalizationService.Instance.Get("Item_DeleteNoRecycleBin"), item.Name));
+                return;
+            }
 
             await Task.Run(() =>
             {
