@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## [2.3.0] - 2027-01-01
+## [0.2.3.0] - 2027-01-01
 
 ### Fixed and improved
 
