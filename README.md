@@ -40,7 +40,7 @@ directory (local, network, UNC or synced cloud).
 - **Per-pane customization**: colors, transparency, icon and
   font size, rounded corners, show/hide names and borders. Light/dark/auto theme.
 - **Collapsible panes**: compact mode (title bar only), expansion on
-  click or hover, auto-collapse when the mouse leaves, configurable delays.
+  click, configurable startup state (open, closed, or last recorded).
   A pane near the taskbar expands upward when it does not fit below; the bar
   returns to its original position when compacting (flush with the taskbar
   if the pane was resting on it).

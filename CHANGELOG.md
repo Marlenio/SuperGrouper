@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Per-pane **startup state** option in the Customize dialog: the pane can
+  start open, closed, or in the last recorded state (default).
+
+### Changed
+
+- Removed the **"Mouse hover" compact mode** and its related options
+  (auto-collapse on mouse leave, expand/collapse delays). Panes saved with
+  the legacy hover mode in older layouts are normalized to the click mode
+  on load.
+
 ## [0.2.1.1] - 2026-12-25
 
 ### Added

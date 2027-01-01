@@ -149,6 +149,44 @@ public sealed class ConfigServiceTests : IDisposable
         Assert.False(new PaneConfig().SingleClickOpen);
     }
 
+    [Fact]
+    public void SaveLayout_ThenLoad_PreservesStartupState()
+    {
+        var layout = new LayoutConfig();
+        layout.Panes.Add(new PaneConfig
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = "Start closed",
+            StartupState = PaneStartupState.Closed
+        });
+
+        ConfigService.SaveLayout(layout);
+        var loaded = ConfigService.LoadLayout();
+
+        Assert.Equal(PaneStartupState.Closed, loaded.Panes[0].StartupState);
+        // Default for panes saved without the field: last recorded state
+        Assert.Equal(PaneStartupState.Last, new PaneConfig().StartupState);
+    }
+
+    [Fact]
+    public void LoadLayout_NormalizesLegacyHoverCollapseMode()
+    {
+        // Older layouts may contain the removed "mouse hover" compact mode:
+        // it must be normalized to the click mode on load.
+        var layout = new LayoutConfig();
+        layout.Panes.Add(new PaneConfig
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = "Legacy hover",
+            CollapseMode = CollapseMode.Hover
+        });
+
+        ConfigService.SaveLayout(layout);
+        var loaded = ConfigService.LoadLayout();
+
+        Assert.Equal(CollapseMode.Click, loaded.Panes[0].CollapseMode);
+    }
+
     // ---------- Recovery from failures ----------
 
     [Fact]

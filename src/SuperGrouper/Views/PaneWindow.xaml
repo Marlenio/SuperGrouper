@@ -70,8 +70,6 @@
             <!-- The bar stays visible even when closed: it is the reopening point -->
             <Border x:Name="TitleBar" Grid.Row="0" Height="34" CornerRadius="8,8,0,0"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
-                    MouseEnter="TitleBar_MouseEnter"
-                    MouseLeave="TitleBar_MouseLeave"
                     MouseRightButtonUp="TitleBar_RightClick">
                 <Grid Margin="8,0,4,0">
                     <Grid.ColumnDefinitions>

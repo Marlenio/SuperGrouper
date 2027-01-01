@@ -47,26 +47,30 @@ public partial class PaneSettingsDialog : Window
         NamesCheck.IsChecked = config.ShowFileNames;
         SearchBarCheck.IsChecked = config.ShowSearchBar;
         SingleClickCheck.IsChecked = config.SingleClickOpen;
-        AutoCollapseCheck.IsChecked = config.AutoCollapseOnMouseLeave;
-        ExpandDelayBox.Text = config.ExpandDelayMs.ToString();
-        CollapseDelayBox.Text = config.CollapseDelayMs.ToString();
 
         var loc = LocalizationService.Instance;
         CollapseModeCombo.Items.Add(new ComboBoxItem { Content = loc.Get("Collapse_Manual"), Tag = CollapseMode.Manual });
         CollapseModeCombo.Items.Add(new ComboBoxItem { Content = loc.Get("Collapse_Click"), Tag = CollapseMode.Click });
-        CollapseModeCombo.Items.Add(new ComboBoxItem { Content = loc.Get("Collapse_Hover"), Tag = CollapseMode.Hover });
         foreach (ComboBoxItem item in CollapseModeCombo.Items)
         {
             if (Equals(item.Tag, config.CollapseMode)) CollapseModeCombo.SelectedItem = item;
         }
         if (CollapseModeCombo.SelectedItem == null) CollapseModeCombo.SelectedIndex = 1;
 
+        StartupStateCombo.Items.Add(new ComboBoxItem { Content = loc.Get("PaneStartup_Last"), Tag = PaneStartupState.Last });
+        StartupStateCombo.Items.Add(new ComboBoxItem { Content = loc.Get("PaneStartup_Open"), Tag = PaneStartupState.Open });
+        StartupStateCombo.Items.Add(new ComboBoxItem { Content = loc.Get("PaneStartup_Closed"), Tag = PaneStartupState.Closed });
+        foreach (ComboBoxItem item in StartupStateCombo.Items)
+        {
+            if (Equals(item.Tag, config.StartupState)) StartupStateCombo.SelectedItem = item;
+        }
+        if (StartupStateCombo.SelectedItem == null) StartupStateCombo.SelectedIndex = 0;
+
         BuildPalette(BackgroundPalette, BackgroundBox);
         BuildPalette(TitleColorPalette, TitleColorBox);
         BuildPalette(BorderColorPalette, BorderColorBox);
 
         UpdateSliderLabels();
-        UpdateAutoCollapseEnabled();
 
         // Real-time preview: every change to the controls is immediately visible on the pane
         OpacitySlider.ValueChanged += (s, e) => { UpdateSliderLabels(); ApplyLive(); };
@@ -84,9 +88,8 @@ public partial class PaneSettingsDialog : Window
         SearchBarCheck.Unchecked += (s, e) => ApplyLive();
         SingleClickCheck.Checked += (s, e) => ApplyLive();
         SingleClickCheck.Unchecked += (s, e) => ApplyLive();
-        AutoCollapseCheck.Checked += (s, e) => ApplyLive();
-        AutoCollapseCheck.Unchecked += (s, e) => ApplyLive();
-        CollapseModeCombo.SelectionChanged += (s, e) => { UpdateAutoCollapseEnabled(); ApplyLive(); };
+        CollapseModeCombo.SelectionChanged += (s, e) => ApplyLive();
+        StartupStateCombo.SelectionChanged += (s, e) => ApplyLive();
     }
 
     /// <summary>Shows the selected numeric value next to the sliders
@@ -95,14 +98,6 @@ public partial class PaneSettingsDialog : Window
     {
         OpacityValue.Text = $"{OpacitySlider.Value:P0}";
         FontSizeValue.Text = $"{FontSizeSlider.Value:0}";
-    }
-
-    /// <summary>"Collapse on mouse leave" only takes effect with the compact
-    /// "Mouse hover" mode: with the other modes the checkbox is disabled to
-    /// make it clear there is nothing to adjust.</summary>
-    private void UpdateAutoCollapseEnabled()
-    {
-        AutoCollapseCheck.IsEnabled = CollapseModeCombo.SelectedItem is ComboBoxItem { Tag: CollapseMode.Hover };
     }
 
     /// <summary>Creates the color swatch palette below a color field:
@@ -151,9 +146,10 @@ public partial class PaneSettingsDialog : Window
         if (!config.ShowSearchBar && !string.IsNullOrEmpty(_vm.SearchText))
             _vm.SearchText = "";
         config.SingleClickOpen = SingleClickCheck.IsChecked == true;
-        config.AutoCollapseOnMouseLeave = AutoCollapseCheck.IsChecked == true;
         if (CollapseModeCombo.SelectedItem is ComboBoxItem { Tag: CollapseMode mode })
             config.CollapseMode = mode;
+        if (StartupStateCombo.SelectedItem is ComboBoxItem { Tag: PaneStartupState state })
+            config.StartupState = state;
 
         _window.UpdateAppearance();
         _window.UpdateSearchBarVisibility();
@@ -164,9 +160,6 @@ public partial class PaneSettingsDialog : Window
     {
         ApplyLive();
         var config = _vm.Config;
-
-        if (int.TryParse(ExpandDelayBox.Text, out int expand) && expand >= 0) config.ExpandDelayMs = expand;
-        if (int.TryParse(CollapseDelayBox.Text, out int collapse) && collapse >= 0) config.CollapseDelayMs = collapse;
 
         _vm.NotifyConfigChanged();
         DialogResult = true;

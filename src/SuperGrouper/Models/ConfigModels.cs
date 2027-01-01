@@ -72,9 +72,10 @@ public class PaneConfig
 
     // ---- Collapsible behavior ----
     public CollapseMode CollapseMode { get; set; } = CollapseMode.Click;
-    public bool AutoCollapseOnMouseLeave { get; set; }
-    public int ExpandDelayMs { get; set; } = 150;
-    public int CollapseDelayMs { get; set; } = 400;
+
+    /// <summary>Initial open state of the pane at application start
+    /// (open, closed, or the last recorded state).</summary>
+    public PaneStartupState StartupState { get; set; } = PaneStartupState.Last;
 
     /// <summary>
     /// Copy of the configuration (for "duplicate pane"). The list of
@@ -114,9 +115,7 @@ public class PaneConfig
         SingleClickOpen = other.SingleClickOpen;
         FontSize = other.FontSize;
         CollapseMode = other.CollapseMode;
-        AutoCollapseOnMouseLeave = other.AutoCollapseOnMouseLeave;
-        ExpandDelayMs = other.ExpandDelayMs;
-        CollapseDelayMs = other.CollapseDelayMs;
+        StartupState = other.StartupState;
     }
 }
 

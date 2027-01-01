@@ -124,9 +124,8 @@
   "PaneSettings_CollapseMode": "Modalità compatta",
   "Collapse_Manual": "Manuale (clic)",
   "Collapse_Click": "Clic sulla barra del titolo",
-  "Collapse_Hover": "Passaggio del mouse",
-  "PaneSettings_AutoCollapse": "Comprimi all'uscita del mouse",
-  "PaneSettings_AutoCollapseTip": "Se attivo, il riquadro si comprime da solo quando sposti il mouse fuori dalla barra del titolo. Funziona solo con la modalità compatta «Passaggio del mouse».",
-  "PaneSettings_ExpandDelay": "Ritardo espansione (ms)",
-  "PaneSettings_CollapseDelay": "Ritardo compressione (ms)"
+  "PaneSettings_StartupState": "Stato iniziale",
+  "PaneStartup_Last": "Ultimo stato registrato",
+  "PaneStartup_Open": "Aperto",
+  "PaneStartup_Closed": "Chiuso"
 }

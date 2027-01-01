@@ -136,6 +136,15 @@ public sealed class MainViewModel : ViewModelBase
 
     private PaneViewModelBase CreatePane(PaneConfig config)
     {
+        // Startup state: force open/closed when configured. The default
+        // (Last) keeps the state saved in the layout, so new panes and
+        // duplicates are unaffected.
+        switch (config.StartupState)
+        {
+            case PaneStartupState.Open: config.Open = true; break;
+            case PaneStartupState.Closed: config.Open = false; break;
+        }
+
         PaneViewModelBase vm = config.Kind == PaneKind.Directory
             ? new DirectoryPaneViewModel(this, config)
             : new VirtualPaneViewModel(this, config);

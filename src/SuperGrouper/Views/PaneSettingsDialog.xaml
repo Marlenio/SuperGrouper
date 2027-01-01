@@ -21,6 +21,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- Background color + palette -->
@@ -76,6 +77,9 @@
 
                 <TextBlock Grid.Row="5" Grid.Column="0" Text="{Binding [PaneSettings_CollapseMode], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
                 <ComboBox x:Name="CollapseModeCombo" Grid.Row="5" Grid.Column="1" Margin="0,4"/>
+
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="{Binding [PaneSettings_StartupState], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
+                <ComboBox x:Name="StartupStateCombo" Grid.Row="6" Grid.Column="1" Margin="0,4"/>
             </Grid>
 
             <CheckBox x:Name="RoundedCheck" Margin="0,8,0,0"
@@ -89,26 +93,6 @@
             <CheckBox x:Name="SingleClickCheck" Margin="0,6,0,0"
                       ToolTip="{Binding [PaneSettings_SingleClickTip], Source={x:Static loc:Loc.Instance}}"
                       Content="{Binding [PaneSettings_SingleClick], Source={x:Static loc:Loc.Instance}}"/>
-            <CheckBox x:Name="AutoCollapseCheck" Margin="0,6,0,0"
-                      ToolTip="{Binding [PaneSettings_AutoCollapseTip], Source={x:Static loc:Loc.Instance}}"
-                      Content="{Binding [PaneSettings_AutoCollapse], Source={x:Static loc:Loc.Instance}}"/>
-
-            <Grid Margin="0,8,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding [PaneSettings_ExpandDelay], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
-                <TextBox x:Name="ExpandDelayBox" Grid.Column="1" Margin="8,4,0,4" Padding="3"/>
-            </Grid>
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding [PaneSettings_CollapseDelay], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,4"/>
-                <TextBox x:Name="CollapseDelayBox" Grid.Column="1" Margin="8,4,0,4" Padding="3"/>
-            </Grid>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
                 <Button Content="{Binding [Dialog_OK], Source={x:Static loc:Loc.Instance}}"

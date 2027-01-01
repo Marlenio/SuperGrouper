@@ -302,6 +302,9 @@ public static class ConfigService
         {
             if (p.Items == null) p.Items = new List<string>();
             if (p.ItemOverrides == null) p.ItemOverrides = new();
+            // The "mouse hover" compact mode was removed: older layouts may
+            // still contain it, normalize it to the click mode.
+            if (p.CollapseMode == CollapseMode.Hover) p.CollapseMode = CollapseMode.Click;
         }
         return l;
     }

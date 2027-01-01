@@ -123,16 +123,16 @@ previous values.
 
 ## Collapsible panes
 
-A pane can be collapsed and expanded again:
-
-- **on click** on the title bar, or
-- **on hover**, with auto-collapse when the cursor leaves.
+A pane can be collapsed and expanded again with a **click** on the title
+bar (compact mode "Title bar click") or with the **▸ button** on the bar
+(compact mode "Manual").
 
 When collapsed, the pane returns to the **simple bar** showing the title
 (pane name and ▸ button): a click on the bar reopens it, and dragging
 the bar moves it.
 
-The expand/collapse delays are configurable.
+From **Customize** you can also choose the **startup state** of the pane:
+always open, always closed, or the last recorded state (default).
 
 ## General settings
 

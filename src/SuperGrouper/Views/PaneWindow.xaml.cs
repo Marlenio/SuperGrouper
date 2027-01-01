@@ -5,7 +5,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Threading;
 using Microsoft.Win32;
 using SuperGrouper.Models;
 using SuperGrouper.Services;
@@ -23,8 +22,6 @@ public partial class PaneWindow : Window
     private readonly PaneViewModelBase _vm;
     private readonly MainViewModel _owner;
     private bool _dragMoved;
-    private DispatcherTimer? _expandTimer;
-    private DispatcherTimer? _collapseTimer;
     private double _savedHeight = -1;
     private double _savedWidth = -1;
     private bool _attached;
@@ -308,7 +305,7 @@ public partial class PaneWindow : Window
             _ = item.LoadIconAsync(_owner.IconCache, _vm.IconSize);
     }
 
-    // ---- Title bar: drag, click, hover ----
+    // ---- Title bar: drag, click ----
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -341,36 +338,6 @@ public partial class PaneWindow : Window
                 if (_shiftedForExpand) _collapsedTop = Top;
             }
         }
-    }
-
-    private void TitleBar_MouseEnter(object sender, MouseEventArgs e)
-    {
-        _collapseTimer?.Stop();
-        if (_vm.Config.CollapseMode != CollapseMode.Hover || _vm.IsOpen) return;
-        // A single handler for the timer's lifetime: adding one on every
-        // mouse-over would accumulate them. The interval is re-read on each
-        // start, so delay changes take effect immediately.
-        if (_expandTimer == null)
-        {
-            _expandTimer = new DispatcherTimer();
-            _expandTimer.Tick += (s, ev) => { _expandTimer!.Stop(); _vm.IsOpen = true; };
-        }
-        _expandTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(0, _vm.Config.ExpandDelayMs));
-        _expandTimer.Start();
-    }
-
-    private void TitleBar_MouseLeave(object sender, MouseEventArgs e)
-    {
-        _expandTimer?.Stop();
-        if (_vm.Config.CollapseMode != CollapseMode.Hover || !_vm.IsOpen) return;
-        if (!_vm.Config.AutoCollapseOnMouseLeave) return;
-        if (_collapseTimer == null)
-        {
-            _collapseTimer = new DispatcherTimer();
-            _collapseTimer.Tick += (s, ev) => { _collapseTimer!.Stop(); _vm.IsOpen = false; };
-        }
-        _collapseTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(0, _vm.Config.CollapseDelayMs));
-        _collapseTimer.Start();
     }
 
     // ---- Context menu ----

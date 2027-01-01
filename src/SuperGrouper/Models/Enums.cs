@@ -49,6 +49,22 @@ public enum CollapseMode
     Manual = 0,
     /// <summary>Expands with a click on the title bar.</summary>
     Click = 1,
-    /// <summary>Expands on mouse hover.</summary>
+    /// <summary>
+    /// Legacy value (mouse hover), no longer offered in the user interface.
+    /// Kept only so that older layout.json files can still be deserialized;
+    /// it is normalized to <see cref="Click"/> when the layout is loaded
+    /// (see ConfigService.MigrateLayout).
+    /// </summary>
     Hover = 2
+}
+
+/// <summary>Initial open state of the pane when the application starts.</summary>
+public enum PaneStartupState
+{
+    /// <summary>Restores the last recorded state (default behavior).</summary>
+    Last = 0,
+    /// <summary>The pane always starts open.</summary>
+    Open = 1,
+    /// <summary>The pane always starts closed (compact bar).</summary>
+    Closed = 2
 }
